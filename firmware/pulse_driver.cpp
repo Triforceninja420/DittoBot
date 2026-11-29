@@ -13,6 +13,9 @@
 // Updated 2026-11-23: thermal trip corrected 60 -> 41 C to match PHASE0 rev-b;
 //   NTC fail-safe added (open/short forces 999 C, pulse refused)
 // Updated 2026-11-27: fixed uvint8_t/uvint32_t typos -> uint8_t/uint32_t (wouldn't compile)
+// Updated 2026-11-28: PROPOSED Rev C power-pin support (addendum v3), compiled in
+//   only with -DDITTOBOT_REV_C_POWER (default OFF). Flag off = Phase 0 code path
+//   unchanged. See the "Rev C" block below for pins, ASSUMED hardware and stubs.
 // ====================================================================
 
 #include <Arduino.h>
@@ -162,6 +165,197 @@ uvint8_t read_contacts() {
     return mask;
 }
 
+#ifdef DITTOBOT_REV_C_POWER
+// ====================================================================
+// PROPOSED Rev C power pins (docs/dittobot_power_addendum_v3.txt)
+// Compiled only with -DDITTOBOT_REV_C_POWER (default OFF: Rev C is
+// proposed, not approved, and T8-T11 are proposed tests, not locks).
+//
+// The four power pogos (power-in pair, power-out pair) carry the 12 V /
+// 1.25 A face bus. That can NEVER go on a 3.3 V GPIO (RP2040 GPIOs are
+// not 12 V tolerant). The MCU only CONTROLS or SENSES through hardware:
+//   - one output enables a power-out load switch,
+//   - one ADC input reads power-in through a resistor divider.
+// The repo specifies NO load switch, divider, battery gauge or fuse-status
+// line. Every such item below is ASSUMED / PROPOSED hardware, with no part
+// numbers or component values invented here.
+//
+// HARD RULE (docs/LOCKS.md, POWER_ARCHITECTURE.md): the 36-48 V pulse bank
+// is never on any face contact. Nothing in this block touches PIN_EPM_IN1,
+// PIN_EPM_IN2 or the DRV8871 supply, and the new pins are logic-level only.
+// Do not add a path from VCOIL / the pulse bank to a power pogo or to the
+// power-out switch input.
+//
+// GPIO choice (XIAO RP2040, Earle Philhower core: integer pin = GPIO number).
+// Pads exposed on the board: GPIO 0-4, 6, 7, 26-29. In use: 0/1 (DRV8871),
+// 2-7 (six data contacts), 26 (NTC on A0). Only 27, 28, 29 (A1, A2, A3)
+// are left; all three are ADC-capable. GPIO 29 is kept spare.
+//   GPIO 27 (A1): PWR_IN_SENSE, ADC through an ASSUMED divider on power-in
+//   GPIO 28 (A2): PWR_OUT_EN, digital output to an ASSUMED load switch
+//                 (ADC-capable pad, used here as plain output)
+//   GPIO 29 (A3): spare / reserved (e.g. power-out sense, fuse-status line)
+// ====================================================================
+const uint8_t PIN_PWR_IN_SENSE = A1; // GPIO 27, ADC (divider ASSUMED)
+const uint8_t PIN_PWR_OUT_EN   = A2; // GPIO 28, load-switch enable (ASSUMED)
+
+// Fail the build if a Rev C pin ever collides with an existing pin.
+static_assert(PIN_PWR_IN_SENSE != PIN_EPM_IN1 && PIN_PWR_IN_SENSE != PIN_EPM_IN2 &&
+              PIN_PWR_IN_SENSE != PIN_NTC && PIN_PWR_OUT_EN != PIN_EPM_IN1 &&
+              PIN_PWR_OUT_EN != PIN_EPM_IN2 && PIN_PWR_OUT_EN != PIN_NTC &&
+              PIN_PWR_IN_SENSE != PIN_PWR_OUT_EN, "Rev C pin collides with a Phase 0 pin");
+static_assert(PIN_PWR_IN_SENSE != 2 && PIN_PWR_IN_SENSE != 3 && PIN_PWR_IN_SENSE != 4 &&
+              PIN_PWR_IN_SENSE != 5 && PIN_PWR_IN_SENSE != 6 && PIN_PWR_IN_SENSE != 7 &&
+              PIN_PWR_OUT_EN != 2 && PIN_PWR_OUT_EN != 3 && PIN_PWR_OUT_EN != 4 &&
+              PIN_PWR_OUT_EN != 5 && PIN_PWR_OUT_EN != 6 && PIN_PWR_OUT_EN != 7,
+              "Rev C pin collides with a data contact on GPIO 2-7");
+
+// Divider ratio (V_bus / V_adc) is hardware that the repo does not specify.
+// The build must supply it, e.g. -DDITTOBOT_PWR_SENSE_DIV_RATIO=<ratio>. It
+// must keep a 12 V bus below the 3.3 V ADC full scale.
+#ifndef DITTOBOT_PWR_SENSE_DIV_RATIO
+#error "DITTOBOT_REV_C_POWER needs -DDITTOBOT_PWR_SENSE_DIV_RATIO=<V_bus/V_adc> (divider is ASSUMED hardware, not in the repo)"
+#endif
+const float PWR_SENSE_DIV_RATIO = DITTOBOT_PWR_SENSE_DIV_RATIO;
+
+// Power-in "present" threshold, mV. ASSUMED: 12 V bus minus the 0.5 V
+// chain-drop cap (addendum v3 section 4) = 11.5 V. The sense point relative
+// to the series Schottky (Vf <= 0.4 V) is not specified. Override if needed.
+#ifndef DITTOBOT_PWR_IN_PRESENT_MV
+#define DITTOBOT_PWR_IN_PRESENT_MV 11500
+#endif
+const float PWR_IN_PRESENT_MV = DITTOBOT_PWR_IN_PRESENT_MV;
+
+// Firmware tuning, NOT repo numbers (TBD on bench): consecutive samples
+// (about 10 ms each, one per loop) before a sense or over-current change counts.
+const uint8_t PWR_DEBOUNCE_SAMPLES = 5;
+
+// Power-out enable polarity of the ASSUMED load switch.
+const bool PWR_OUT_EN_ACTIVE_HIGH = true;
+
+// T11 (proposed): power-out off at <= 19% SoC, on at >= 21%. Inside the
+// 20% band the previous state holds, so there is no oscillation.
+const int8_t PWR_SOC_OFF_AT_OR_BELOW = 19;
+const int8_t PWR_SOC_ON_AT_OR_ABOVE  = 21;
+
+// Contact-bus operating cap (addendum v3 section 3). The 3.0 A polyfuse is
+// passive headroom above this, not an operating rating.
+const float PWR_OUT_LIMIT_MA = 1250.0;
+// Soft-start ramp is 100 ms (addendum v3 section 3); ignore current this long.
+const uint32_t PWR_OUT_INRUSH_GRACE_MS = 100;
+
+// Safety interlock, NOT in the addendum: by default power-out is live only
+// while the six data contacts are mated and the face is FACE_POWERED, so the
+// out pogos are not energised on an open face (PHASE1.md dock order: lock,
+// sense, then power). Build with -DDITTOBOT_REV_C_OUT_REQUIRES_DOCK=0 to
+// bench T11 without a mated face.
+#ifndef DITTOBOT_REV_C_OUT_REQUIRES_DOCK
+#define DITTOBOT_REV_C_OUT_REQUIRES_DOCK 1
+#endif
+
+// SoC source: the repo has NO battery gauge. STUB only: -1 = unknown. Unknown
+// SoC fails safe (power-out off). Set at runtime with the S<n> serial command
+// or at build time with -DDITTOBOT_REV_C_SOC_STUB_PERCENT=<n>.
+#ifndef DITTOBOT_REV_C_SOC_STUB_PERCENT
+#define DITTOBOT_REV_C_SOC_STUB_PERCENT -1
+#endif
+int8_t rev_c_soc_stub_percent = DITTOBOT_REV_C_SOC_STUB_PERCENT;
+
+// Where did power-in come from? The repo has no honest mechanism today:
+// charger (USB-C PD to 12 V) and a module's out pair are both about 12 V.
+// A candidate is the Phase 1 ID exchange (PHASE1.md 5.3: role A/B and power
+// capability), which this firmware does not implement. TODO: classify via
+// that handshake. Until then a live input is only PWR_IN_LIVE_UNKNOWN.
+enum PowerInSource {
+    PWR_IN_NONE,
+    PWR_IN_LIVE_UNKNOWN,
+    PWR_IN_CHARGER, // TODO: not produced yet
+    PWR_IN_MODULE   // TODO: not produced yet
+};
+
+bool pwr_in_present = false;          // debounced
+float pwr_in_mv = 0.0;                // last reading, through the assumed divider
+bool pwr_soc_gate = false;            // T11 hysteresis state
+bool pwr_out_on = false;
+bool pwr_out_fault = false;           // latched overcurrent; cleared by 'x'
+uint32_t pwr_out_on_ms = 0;
+uint8_t pwr_in_count = 0;             // consecutive samples disagreeing with state
+uint8_t pwr_oc_count = 0;             // consecutive over-limit samples
+
+float rev_c_read_in_mv() {
+    int raw = analogRead(PIN_PWR_IN_SENSE); // same 10-bit scale as read_ntc_temp_c()
+    return raw * (3300.0 / 1023.0) * PWR_SENSE_DIV_RATIO;
+}
+
+// Returns a PowerInSource value (uint8_t so Arduino .ino prototype generation is safe).
+uint8_t rev_c_power_in_source() {
+    return pwr_in_present ? PWR_IN_LIVE_UNKNOWN : PWR_IN_NONE;
+}
+
+// SoC stub. TODO: replace with a real gauge read when the hardware has one.
+int8_t rev_c_read_soc_percent() { return rev_c_soc_stub_percent; }
+
+// T11 hysteresis. Unknown SoC (<0) forces off and needs >= 21% to come back.
+bool rev_c_soc_allows_out() {
+    int8_t soc = rev_c_read_soc_percent();
+    if (soc < 0 || soc <= PWR_SOC_OFF_AT_OR_BELOW) pwr_soc_gate = false;
+    else if (soc >= PWR_SOC_ON_AT_OR_ABOVE) pwr_soc_gate = true;
+    return pwr_soc_gate;
+}
+
+void rev_c_set_out(bool on) {
+    digitalWrite(PIN_PWR_OUT_EN, (on == PWR_OUT_EN_ACTIVE_HIGH) ? HIGH : LOW);
+    if (on && !pwr_out_on) pwr_out_on_ms = millis();
+    pwr_out_on = on;
+}
+
+void rev_c_power_init() {
+    pinMode(PIN_PWR_IN_SENSE, INPUT);
+    pinMode(PIN_PWR_OUT_EN, OUTPUT);
+    rev_c_set_out(false); // safe state. ASSUMED: external pull keeps the switch off before this runs.
+}
+
+void rev_c_power_update() {
+    // Power-in present, debounced.
+    pwr_in_mv = rev_c_read_in_mv();
+    bool seen = pwr_in_mv >= PWR_IN_PRESENT_MV;
+    if (seen == pwr_in_present) pwr_in_count = 0;
+    else if (++pwr_in_count >= PWR_DEBOUNCE_SAMPLES) { pwr_in_present = seen; pwr_in_count = 0; }
+
+#ifdef DITTOBOT_REV_C_INA219_ON_POWER_OUT
+    // Over-current cut. Only valid if the INA219 shunt is in the power-out
+    // path (ASSUMED; the repo does not say where the shunt sits). The
+    // polyfuse is passive and reports no status, so this is the only
+    // active limit, and only with USE_INA219 = true.
+    if (pwr_out_on && millis() - pwr_out_on_ms > PWR_OUT_INRUSH_GRACE_MS) {
+        float ma = read_ina219_ma();
+        if (ma > PWR_OUT_LIMIT_MA) { if (++pwr_oc_count >= PWR_DEBOUNCE_SAMPLES) pwr_out_fault = true; }
+        else pwr_oc_count = 0;
+    }
+#endif
+
+    // Power-out policy: SoC gate (T11), no latched fault, no FACE_ERROR,
+    // and (default) face mated and powered.
+    bool soc_ok = rev_c_soc_allows_out();
+    bool dock_ok = !DITTOBOT_REV_C_OUT_REQUIRES_DOCK || face_state == FACE_POWERED;
+    rev_c_set_out(soc_ok && !pwr_out_fault && face_state != FACE_ERROR && dock_ok);
+}
+
+void rev_c_power_print_status() {
+    Serial.print("RevC power (PROPOSED): in="); Serial.print(pwr_in_mv, 0);
+    Serial.print(" mV present="); Serial.print(pwr_in_present);
+    Serial.print(" src="); Serial.print(rev_c_power_in_source()); // 1 = live, origin unknown (stub)
+    Serial.print(" soc="); Serial.print(rev_c_read_soc_percent()); // -1 = unknown (stub)
+    Serial.print("% gate="); Serial.print(pwr_soc_gate);
+    Serial.print(" out="); Serial.print(pwr_out_on);
+    Serial.print(" fault="); Serial.print(pwr_out_fault);
+#ifdef DITTOBOT_REV_C_INA219_ON_POWER_OUT
+    Serial.println(USE_INA219 ? " limit=INA219 1250 mA" : " limit=NONE (USE_INA219 false)");
+#else
+    Serial.println(" limit=NONE (polyfuse only, no fuse-status line)");
+#endif
+}
+#endif // DITTOBOT_REV_C_POWER
+
 // ------------------------------------------------------------------
 // Pulse the coil. Hold is the Nd residual; this pulse only releases.
 // Immediately de-asserts so static coil current is 0.
@@ -262,8 +456,16 @@ void handle_serial() {
         case 's': Serial.print("State: "); Serial.println((int)face_state); break;
         case 'f': Serial.print("Errors: 0x"); Serial.println(error_flags, HEX); break;
         case 'r': error_flags = 0; face_state = FACE_IDLE; Serial.println("Reset"); break;
+#ifdef DITTOBOT_REV_C_POWER
+        case 'w': rev_c_power_print_status(); break;
+        case 'x': pwr_out_fault = false; pwr_oc_count = 0; Serial.println("Power-out fault cleared"); break;
+        case 'S': rev_c_soc_stub_percent = (int8_t)constrain(Serial.parseInt(), -1, 100); break;
+#endif
         case 'h':
             Serial.println("p=pulse release e=pulse engage t=temp c=contacts i=current s=state f=errors r=reset");
+#ifdef DITTOBOT_REV_C_POWER
+            Serial.println("w=RevC power status x=clear power-out fault S<n>=stub SoC percent (-1 unknown)");
+#endif
             break;
     }
 }
@@ -275,6 +477,9 @@ void setup() {
     pinMode(PIN_EPM_IN1, OUTPUT);
     pinMode(PIN_EPM_IN2, OUTPUT);
     for (uint8_t i = 0; i < 6; i++) pinMode(PIN_CONTACT[i], INPUT_PULLUP);
+#ifdef DITTOBOT_REV_C_POWER
+    rev_c_power_init();
+#endif
 
     Wire.begin();
     Serial.begin(115200);
@@ -289,6 +494,9 @@ void setup() {
 void loop() {
     handle_serial();
     face_update();
+#ifdef DITTOBOT_REV_C_POWER
+    rev_c_power_update();
+#endif
     // Watchdog: if loop stalls >2 s, flag it
     static uint32_t last_loop = 0;
     if (millis() - last_loop > 2000) {
