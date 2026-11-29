@@ -5,10 +5,10 @@ Author: Craig Ralls
 Date: **2026-11-28**  
 Parent: Phase 0 face rev **2026-11-23b**; GPIO facts in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio).
 
-The incumbent logic board in the firmware and BOM is the standard Seeed Studio XIAO RP2040 (`firmware/pulse_driver.cpp`, `bom/bom_netlist.txt`, [`BILL_OF_MATERIALS.md`](dittobot/BILL_OF_MATERIALS.md)). Two firmware-versus-board facts, already documented in HARDWARE_MAPPING §7, were the reason this file was written:
+The firmware previously targeted the standard Seeed Studio XIAO RP2040; it has since been remapped for the locked Plus. The 25 mm BOM (`bom/bom_netlist.txt`, [`BILL_OF_MATERIALS.md`](dittobot/BILL_OF_MATERIALS.md)) still lists the standard board as U1 and was not retargeted here. Two firmware-versus-board facts, already documented in HARDWARE_MAPPING §7, were the reason this file was written:
 
 1. GPIO 5 is a data-contact pin in firmware, but is not brought out on the standard XIAO RP2040.
-2. GPIO 6 and 7 are both data-contact pins and the board's default I2C `Wire` pins. GPIO 29 is the only spare pad, and with Rev C power compiled in it is already reserved.
+2. GPIO 6 and 7 are both data-contact pins and the standard board's default I2C `Wire` pins. On that previous platform, GPIO 29 was the only spare pad, and with Rev C power compiled in it was already reserved.
 
 **Resolution (2026-11-28, Decided by Craig Ralls):** the **XIAO RP2040 Plus** is the **LOCKED** logic-board platform. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue and keeps the six data lines. I2C is on **D14 / D13 = GPIO 20 / 21**, a legal RP2040 I2C0 pair (SDA 20, SCL 21), used in firmware as `Wire1` (see §2.3). The Pico, Pico W, custom-carrier, and five-data-line options are **superseded** (not chosen); the 6→5 data-line face change remains **on hold**. Firmware now remaps I2C and treats GPIO 29 as the battery-voltage ADC only. Verified pin numbers, a constraints table, a proposed per-module power path (§6), and flagged items follow.
 
@@ -20,14 +20,14 @@ The incumbent logic board in the firmware and BOM is the standard Seeed Studio X
 
 ### 1.1 Verified pinouts
 
-**Seeed Studio XIAO RP2040** (the current board), official wiki, [Getting Started with Seeed Studio XIAO RP2040 Series](https://wiki.seeedstudio.com/XIAO-RP2040/) (curl 200, 2026-11-28). The standard board uses the common 14-pin XIAO footprint, **11 GPIO pins** and three power pins, form factor **21 × 17.8 mm**. The wiki pin map (column "XIAO RP2040") is:
+**Seeed Studio XIAO RP2040** (the standard board; previous platform, superseded 2026-11-28), official wiki, [Getting Started with Seeed Studio XIAO RP2040 Series](https://wiki.seeedstudio.com/XIAO-RP2040/) (curl 200, 2026-11-28). The standard board uses the common 14-pin XIAO footprint, **11 GPIO pins** and three power pins, form factor **21 × 17.8 mm**. The wiki pin map (column "XIAO RP2040") is:
 
 | XIAO pad | Function label (wiki) | RP2040 GPIO | Notes |
 | :---- | :---- | :---- | :---- |
 | D0 / A0 | GPIO26 | **26** | ADC0. Firmware NTC (`PIN_NTC = A0`) |
 | D1 / A1 | GPIO27 | **27** | ADC1. Rev C `PWR_IN_SENSE` (when compiled in) |
 | D2 / A2 | GPIO28 | **28** | ADC2. Rev C `PWR_OUT_EN` (when compiled in) |
-| D3 / A3 | GPIO29 | **29** | ADC3. Rev C spare / reserved |
+| D3 / A3 | GPIO29 | **29** | ADC3. On the standard board this was the only spare pad; on the locked Plus it is the battery-voltage ADC (not a spare) |
 | D4 | SDA0, GPIO6 | **6** | Data contact index 4; default I2C data on this board |
 | D5 | SCL0, GPIO7 | **7** | Data contact index 5; default I2C clock on this board |
 | D6 | TX, GPIO0 | **0** | DRV8871 IN1 |
@@ -85,7 +85,7 @@ Sources: [Getting Started with Seeed Studio XIAO RP2040 Series](https://wiki.see
 
 ---
 
-## 2. GPIO 6/7 I2C clash; GPIO 29 on the current board, and on the Plus
+## 2. GPIO 6/7 I2C clash; GPIO 29 on the standard (previous) board, and on the Plus
 
 Optional sensors in `firmware/pulse_driver.cpp`:
 
@@ -96,7 +96,7 @@ On the standard XIAO (and as the Plus variant default for `Wire`), default `Wire
 
 Firmware now moves the sensors to **GPIO 20/21 on `Wire1` (I2C0)**. The sensors remain **optional and default off**. The NTC on A0 (GPIO 26) is the default thermal path when the TMP117 is off. GPIO 6 and 7 stay data contacts.
 
-### 2.1 What is free on the current board
+### 2.1 What is free on the standard (previous) board
 
 HARDWARE_MAPPING §7 already walked the pads this board exposes (0–4, 6, 7, 26–29):
 
@@ -181,7 +181,7 @@ Prices are quoted **only as shown on the page** on **2026-11-28** (America/Los_A
 
 | Candidate | Role | Official / product URL (curl) | Price as shown | Footprint / GPIO 5 |
 | :---- | :---- | :---- | :---- | :---- |
-| Seeed Studio XIAO RP2040 | Current board, not a revision pick | [Seeed store](https://www.seeedstudio.com/XIAO-RP2040-v1-0-p-5026.html) (200); [wiki pin map](https://wiki.seeedstudio.com/XIAO-RP2040/) (200) | USD **$3.90** (China / Germany warehouse), USD **$4.99** (United States warehouse). Visible price on the page: USD $3.90. Repo BOM approximates $5–7 | 21 × 17.8 mm. GPIO 5 **not** pinned out |
+| Seeed Studio XIAO RP2040 | Previous platform (superseded 2026-11-28); kept as the contrast to the Plus | [Seeed store](https://www.seeedstudio.com/XIAO-RP2040-v1-0-p-5026.html) (200); [wiki pin map](https://wiki.seeedstudio.com/XIAO-RP2040/) (200) | USD **$3.90** (China / Germany warehouse), USD **$4.99** (United States warehouse). Visible price on the page: USD $3.90. Repo BOM approximates $5–7 | 21 × 17.8 mm. GPIO 5 **not** pinned out |
 | Seeed Studio XIAO RP2040 Plus | **LOCKED** platform (2026-11-28, Decided by Craig Ralls) | [Seeed store](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Plus-p-6932.html) (200); same wiki pin map, Plus column (200) | USD **$4.90** (China / Germany warehouse), USD **$5.99** (United States warehouse). Visible price on the page: USD $4.90. SKU 100059977 | 21 × 17.8 mm. GPIO 5 on **D19** (wiki) |
 | Raspberry Pi Pico | **Superseded** (not chosen) | [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (200); [Pico Rev3 pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) (200); [Adafruit 4864](https://www.adafruit.com/product/4864) (200); [SparkFun](https://www.sparkfun.com/raspberry-pi-pico.html) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico](https://www.raspberrypi.com/products/raspberry-pi-pico/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$4.00**. SparkFun: USD **$4.60** | 51 × 21 mm. GPIO 5 on **physical pin 7** |
 | Raspberry Pi Pico W | **Superseded** (not chosen; wireless; GPIO 23–25 and 29 are on-board / radio) | [Pico W datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (200); [Pico W pinout](https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf) (200); [Adafruit 5526](https://www.adafruit.com/product/5526) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico-w](https://www.raspberrypi.com/products/raspberry-pi-pico-w/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$6.00**. That Adafruit page listed **OutOfStock** on the check date | 51 × 21 mm. GPIO 5 on **physical pin 7** |

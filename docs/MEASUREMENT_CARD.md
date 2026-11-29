@@ -57,13 +57,13 @@ Status: **blank until measured.** Simulation (98.04% all-pass) passed; hardware 
 - Release: Option A sliding pin Ø2.0 mm, magnet-pull retention ≥ 1.8 N — positions per cad/voxel_cell_phase0_20mm.scad
 - Latch: 3× hardened steel pins Ø1.80 in Ø1.85 bores, 7075-T6 plate
 - Seating spring: 5.00 N total (4 springs)
-- Contacts: 6× data pogo/leaf on hex ring r = 6.25 mm at 50/110/170/230/290/350°
+- Contacts: 6× data pogo/leaf on hex ring r = 6.25 mm at 50/110/170/230/290/350°, plus four proposed Rev C power pins (not locked)
 - Bus: 12 V nominal, 1.25 A continuous ≥ 10 min
 - Driver: DRV8871, pulse bank
-- MCU: XIAO RP2040
+- MCU: Seeed Studio XIAO RP2040 Plus (locked platform; GPIO 29 is the battery ADC, not a spare)
 - Cycles: 2 000 locked spec
 - Gates: T3 lat 1.5 mm, vel 0.5 m/s, spring 5.00 N, shear bar 40 N, all-pass 98.04%
-- Proposed tests (addendum v3, not locked): T8 in-to-out continuity; T9 3-module chain; T10 power-contact cycles (2 000, ≤ 20% growth); T11 power-out SoC cutoff.
+- Proposed tests (addendum v3, not locked): T8 in-to-out continuity; T9 3-module chain; T10 power-contact cycles (2 000, ≤ 20% growth); T11 power-out SoC cutoff (follows the module's own Li-ion cell; mapping TBD).
 
 ## Card (fill what you actually measured)
 

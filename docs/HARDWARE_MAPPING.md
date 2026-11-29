@@ -195,7 +195,7 @@ Not a Phase 0 paper lock, and not a face-geometry change. Firmware-versus-board 
 
 A **PROPOSED** per-module 12 V / cell path is in BOARD_REVISION_SPEC §6.
 
-The original standard-XIAO facts below are kept as the reason the Plus was chosen. They describe the incumbent board, not the current firmware pin map.
+The original standard-XIAO facts below are kept as the reason the Plus was chosen. They describe the standard (previous) board, not the current firmware pin map.
 
 ### GPIO 5 — data contact index 3 is not pinned out
 
@@ -214,7 +214,7 @@ The RP2040 I2C controllers can be remapped, but only onto specific GPIO pairs. T
 
 On the XIAO, `Wire` is I2C1 and `Wire1` is I2C0, but `Wire1` defaults to pin 31, which is not pinned out. Remapping in software is still possible.
 
-Practical pairs on the pads this board actually exposes (0–4, 6, 7, 26–29):
+Practical pairs on the pads the **standard** XIAO actually exposes (0–4, 6, 7, 26–29) — this is the superseded-platform analysis, not the locked Plus:
 
 - **I2C1 (`Wire`):** every legal pair uses some of GPIO 2, 3, 6, 7, 26, 27 — already data contacts, the NTC on A0 (GPIO 26), or Rev C `PWR_IN_SENSE` (GPIO 27).
 - **I2C0 (`Wire1`):** the only pair that avoids the data contacts, the DRV8871 (GPIO 0/1), and the NTC is **GPIO 28 (SDA) + GPIO 29 (SCL)**. Those pads are free only while Rev C is off. With Rev C on, 28 is `PWR_OUT_EN` and 29 is the reserved spare.

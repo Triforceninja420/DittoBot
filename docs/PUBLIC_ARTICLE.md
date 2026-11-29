@@ -23,7 +23,7 @@ The Phase 0 article is a 20.00 × 20.00 mm face plate, 1.0 mm thick, machined fr
 | Capture | 1.0 mm chamfer, 1.0 × 1.0 mm side ridges, ±2.00 mm lateral |
 | Mounts | 4 × Ø1.70 at (±7.00, ±7.00) |
 | Module mass | 9.2 g |
-| Controller | Seeed Studio XIAO RP2040 running `firmware/pulse_driver.cpp` |
+| Controller | Seeed Studio XIAO RP2040 Plus running `firmware/pulse_driver.cpp` |
 
 Every feature on the face sits at least 0.5 mm edge-to-edge from its neighbours. The worst case is 0.578 mm, between two contacts and their nearest spring seats. That's a tight face, and it's tight on purpose.
 
@@ -68,9 +68,9 @@ The firmware also has a **3.6 A** overcurrent flag, which is the DRV8871's peak 
 
 ## Firmware
 
-`firmware/pulse_driver.cpp` targets the Seeed Studio XIAO RP2040, a dual Cortex-M0+ board, using the Arduino framework. It drives the DRV8871 H-bridge on GPIO 0/1 and reads the six data contacts on GPIO 2–7. It runs the thermal governor above and a stub dock/undock state machine. It also has a 115200-baud serial console for manual commands and status. Error flags are a single byte with thermal, current, contact and watchdog bits. The watchdog arms only after setup finishes, so the USB wait at boot can't trip a false fault.
+`firmware/pulse_driver.cpp` targets the Seeed Studio XIAO RP2040 Plus, a dual Cortex-M0+ board, using the Arduino framework. It drives the DRV8871 H-bridge on GPIO 0/1 and reads the six data contacts on GPIO 2–7. Optional I2C (TMP117 / INA219, default off) is on GPIO 20/21 via `Wire1`. GPIO 29 is the Plus battery-voltage ADC only, not a spare. It runs the thermal governor above and a stub dock/undock state machine. It also has a 115200-baud serial console for manual commands and status. Error flags are a single byte with thermal, current, contact and watchdog bits. The watchdog arms only after setup finishes, so the USB wait at boot can't trip a false fault.
 
-It compiles. With arduino-cli 1.6.0 and the Earle Philhower RP2040 core 6.4.0, targeting `rp2040:rp2040:seeed_xiao_rp2040`, the build comes out at **60,636 bytes of flash (2% of 2 MB) and 9,124 bytes of RAM**. It produces no warnings with `-Wall -Wextra`. Nobody has flashed it onto a real board yet. A compiler is not a bench.
+It compiles. With arduino-cli 1.6.0 and the Earle Philhower RP2040 core 6.4.0, targeting the locked-platform FQBN `rp2040:rp2040:seeed_xiao_rp2040_plus`, the flag-off build comes out at **61,380 bytes of flash (2% of 2 MB) and 9,124 bytes of RAM**, .bin sha256 `e36f151787b67dececdc02eb3824093bf1ce4019d4e03be213adc01971939f66`. It produces no warnings with `-Wall -Wextra`. Nobody has flashed it onto a real board yet. A compiler is not a bench. (An earlier figure in this article, 60,636 B, was a standard-XIAO FQBN build from before the I2C remap; the standard-XIAO flag-off image after that remap was 60,604 B.)
 
 ## Simulation
 
@@ -140,7 +140,7 @@ Everything that can be done on a laptop has been done:
 - The firmware compiles.
 - The bench plan is written down to a fill-in-the-blanks log template.
 
-What's missing is the physical **first coupon**: one machined 7075 plate with a magnet, a backing disc, three pins, a sliding pin, four springs, six data pogos, the four proposed power pins (IN-A, IN-B, OUT-A, OUT-B, pending formal Rev C approval), and a XIAO, taken through A1–A8 and gates 1–7. Including those pins, as recommended in [docs/FIRST_ARTICLE.md](FIRST_ARTICLE.md), is so proposed tests T8–T11 can be run; locked gates 1–7 do not depend on them.
+What's missing is the physical **first coupon**: one machined 7075 plate with a magnet, a backing disc, three pins, a sliding pin, four springs, six data pogos, the four proposed power pins (IN-A, IN-B, OUT-A, OUT-B, pending formal Rev C approval), and a XIAO RP2040 Plus, taken through A1–A8 and gates 1–7. Including those pins, as recommended in [docs/FIRST_ARTICLE.md](FIRST_ARTICLE.md), is so proposed tests T8–T11 can be run; locked gates 1–7 do not depend on them.
 
 If you can machine small aluminium parts, have a force gauge and a load cell, or can fund a short run of plates and a handful of DigiKey parts, that's the help this project needs. The CAD is [cad/voxel_cell_phase0_20mm.scad](../cad/voxel_cell_phase0_20mm.scad), the parts list is [bom/bom_netlist.txt](../bom/bom_netlist.txt), and the full spec is [docs/PHASE0.md](PHASE0.md). Open an issue on the repo or contact the owner. If you build one, fill in the measurement card, good numbers or bad.
 

@@ -1,5 +1,8 @@
 # Gate 5 — Superseded Dual-Cam Release (archived)
 
+**SUPERSEDED archive.** This file keeps the dual-cam / Gate 5 figures retired on 2026-11-23b. It is not the current Phase 0 release (Option A sliding-pin; see [`OPTION_A_RELEASE_SPEC.md`](OPTION_A_RELEASE_SPEC.md) and [`PHASE0.md`](PHASE0.md)). The file is left in `docs/` so existing links from LOCKS, PHASE0, and related docs still resolve.
+
+
 **Status:** Historical. Documents the retired dual-cam Gate 5 release target and what
 replaced it. This file records only what the repository and its history show; it does
 not introduce new rationale. See citations at the end.
