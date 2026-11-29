@@ -52,7 +52,7 @@ const uint8_t INA219_ADDR = 0x40;
 // ------------------------------------------------------------------
 // Face contact detection (six data pogos, active low when mated)
 // ------------------------------------------------------------------
-const uint8_t PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7);
+const uint8_t PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7};
 
 // ------------------------------------------------------------------
 // Pulse parameters - start in 50-200 ms band, tune from measured
@@ -70,7 +70,7 @@ enum FaceState {
     FACE_HARD_LOCK,
     FACE_POWERED,
     FACE_ERROR
-);
+};
 FaceState face_state = FACE_IDLE;
 
 // ------------------------------------------------------------------
@@ -82,8 +82,8 @@ const uint8_t ERR_CURRENT   = 0x02;
 const uint8_t ERR_CONTACT   = 0x04;
 const uint8_t ERR_WATCHDOG  = 0x08;
 
-uvint8_t pulse_count = 0;
-uvint32_t last_pulse_ms = 0;
+uint8_t pulse_count = 0;
+uint32_t last_pulse_ms = 0;
 bool thermal_latched = false; // latched hot until cooldown clears
 
 // ------------------------------------------------------------------
@@ -157,7 +157,7 @@ float read_ina219_ma() {
 // ------------------------------------------------------------------
 // Contact detection - returns mask of seated contacts (bit i = contact i)
 // ------------------------------------------------------------------
-uvint8_t read_contacts() {
+uint8_t read_contacts() {
     uint8_t mask = 0;
     for (uint8_t i = 0; i < 6; i++) {
         if (digitalRead(PIN_CONTACT[i]) == LOW) mask |= (1 << i);
