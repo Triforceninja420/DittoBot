@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-11-28
+- Recorded author decisions (Decided by Craig Ralls, 2026-11-28): keep locked ≥ 1.8 N retention and take the lower-force spring route, with a pre-order gate that Mill-Max #72 mid-stroke force (35 gf catalog vs 45 gf announcement) must be confirmed in writing before any part is selected or ordered (no vendor contact in this pass); 1.5 A eFuse stays the fast primary; the slow-backup polyfuse is **2 A** (was 3.0 A) to match the 0914 pin's 2 A continuous rating (DISCREPANCIES §4–§5; PHASE1 §4.2 clarifier; addendum v3 revision note; v2 not edited). Hold vs trip current for a "2 A" polyfuse is flagged undefined. Platform chosen: Seeed Studio XIAO RP2040 Plus (GPIO 5 on D19; I2C0 on GPIO 20/21; GPIO 29 no longer spare if Plus battery sense is used). Firmware not remapped; follow-up needed. Pico / five-line options superseded. Updated BENCH_TARGET_SPEC, BOM, BOARD_REVISION_SPEC, HARDWARE_MAPPING §7, PHASE0, TEST_RIG, and the proposed Rev C `POLYFUSE_MA` constant. No locked numbers changed.
 - Added `docs/BOARD_REVISION_SPEC.md` (PROPOSED): GPIO 5 is not pinned out on the XIAO RP2040, GPIO 6/7 I2C clash, consolidated pin/power constraints, and a candidate-board ordering checklist. Cross-linked from HARDWARE_MAPPING §7 and DISCREPANCIES. No locked numbers, firmware, or face geometry changed.
 
 ## 2026-11-27

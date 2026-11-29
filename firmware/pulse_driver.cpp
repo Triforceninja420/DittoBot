@@ -237,8 +237,10 @@ const bool PWR_OUT_EN_ACTIVE_HIGH = true;
 const int8_t PWR_SOC_OFF_AT_OR_BELOW = 19;
 const int8_t PWR_SOC_ON_AT_OR_ABOVE  = 21;
 
-// Contact-bus operating cap (addendum v3 section 3). The 3.0 A polyfuse is
-// passive headroom above this, not an operating rating.
+// Contact-bus operating cap (addendum v3 section 3). The 2 A polyfuse is
+// passive headroom above this, not an operating rating (was 3.0 A;
+// decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A
+// continuous rating). Firmware behavior is unchanged.
 const float PWR_OUT_LIMIT_MA = 1250.0;
 // Soft-start ramp is 100 ms (addendum v3 section 3); ignore current this long.
 const uint32_t PWR_OUT_INRUSH_GRACE_MS = 100;

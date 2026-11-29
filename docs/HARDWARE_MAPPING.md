@@ -172,9 +172,11 @@ Simulation numbers are the bar, not the credit.
 
 ## 7. Open hardware issues (XIAO RP2040 GPIO)
 
-Not a lock, and not a pin reassignment. These are firmware-versus-board facts recorded 2026-11-28. The firmware is not changed here.
+Not a lock, and not a pin reassignment. These are firmware-versus-board facts recorded 2026-11-28.
 
-A proposed options write-up — board swap vs five data lines, I2C pin mux, a consolidated pin and power constraint table, and an ordering checklist — is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md) (PROPOSED, 2026-11-28). That file does not change firmware, locks, or face geometry.
+**Resolved by platform choice, pending firmware** (2026-11-28, Decided by Craig Ralls): the board is the **Seeed Studio XIAO RP2040 Plus**. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue on the standard XIAO. A second I2C bus is on **D14 / D13 = GPIO 20 / 21** (a legal RP2040 I2C0 pair: SDA 20, SCL 21). Details, verified pin numbers, and remaining flags — including that **GPIO 29 is no longer spare** if the Plus battery-sense circuit is used — are in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). **The firmware is not changed here** (data contacts still listed on GPIO 2–7, default `Wire` still on GPIO 6/7, GPIO 29 still reserved as the Rev C spare). A firmware follow-up is needed. Face geometry and locked Phase 0 numbers are unchanged.
+
+The original standard-XIAO facts below are kept as the reason the Plus was chosen.
 
 ### GPIO 5 — data contact index 3 is not pinned out
 

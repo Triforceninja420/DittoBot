@@ -212,8 +212,13 @@ def rev_c_power_report():
     lines.append(f"  {'PASS' if ok else 'FAIL'}  per-contact current {per_contact_a:.2f} A <= {POWER_POGO_CONT_A:.1f} A continuous "
                  f"(comparable 0914 catalog)")
     fuse_a = rc.POLYFUSE_MA / 1000.0
-    lines.append(f"  NOTE  3.0 A polyfuse is headroom only; {fuse_a:.1f} A exceeds the comparable pin's "
-                 f"{POWER_POGO_CONT_A:.1f} A continuous rating (equals its 3 A peak); polyfuse hold/trip curve TBD")
+    lines.append(
+        f"  NOTE  {fuse_a:.1f} A polyfuse (was 3.0 A; decided 2026-11-28 by Craig Ralls "
+        f"to match the 0914 pin's {POWER_POGO_CONT_A:.1f} A continuous rating) is headroom "
+        f"only; it equals that catalog continuous rating (pin 3 A peak). Hold vs trip "
+        f"current is undefined (no PN); a part marked 2 A may trip well above 2 A if "
+        f"2 A is a hold rating"
+    )
     f_mid = POWER_POGO_COUNT * POWER_POGO_FORCE_MID_GF * GF_TO_N
     f_pre = POWER_POGO_COUNT * POWER_POGO_PRELOAD_GF * GF_TO_N
     lines.append(f"  INFO  power-pogo spring force: {POWER_POGO_COUNT} x {POWER_POGO_FORCE_MID_GF:.0f} gf = {f_mid:.3f} N at "

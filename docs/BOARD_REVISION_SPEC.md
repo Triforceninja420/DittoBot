@@ -1,16 +1,16 @@
 # Board revision spec — GPIO 5, I2C clash, pin and power constraints
 
-Status: **PROPOSED**. Nothing in this file is selected, and nothing here changes a locked Phase 0 number, firmware behaviour, or face geometry.  
+Status: **PROPOSED** for remaining hardware (divider, load switch, polyfuse PN, firmware follow-up). **Platform chosen** 2026-11-28 (Decided by Craig Ralls): **Seeed Studio XIAO RP2040 Plus**. Nothing here changes a locked Phase 0 number, firmware behaviour, or face geometry.  
 Author: Craig Ralls  
 Date: **2026-11-28**  
 Parent: Phase 0 face rev **2026-11-23b**; GPIO facts already recorded in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio).
 
-The current logic board is the Seeed Studio XIAO RP2040 (`firmware/pulse_driver.cpp`, `bom/bom_netlist.txt`, [`BILL_OF_MATERIALS.md`](dittobot/BILL_OF_MATERIALS.md)). Two firmware-versus-board facts, already documented in HARDWARE_MAPPING §7 and not fixed there, are the reason this file exists:
+The incumbent logic board in the firmware and BOM is the standard Seeed Studio XIAO RP2040 (`firmware/pulse_driver.cpp`, `bom/bom_netlist.txt`, [`BILL_OF_MATERIALS.md`](dittobot/BILL_OF_MATERIALS.md)). Two firmware-versus-board facts, already documented in HARDWARE_MAPPING §7, were the reason this file was written:
 
 1. GPIO 5 is a data-contact pin in firmware, but is not brought out on the standard XIAO RP2040.
 2. GPIO 6 and 7 are both data-contact pins and the board's default I2C `Wire` pins. GPIO 29 is the only spare pad, and with Rev C power compiled in it is already reserved.
 
-This file compares options, lists verified pin numbers with official URLs, consolidates the pin and power constraints already in the repo, and records a candidate-board checklist for Craig. **No board is selected.**
+**Resolution (2026-11-28, Decided by Craig Ralls):** swap to the **XIAO RP2040 Plus**. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue and keeps the six data lines. A second I2C bus is on **D14 / D13 = GPIO 20 / 21**, a legal RP2040 I2C0 pair (SDA 20, SCL 21). The Pico, Pico W, custom-carrier, and five-data-line options are **superseded** (not chosen). **Firmware is not changed in this commit**; a firmware follow-up is needed to wire D19 and to move I2C off GPIO 6/7. Verified pin numbers, a constraints table, and a flagged list of unverified or contradicted claims follow.
 
 ---
 
@@ -49,42 +49,40 @@ Wiki I2C naming vs the RP2040: the wiki labels D4/D5 "SDA0 / SCL0" and "I2C0". T
 
 RP2040 I/O on all of these boards is **3.3 V**. The 12 V / 1.25 A face bus must not be wired to a GPIO (firmware Rev C comment; [`PHASE0.md`](PHASE0.md)).
 
-### 1.2 Option A — swap the board (keep six data lines)
+### 1.2 Chosen platform — Seeed Studio XIAO RP2040 Plus (2026-11-28, Decided by Craig Ralls)
 
-Keep the committed six data pogos and the firmware contact list on GPIO 2–7, and use a board that actually brings **GPIO 5** out. Candidates (none selected):
+Keep the committed six data pogos. On the Plus, **GPIO 5 is on D19** (official wiki pin map, Plus column: "D19 GPIO — GPIO5 Plus-only expansion GPIO"). Wiring contact index 3 to D19 resolves the unexposed-pin issue without changing the six-pogo face or the `PIN_CONTACT` list in this commit. Firmware still lists GPIO 5 and does not yet mention D19; a firmware follow-up must actually use that pad.
 
-- **Raspberry Pi Pico**, or **Raspberry Pi Pico W**. GPIO 5 is on physical pin 7, as verified above. Plenty of leftover pins for a free I2C pair (see §2.3).
-- **A custom RP2040 carrier**, designed to the cell envelope, that pins out GPIO 5 and a free I2C pair. No design, SKU, or price exists in the repo.
-- **Seeed Studio XIAO RP2040 Plus**, listed here because the official XIAO wiki pin map already shows **D19 = GPIO 5** as a Plus-only pad, on the same **21 × 17.8 mm** 14-pin XIAO footprint plus extra pads. It was not in the original "Pico / Pico W / custom carrier" shortlist; it is a same-family board that addresses the missing pin without leaving the XIAO outline. Not selected.
+The Plus keeps the same **21 × 17.8 mm** outline as the standard XIAO (wiki and product page).
 
-**Tradeoffs** (facts; no recommendation):
+### 1.3 Verified Plus facts (wiki and product page, curl 200 on 2026-11-28)
 
-| Topic | Standard XIAO RP2040 (current) | Pico / Pico W | XIAO RP2040 Plus | Custom RP2040 carrier |
-| :---- | :---- | :---- | :---- | :---- |
-| Footprint vs 20 × 20 mm face and 25 mm cell | **21 × 17.8 mm** (wiki). 1 mm longer than the 20 mm face in one axis; both axes are under a 25 mm cell outline. Connector / keep-out / stack height are **TBD** (no mechanical stack-up in this file). | **51 × 21 mm** (Pico and Pico W datasheets). The 51 mm axis is larger than the 20 mm face and larger than the 25 mm cell body. A stock Pico or Pico W **does not fit inside a 25 mm cube**. It would have to sit outside the cell, or this option is not mechanically viable without a different module envelope (Craig's decision). | Same **21 × 17.8 mm** outline as the current board, plus extra back/side pads (wiki and Plus product page). Same face/cell fit questions as the standard XIAO, not the Pico's 51 mm problem. | Can be sized to the cell. No drawing exists. |
-| Pins | GPIO 5 **not** pinned out. 11 GPIO total. | GPIO 5 on pin 7. 26 user GPIO (0–22, 26–28). Pico: GPIO 23/24/25/29 are on-board. Pico W: those four plus the wireless chip; the LED is on WL_GPIO0, not GPIO 25. | GPIO 5 on **D19** (wiki). 26 digital I/O per the wiki (11 common + 15 extra pads), including a second I2C on GPIO 20/21 (D14/D13). | Designer chooses. Must include GPIO 5 if six data lines stay on 2–7. |
-| Power path | Wiki: on-board DC-DC, 5 V (Type-C / VIN / 5V pin) to 3.3 V; I/O is 3.3 V. Repo already has a 3.3 V buck/LDO for the XIAO; do not put coil voltage on VCC. | On-board buck-boost from VSYS **~1.8–5.5 V** to 3.3 V; GPIO fixed at 3.3 V; 3V3 recommended load less than 300 mA (Pico datasheet §2.1). This is a different power path from the repo's "LDO for XIAO" line. A swap would need a power-path review. Not designed here. | Wiki: onboard PMIC, BAT+/BAT−/BAT_EN, Type-C 5 V. Still 3.3 V I/O. Power-path differences vs the standard XIAO are not designed here. | Designer chooses. 12 V bus still must not land on a GPIO. 36–48 V pulse bank never on a face contact. |
-| Cost (as shown on the cited pages, 2026-11-28; see §4) | Seeed store: **USD $3.90** (China/Germany warehouse), **USD $4.99** (United States warehouse). Repo BOM range is $5–7, which is an in-repo approximation, not this page. | Adafruit Pico **USD $4.00**. Adafruit Pico W **USD $6.00** (that page listed OutOfStock). SparkFun Pico **USD $4.60**. Official raspberrypi.com product pages returned curl 403 (bot-blocked, not treated as dead). | Seeed store: **USD $4.90** (China/Germany warehouse), **USD $5.99** (United States warehouse). | TBD; no SKU. |
-| Firmware / protocol | Six-line contact list cannot be wired as-is (GPIO 5 missing). No firmware change is made here. | GPIO 2–7 all exist, so the six-line list and `0x3F` mask can stay. A board-variant pin map may still be needed (A0/A1… vs GP numbers; Pico W onboard functions). Not written here. | GPIO 2, 3, 4, 6, 7 stay on the common XIAO pads; GPIO 5 is on the extra D19 pad, so the six-line list can be wired if D19 is used. Firmware is not changed here. | Same, if GPIO 5 is brought out. |
-| Six data pogos | Unchanged (but one contact is unwired). | Unchanged. | Unchanged, if D19 is wired. | Unchanged, if GPIO 5 is wired. |
+Sources: [Getting Started with Seeed Studio XIAO RP2040 Series](https://wiki.seeedstudio.com/XIAO-RP2040/) and the [Seeed store page](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Plus-p-6932.html). Only facts found on those pages (or the RP2040 datasheet, for the I2C mux) are stated as verified. Craig's listed specs are checked against them below.
 
-Option A does **not** touch the committed six-data-pogo face or the 18 paper locks, provided the new board actually pins out GPIO 5 and the firmware contact list stays `{2, 3, 4, 5, 6, 7}`.
+| Claim | Verified? | Source / note |
+| :---- | :---- | :---- |
+| GPIO 5 on D19 | **Yes** | Wiki pin map, Plus column |
+| Second I2C on D13/D14 = GPIO 21/20 | **Yes**, with a naming clash | Wiki: D13 = SCL1 = GPIO 21, D14 = SDA1 = GPIO 20 ("Plus-only I2C1"). RP2040 datasheet §2.19.2 F3: **GPIO 20 = I2C0 SDA**, **GPIO 21 = I2C0 SCL**. That is a legal I2C0 pair (SDA 20, SCL 21). Seeed's "I2C1" label is the board's second I2C, not the RP2040 I2C1 block. Same kind of name clash as D4/D5 "I2C0" actually being RP2040 I2C1 |
+| 21 × 17.8 mm | **Yes** | Wiki and product page |
+| 26 digital pins | **Yes** | Wiki / product: Digital Pin × 26 (11 common + 15 extra pads). Product/wiki also list "GPIO Pin x29" as a pad-count figure that includes power/other pads; the digital-I/O figure is 26 |
+| Onboard PMIC with Li-ion charging; BAT+, BAT− | **Yes** | Wiki and product page (onboard PMIC, BAT+, BAT−, BAT-to-3V3 backflow protection, charge LED) |
+| BAT_EN on GPIO 24 | **Yes** | Wiki pin map: "BAT_EN Battery Enable — GPIO24". Product page: "GPIO24 (BAT_EN) is used to enable the battery sensing circuit" |
+| GPIO 29 battery-voltage ADC | **Yes** | Product page: "GPIO29 (A3) reads the battery voltage through the ADC". Wiki: an analog switch controlled by GPIO24/BAT_EN connects the battery measurement signal or another analog input to **A3 (GPIO29)**; "When the A3 pin is used as an ADC input to measure the battery voltage, it cannot be used as a general-purpose I/O pin at the same time." Wiki also: the ADC reading is half the battery voltage (on-board divider) |
+| 2 MB flash, 264 KB SRAM, dual M0+ at up to 133 MHz | **Yes** | Wiki and product page |
+| MCU / I/O 3.3 V | **Yes**, for I/O | Wiki: "Working voltage of MCU is 3.3V. Voltage input connected to general I/O pins may cause chip damage if it's higher than 3.3V." The board is **not** 3.3 V-only on its power inputs: Type-C is 5 V (wiki and product). See BAT-voltage conflict below |
+| Arduino / PlatformIO / MicroPython / CircuitPython | **Yes** | Wiki and product also list TinyGo, Rust, Zephyr |
+| Price "about $5" | **Approximate only** | Seeed store, 2026-11-28: USD **$4.90** (China / Germany warehouse), USD **$5.99** (United States warehouse). Visible price USD $4.90. SKU 100059977 |
 
-### 1.3 Option B — reroute the protocol to five data lines
+**Known GPIO 29 conflict with the repo.** Firmware reserves GPIO 29 (A3) as the Rev C spare (fuse-status or power-out sense). On the Plus, GPIO 29 is the battery-voltage ADC when BAT_EN is used. This file does **not** reassign firmware. Impact: if the Plus battery-sense circuit is used, GPIO 29 is no longer a spare general-purpose pad, and it cannot be used at the same time as a general I/O (wiki tip). A firmware follow-up must decide whether battery sense, the Rev C spare function, or a multiplexed scheme wins, and must not silently put 12 V on that ADC.
 
-Keep the standard XIAO RP2040, drop GPIO 5, and run the face on the five pads that do exist (GPIO 2, 3, 4, 6, 7).
+### 1.4 Superseded options (not chosen)
 
-That is not a board-only change:
-
-- Firmware: `PIN_CONTACT[6]` and the hard-lock mask `0x3F` (all six bits) would have to become a five-contact list and a five-bit mask. That is a firmware-behaviour change. **Not done here.**
-- Face geometry: [`PHASE0.md`](PHASE0.md) and the Phase 0 CAD (`cad/voxel_cell_phase0_20mm.scad`) specify **six** data contacts on a hex ring, r = 6.25 mm, at 50/110/170/230/290/350°. Dropping a pogo would change that ring. **Not done here.**
-- Lock / commitment flag: "six data pogo contacts" is a committed Phase 0 face fact. It is **not** one of the 18 numbered paper locks in [`LOCKS.md`](LOCKS.md) by itself (the numbered locks are the test bars, the two-stacks rule, drive discipline, and the companion gates, including the committed 20 mm face). Reducing the data-pogo count would still change committed Phase 0 contact geometry and the firmware contact protocol. **That needs Craig's decision before any such change.** This file does not take Option B.
-
-Tradeoff in brief: Option B avoids a board swap and keeps the 21 × 17.8 mm outline, at the cost of a face-geometry and firmware change that this pass will not make.
+- **Raspberry Pi Pico / Pico W**, and a **custom RP2040 carrier**, remain technically capable of bringing GPIO 5 out (Pico/Pico W: GP5 on physical pin 7; a custom carrier can pin out GPIO 5). They are **superseded** by the Plus choice. The Pico / Pico W **51 × 21 mm** outline still does not fit inside a 25 mm cell; that mechanical fact is unchanged and is why those boards were a poor in-cell fit.
+- **Option B (five data lines)** is **superseded, not chosen**. It would have changed `PIN_CONTACT[6]`, the `0x3F` mask, and the committed six-pogo hex ring. Not done.
 
 ---
 
-## 2. GPIO 6/7 I2C clash; GPIO 29 is the only spare on the current board
+## 2. GPIO 6/7 I2C clash; GPIO 29 on the current board, and on the Plus
 
 Optional sensors in `firmware/pulse_driver.cpp`:
 
@@ -102,7 +100,7 @@ HARDWARE_MAPPING §7 already walked the pads this board exposes (0–4, 6, 7, 26
 - With Rev C off, the only legal I2C pair that avoids the data contacts, the DRV8871 (GPIO 0/1), and the NTC is **GPIO 28 (SDA) + GPIO 29 (SCL)** on I2C0.
 - With Rev C on, GPIO 28 is `PWR_OUT_EN` and GPIO 29 is the reserved spare, so **there is no free legal I2C pair on this board**.
 
-GPIO 29 is not a drop-in substitute for GPIO 5 (already reserved under the Rev C flag, and it is not GPIO 5).
+GPIO 29 is not a drop-in substitute for GPIO 5 on the standard XIAO (already reserved under the Rev C flag, and it is not GPIO 5). On the **chosen Plus**, GPIO 29 is the battery-voltage ADC when BAT_EN (GPIO 24) is used, so it is **no longer a spare** if that circuit is used. Firmware still lists it as the Rev C spare; not reassigned here.
 
 ### 2.2 RP2040 I2C0 / I2C1 pin mux (official datasheet)
 
@@ -124,7 +122,9 @@ Pairs that are legal in §2.2 and free of those assignments:
 - **I2C0:** SDA/SCL **8/9**, **12/13**, **16/17**, **20/21**, or **24/25**. (0/1 are DRV8871; 4/5 are data; 28/29 are Rev C out-enable and spare.)
 - **I2C1:** SDA/SCL **10/11**, **14/15**, **18/19**, or **22/23**. (2/3, 6/7 are data; 26 is the NTC; 27 is `PWR_IN_SENSE`.)
 
-No pair is selected. A natural example, only as an illustration, is **I2C0 on GPIO 8 (SDA) + GPIO 9 (SCL)**: both are user pins on the Pico and Pico W (official pinouts: GP8 / GP9 are physical pins 11 and 12), and both appear as Plus-only pads on the XIAO RP2040 Plus wiki map (D27 = GPIO 8, D26 = GPIO 9). The Plus wiki also already names a second I2C on **GPIO 20 (SDA1) + GPIO 21 (SCL1)** (D14/D13), which is I2C0 in the RP2040 table. Either would work if the pads are actually wired. Firmware is not remapped here.
+**On the chosen Plus**, the board already brings out a free legal pair: **I2C0 on GPIO 20 (SDA) + GPIO 21 (SCL)** (wiki D14 / D13; RP2040 F3). That pair does not collide with data 2–7, DRV8871 0/1, the NTC on 26, or Rev C 27/28. **Firmware is not remapped here** — `Wire` still defaults to GPIO 6/7. A firmware follow-up must call `Wire1.setSDA(20)` / `setSCL(21)` (or the I2C0 equivalent) before `begin()`, or otherwise move the sensors off the data contacts.
+
+Other legal free pairs (8/9, 12/13, etc.) remain available on the Plus extra pads and on a Pico, but they are not selected. On a Pico, the official pinout's *default* I2C0 labels sit on **GP4 / GP5**; those boards are superseded anyway.
 
 On a Pico, the official pinout's *default* I2C0 labels sit on **GP4 / GP5** (physical pins 6 and 7). Those are data contacts in this design, so a Pico swap must not use that default pair for the sensors.
 
@@ -143,13 +143,13 @@ No new limits are invented here. Open items stay open.
 | 2 | D8 | Data pogo, contact index 0 | `PIN_CONTACT[6]`; PHASE0 |
 | 3 | D10 | Data pogo, contact index 1 | same |
 | 4 | D9 | Data pogo, contact index 2 | same |
-| 5 | **not pinned out** | Data pogo, contact index 3, **unwired** on this board | firmware + wiki pin map |
+| 5 | **not pinned out** on the standard XIAO; **D19 on the Plus** | Data pogo, contact index 3. Unwired on the incumbent board; resolvable on the chosen Plus via D19, pending firmware | firmware + wiki pin map |
 | 6 | D4 | Data pogo, contact index 4; also default `Wire` SDA / `FACE_SDA` | firmware, netlist |
 | 7 | D5 | Data pogo, contact index 5; also default `Wire` SCL / `FACE_SCL` | firmware, netlist |
 | 26 | D0 / A0 | NTC (`PIN_NTC = A0`) | firmware |
 | 27 | D1 / A1 | Rev C `PWR_IN_SENSE` (ADC, compiled only with `-DDITTOBOT_REV_C_POWER`, default off) | firmware |
 | 28 | D2 / A2 | Rev C `PWR_OUT_EN` (load-switch enable, same flag) | firmware |
-| 29 | D3 / A3 | Spare / reserved (e.g. power-out sense, fuse-status). Only free pad on this board | firmware, HARDWARE_MAPPING §7 |
+| 29 | D3 / A3 | Firmware: Rev C spare / reserved (e.g. power-out sense, fuse-status). **Plus conflict:** battery-voltage ADC when BAT_EN (GPIO 24) is used; no longer a spare if that circuit is used. Firmware not reassigned | firmware, HARDWARE_MAPPING §7, Plus wiki / product page |
 | — | — | Optional TMP117 (0x48) and INA219 (0x40) on `Wire`, both default off | firmware |
 
 ### 3.2 Power and protection
@@ -157,9 +157,9 @@ No new limits are invented here. Open items stay open.
 | Item | Value / status | Source |
 | :---- | :---- | :---- |
 | Face bus | **12 V**, **≤ 1.25 A** continuous per joint (T4 gate) | PHASE0 / PHASE1 / LOCKS reference note; addendum v3 |
-| Fast primary current limit | **1.5 A** eFuse / A's load switch trip; response ≤ 1 ms (TBD by part); F-OC | PHASE1 §4.2, §4.5. Distinct from the polyfuse. DISCREPANCIES §4 is still open on whether this trip should be retuned |
-| Slow backup | **3.0 A** auto-reset polyfuse per face, upstream of the switch, headroom above 1.25 A | PHASE1 §4.2 Backup row; addendum v3 |
-| 3.0 A polyfuse vs pin rating | **OPEN.** Comparable Mill-Max 0914 catalog rating is **2 A continuous / 3 A peak**. The 3.0 A backup can pass more than that continuous figure. Options stay in DISCREPANCIES §4. Locked 1.25 A is unchanged | DISCREPANCIES §4; BOM / Mill-Max citations |
+| Fast primary current limit | **1.5 A** eFuse / A's load switch trip; response ≤ 1 ms (TBD by part); F-OC | PHASE1 §4.2, §4.5. Distinct from the polyfuse. **RESOLVED** 2026-11-28 (Decided by Craig Ralls): 1.5 A stays the fast primary. See DISCREPANCIES §4 |
+| Slow backup | **2 A** auto-reset polyfuse per face, upstream of the switch, headroom above 1.25 A (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating) | PHASE1 §4.2 Backup row; addendum v3; DISCREPANCIES §5 |
+| Polyfuse vs pin rating | **DECIDED:** polyfuse matched to **2 A** (was 3.0 A). Equals the 0914 catalog **2 A continuous** rating (pin 3 A peak). Hold vs trip current is undefined (no PN); a part marked 2 A may trip well above 2 A if 2 A is a hold rating. Locked 1.25 A unchanged. Margin: 1.25 A continuous < 1.5 A eFuse < 2 A polyfuse ≤ 2 A pin | DISCREPANCIES §5; BOM / Mill-Max citations |
 | Sense divider | **TBD.** `DITTOBOT_PWR_SENSE_DIV_RATIO` is required at build; the repo specifies no ratio or parts. Must keep a 12 V bus below the 3.3 V ADC full scale | firmware Rev C block |
 | Load switch | **TBD.** `PWR_OUT_EN` is written to an assumed load switch; no PN in the repo | firmware; PHASE1 "parts still to be chosen" |
 | Pulse bank | **36–48 V**, **never on any face contact**. Coil pulse is from the local bank, not the face bus. Bank recharge ≤ 0.25 A, counted inside 1.25 A | PHASE1 §4.2; LOCKS drive discipline; POWER_ARCHITECTURE; firmware hard rule |
@@ -167,39 +167,47 @@ No new limits are invented here. Open items stay open.
 
 ---
 
-## 4. Ordering — candidate boards (nothing selected)
+## 4. Ordering — chosen board and superseded candidates
 
 Prices are quoted **only as shown on the page** on **2026-11-28** (America/Los_Angeles). Currency is the page's currency. A 403 is treated as bot-blocking, not as a dead link. Official Raspberry Pi product pages are listed for reference with that 403; working reseller pages (curl 200) carry the prices.
 
 | Candidate | Role | Official / product URL (curl) | Price as shown | Footprint / GPIO 5 |
 | :---- | :---- | :---- | :---- | :---- |
 | Seeed Studio XIAO RP2040 | Current board, not a revision pick | [Seeed store](https://www.seeedstudio.com/XIAO-RP2040-v1-0-p-5026.html) (200); [wiki pin map](https://wiki.seeedstudio.com/XIAO-RP2040/) (200) | USD **$3.90** (China / Germany warehouse), USD **$4.99** (United States warehouse). Visible price on the page: USD $3.90. Repo BOM approximates $5–7 | 21 × 17.8 mm. GPIO 5 **not** pinned out |
-| Seeed Studio XIAO RP2040 Plus | Same-family Option A candidate (not in the original Pico/Pico W/custom shortlist) | [Seeed store](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Plus-p-6932.html) (200); same wiki pin map, Plus column (200) | USD **$4.90** (China / Germany warehouse), USD **$5.99** (United States warehouse). Visible price on the page: USD $4.90. SKU 100059977 | 21 × 17.8 mm. GPIO 5 on **D19** (wiki) |
-| Raspberry Pi Pico | Option A candidate | [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (200); [Pico Rev3 pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) (200); [Adafruit 4864](https://www.adafruit.com/product/4864) (200); [SparkFun](https://www.sparkfun.com/raspberry-pi-pico.html) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico](https://www.raspberrypi.com/products/raspberry-pi-pico/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$4.00**. SparkFun: USD **$4.60** | 51 × 21 mm. GPIO 5 on **physical pin 7** |
-| Raspberry Pi Pico W | Option A candidate (wireless; GPIO 23–25 and 29 are on-board / radio) | [Pico W datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (200); [Pico W pinout](https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf) (200); [Adafruit 5526](https://www.adafruit.com/product/5526) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico-w](https://www.raspberrypi.com/products/raspberry-pi-pico-w/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$6.00**. That Adafruit page listed **OutOfStock** on the check date | 51 × 21 mm. GPIO 5 on **physical pin 7** |
-| Custom RP2040 carrier | Option A candidate | No SKU. RP2040 mux: [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) §2.19.2 (200) | TBD | Designer-defined. Must pin out GPIO 5 if six data lines are kept, plus a free I2C pair from §2.3 |
+| Seeed Studio XIAO RP2040 Plus | **CHOSEN** platform (2026-11-28, Decided by Craig Ralls) | [Seeed store](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Plus-p-6932.html) (200); same wiki pin map, Plus column (200) | USD **$4.90** (China / Germany warehouse), USD **$5.99** (United States warehouse). Visible price on the page: USD $4.90. SKU 100059977 | 21 × 17.8 mm. GPIO 5 on **D19** (wiki) |
+| Raspberry Pi Pico | **Superseded** (not chosen) | [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (200); [Pico Rev3 pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) (200); [Adafruit 4864](https://www.adafruit.com/product/4864) (200); [SparkFun](https://www.sparkfun.com/raspberry-pi-pico.html) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico](https://www.raspberrypi.com/products/raspberry-pi-pico/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$4.00**. SparkFun: USD **$4.60** | 51 × 21 mm. GPIO 5 on **physical pin 7** |
+| Raspberry Pi Pico W | **Superseded** (not chosen; wireless; GPIO 23–25 and 29 are on-board / radio) | [Pico W datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (200); [Pico W pinout](https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf) (200); [Adafruit 5526](https://www.adafruit.com/product/5526) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico-w](https://www.raspberrypi.com/products/raspberry-pi-pico-w/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$6.00**. That Adafruit page listed **OutOfStock** on the check date | 51 × 21 mm. GPIO 5 on **physical pin 7** |
+| Custom RP2040 carrier | **Superseded** (not chosen) | No SKU. RP2040 mux: [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) §2.19.2 (200) | TBD | Designer-defined. Must pin out GPIO 5 if six data lines are kept, plus a free I2C pair from §2.3 |
 
 ### 4.1 Decision checklist (Craig)
 
-Nothing below is pre-ticked.
+Decided 2026-11-28 (Decided by Craig Ralls), recorded here:
 
-1. **Keep six data pogos, or reduce to five?** Reducing the count changes committed Phase 0 contact geometry and firmware (`PIN_CONTACT`, `0x3F` mask). That needs an explicit decision. This file does not take Option B.
-2. If six lines stay: **which board pins out GPIO 5** — Pico, Pico W, XIAO RP2040 Plus, a custom carrier, or stay on the standard XIAO and leave contact index 3 unwired (status quo, not a fix)?
-3. Does a **stock Pico / Pico W (51 × 21 mm) fit the mechanical plan at all**, given the 20 mm face and the 25 mm cell body? If not, drop those as in-cell boards and consider Plus or a custom carrier.
-4. **Which I2C pair** is reserved on the revised board (a free pair from §2.3), and are TMP117 / INA219 still optional?
-5. **Power-path review** if the board is not a standard XIAO: Pico/Pico W SMPS (VSYS 1.8–5.5 V, 3V3 < 300 mA guidance) vs the repo's 3.3 V LDO-for-XIAO line vs the Plus PMIC. 12 V must still not land on a GPIO. Pulse bank 36–48 V still never on a face contact.
-6. Confirm cost against the prices in the table (pages and warehouses move; requote on the order date).
-7. Pre-existing opens, unchanged by this file: sense **divider ratio TBD**, **load switch TBD**, **3.0 A polyfuse vs 2 A pin continuous** (DISCREPANCIES §4), and the 1.5 A eFuse trip vs 3.0 A polyfuse retune question (also §4).
+1. **Keep six data pogos.** Option B (five lines) was not chosen.
+2. **Board:** Seeed Studio **XIAO RP2040 Plus**. GPIO 5 is on D19.
+3. Pico / Pico W / custom carrier are superseded. The 51 mm Pico outline was already a poor in-cell fit.
+4. **I2C pair on the Plus:** GPIO **20 (SDA) / 21 (SCL)**, I2C0, D14/D13 — reserved as the intended pair. Firmware is not remapped yet. TMP117 / INA219 stay optional until that follow-up.
+5. **Power path:** Plus onboard PMIC (Li-ion, BAT+/BAT−, BAT_EN = GPIO 24). 12 V must still not land on a GPIO. Pulse bank 36–48 V still never on a face contact. Interaction of an onboard cell with the 12 V bus and T11 19/21% SoC hysteresis is **open** (see §5).
+6. Requote Plus cost on the order date. Pages as of 2026-11-28: USD $4.90 (CN/DE warehouse), USD $5.99 (US warehouse), not a single "$5" figure.
+7. Still open: sense **divider ratio TBD**, **load switch TBD**, polyfuse **PN and hold/trip curve TBD**. The 1.5 A eFuse stays the fast primary; the polyfuse is **2 A** (was 3.0 A; DISCREPANCIES §4–§5).
+
+Firmware follow-up still required: wire D19 for GPIO 5 / contact index 3; move I2C off GPIO 6/7 onto 20/21; resolve GPIO 29 (Plus battery ADC vs Rev C spare). Not done in this commit.
 
 ---
 
-## 5. Ambiguities and items left open
+## 5. Ambiguities, conflicts, and items left open
 
-- Seeed wiki labels D4/D5 "I2C0"; the RP2040 F3 mux on GPIO 6/7 is **I2C1**. Quoted as a name clash.
-- No mechanical stack-up exists for USB-C / header / keep-out of a 21 × 17.8 mm XIAO (or Plus) inside the 25 mm cell, or behind a 20 mm face.
-- Pico / Pico W in-cell fit is not a close call: 51 mm exceeds 25 mm. How (or whether) a Pico would be used off-cell is undecided.
-- Default Pico I2C0 pins (GP4/GP5) collide with data lines; a Pico swap must pick a different pair. Not assigned.
-- XIAO RP2040 Plus GPIO 5 is on an extra pad (D19), not on the common 14-pin header. A carrier or wiring plan that only uses the 14 common pins would still miss GPIO 5. Flagged.
-- Divider ratio, load switch PN, polyfuse vs pin continuous rating, and the 1.5 A / 3.0 A coordination question remain open in their existing places.
-- Official raspberrypi.com product pages 403'd from this environment; prices are taken from curl-200 reseller pages only.
+**Verified contradictions and caveats (do not silently pick a side):**
+
+- **Working temperature.** Seeed product page: **−20 to 70 °C**. Wiki specification table: **−40 °C to 85 °C**. Craig's listed "−20 to 70 °C" matches the product page only. Flagged.
+- **BAT input voltage.** Wiki: **3.7 V ~ 4.2 V**. Product page table: **5 V**. These do not agree. A single-cell Li-ion pack is typically in the wiki range; 5 V is also the Type-C input. Not resolved here.
+- **Price "~$5".** The store page on 2026-11-28 showed USD $4.90 / $5.99 depending on warehouse, not a single $5 price.
+- **"3.3 V only".** True for MCU I/O (wiki). Not true of board power inputs (Type-C 5 V; BAT as above).
+- **"Each module can carry its own cell" (swarm bonus).** This is a design implication of the Plus PMIC and BAT pads, **not** a claim found on the Seeed wiki or product page. An onboard Li-ion cell vs the Rev C **19/21% SoC hysteresis** (T11 / firmware) and the **12 V face bus** architecture is an **open design question**: how (or whether) a 1-cell pack sits with a 12 V daisy-chain bus, charging, and power-out gating is not specified. Not designed here.
+- Seeed labels D13/D14 "I2C1" and D4/D5 "I2C0"; the RP2040 F3 mux is **I2C0 on 20/21** and **I2C1 on 6/7**. Name clash only.
+- GPIO 5 on the Plus is on **extra pad D19**, not the common 14-pin header. A carrier that only uses the 14 common pins would still miss GPIO 5.
+- **GPIO 29** is the Plus battery ADC (wiki/product) and the repo's Rev C spare. Firmware not reassigned. If battery sensing is used, 29 is not a general-purpose spare (wiki: cannot be used as GPIO at the same time).
+- No mechanical stack-up exists for USB-C / header / keep-out of a 21 × 17.8 mm Plus inside the 25 mm cell, or behind a 20 mm face.
+- Polyfuse **hold vs trip** is undefined (no PN). A "2 A" part may trip well above 2 A. Divider ratio and load switch remain TBD.
+- Official raspberrypi.com product pages 403'd from this environment; those boards are superseded anyway.
 - This file does not contact vendors, place an order, or change firmware, locks, or CAD.

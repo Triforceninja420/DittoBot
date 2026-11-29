@@ -143,7 +143,7 @@ A short subsection so the Phase 1 inheritance row that cites a "`docs/PHASE0.md`
 ### Face bus and protection
 
 - The Phase 0 face bus is **12 V at 1.25 A**, consistent with `PHASE1.md`, `DESIGN.md`, and [`docs/dittobot/POWER_ARCHITECTURE.md`](dittobot/POWER_ARCHITECTURE.md).
-- A **3.0 A** auto-reset polyfuse per module is headroom above that 1.25 A operating current, not a 3.0 A operating rating ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt) §3, proposed Rev C).
+- A **2 A** auto-reset polyfuse per module is headroom above that 1.25 A operating current, not a 2 A operating rating (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating) ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt) §3, proposed Rev C).
 - The **36–48 V pulse bank is never on any face contact** ([LOCKS.md](LOCKS.md), [PHASE1.md §4.2](PHASE1.md#42-voltage-and-current-limits), `firmware/pulse_driver.cpp`).
 
 ### Six data pogo contacts
@@ -152,7 +152,7 @@ A short subsection so the Phase 1 inheritance row that cites a "`docs/PHASE0.md`
 
 Two open hardware issues are flagged in [`docs/SWEEP_NOTES.md`](SWEEP_NOTES.md) and documented in [`docs/HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio); they are not fixed here: GPIO 5 (contact index 3) is not pinned out on the XIAO RP2040, and GPIO 6 and 7 are also the board's default I2C `Wire` pins (`FACE_SDA` / `FACE_SCL` in `bom/bom_netlist.txt`).
 
-`PHASE1.md` cites this section for a contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense), a 3.0 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3; was 1.5 A in earlier PHASE1 draft), an INA219 shunt, and TMP117 + NTC. The assignment and the 3.0 A polyfuse stay as Phase 1 states them; they are not adopted here as locked Phase 0 values and are not retuned. Optional TMP117 (I2C 0x48) and INA219 (I2C 0x40), and the NTC on A0, are already described in `firmware/pulse_driver.cpp` and [`docs/FIRST_ARTICLE.md`](FIRST_ARTICLE.md).
+`PHASE1.md` cites this section for a contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense), a 2 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in an earlier PHASE1 draft, then 3.0 A), an INA219 shunt, and TMP117 + NTC. The assignment and the polyfuse stay as Phase 1 states them; they are not adopted here as locked Phase 0 values. Optional TMP117 (I2C 0x48) and INA219 (I2C 0x40), and the NTC on A0, are already described in `firmware/pulse_driver.cpp` and [`docs/FIRST_ARTICLE.md`](FIRST_ARTICLE.md).
 
 ### Four proposed power pins (Rev C)
 

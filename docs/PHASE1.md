@@ -30,7 +30,7 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 | `sims/phase0_monte_carlo.py` (DB-P0-FACE-TP-001 Rev A, commit 74ded02) | **Gates T1–T5 and every constant, unchanged.** <br>• T1: ≤ 2.5 mm / ≤ 7° (σ 0.65 mm / 1.6°) <br>• T2: ≥ 95 % (p 0.994) <br>• T3: ≥ 40 N with lat ≤ 1.5 mm, vel ≤ 0.5 m/s (σ_lat 0.55 mm, σ_vel 0.10 m/s, spring 5.00 ± 0.25 N, shear 72.8 ± 4.0 N, 7075-T6, 3 pins) <br>• T4: 1.25 A × 10 min <br>• T5: 2 000 cycles <br>Results: all-pass 98.04 %, T3 99.30 %, 702 T3 fails / 100k |
 | `docs/HARDWARE_MAPPING.md` | Tolerance stack (lat RSS 0.514 ≤ 0.55 mm), approach profile (creep 0.05 m/s over last 3 mm, abort at 0.25 m/s), spring spec, 40 N shear requirement (SF 1.82 mean), I_release note, lab fixtures |
 | `cad/voxel_cell_phase0_20mm.scad` (rev 2026-11-23, 20 mm redesign) | Face geometry: 6 data contacts on hex ring r = 6.25 mm at 50/110/170/230/290/350°, 3 pins Ø1.80 in Ø1.85 bores at r 7.45 (73° / 155° / 328°), ridge 1.0 × 1.0, chamfer 1.0 |
-| `docs/PHASE0.md` electrical section | Contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense); 3.0 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3); INA219 shunt; TMP117 + NTC |
+| `docs/PHASE0.md` electrical section | Contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense); 2 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3 (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating)); INA219 shunt; TMP117 + NTC |
 | `docs/LOCKS.md` | Hold current after switch = 0; 40 N structural vs 35 N human-contact interrupt; 41 °C skin cap; 12 V bus and pulse bank stay fixture-side until contacts are covered or isolated; one coil at a time |
 
 **Face size note.** Craig's brief calls this the "20 mm face". The 20 mm CAD redesign landed 2026-11-23 (`cad/voxel_cell_phase0_20mm.scad`); face size is consistent 20 mm throughout. Phase 1 uses **whatever face DB-P0-FACE-TP-001 is run on, unchanged**. This file does not re-dimension it.
@@ -99,9 +99,13 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 | Over-voltage clamp | TVS at each face, clamp ≤ 16 V (part TBD) |
 | Continuous transfer | **≤ 1.25 A** per joint (T4 gate) |
 | Source current limit (A's load switch / eFuse) | Trip 1.5 A; response ≤ 1 ms (TBD by part) |
-| Backup | 3.0 A auto-reset polyfuse per face, upstream of the switch (headroom above 1.25 A, per addendum v3) |
+| Backup | 2 A auto-reset polyfuse per face, upstream of the switch (headroom above 1.25 A, per addendum v3; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating)) |
 | Release-coil pulse | **Never across the joint.** Each module's pulse comes from its own local bank. Bank recharge from the bus ≤ 0.25 A, counted inside the 1.25 A. |
 | Pulse bank (36–48 V) | Never on any face contact |
+
+The 1.5 A eFuse / load-switch trip is the **fast primary** cutoff; the **2 A** auto-reset polyfuse is the **slow backup** (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating). They are distinct elements. Decision (2026-11-28, Decided by Craig Ralls): both roles stay; the 1.5 A trip is not retuned. The backup rating was later matched to the comparable pin's 2 A continuous catalog rating (DISCREPANCIES §5). See [`DISCREPANCIES.md`](DISCREPANCIES.md) §4 and §5.
+
+Coordination, with the decided values: **1.25 A continuous < 1.5 A eFuse < 2 A polyfuse ≤ 2 A pin** (0914 catalog continuous). Locked 1.25 A and the 1.5 A eFuse trip are unchanged. Hold vs trip current for a "2 A" polyfuse is undefined (no PN); a part marked 2 A may trip well above 2 A if 2 A is a hold rating, which would again sit above the pin's 2 A continuous catalog figure.
 
 ### 4.3 Inrush
 

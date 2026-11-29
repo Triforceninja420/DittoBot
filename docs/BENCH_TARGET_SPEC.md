@@ -3,7 +3,7 @@
 Status: **PROPOSED**, pending formal Rev C approval and a T1 / release measurement.  
 Author: Craig Ralls  
 Parent: DB-P0-FACE-TP-001 Rev A, **2026-11-23b**  
-This file does not change any locked Phase 0 number. Locked bars stay as they are in [`PHASE0.md`](PHASE0.md) and [`LOCKS.md`](LOCKS.md) until an author decision says otherwise.
+This file does not change any locked Phase 0 number. Locked bars stay as they are in [`PHASE0.md`](PHASE0.md) and [`LOCKS.md`](LOCKS.md) unless an author decision says otherwise. Retention decision below (2026-11-28, Decided by Craig Ralls): keep ≥ 1.8 N; route is lower-force power-pin springs. The power-pin part number is still pending.
 
 It exists because the four proposed Rev C power pins add spring force that the locked insertion and retention bars do not yet have a measured answer for. See also [`DISCREPANCIES.md`](DISCREPANCIES.md) §3 and the insertion-force definition in [`PHASE0.md`](PHASE0.md) (Capture).
 
@@ -23,7 +23,11 @@ The comparable power-pin part cited in the Phase 0 BOM is Mill-Max `0914-0-15-20
 
 Sources: Mill-Max *Discrete Spring-Loaded Contacts* catalog, spring-#77 table (75 / 76 / 77 are all 60 gf at mid stroke and are not interchangeable); the same #77 / 60 gf figures appear on the 0914 series page of the 2021 catalog (`023M-028M`, p. 25) and on the RS-hosted catalog sheet used in JAD-21. Mill-Max's product page lists durability up to 1,000,000 cycles at mid-stroke.
 
-If those mid-stroke forces are treated as a simple push-apart sum, **2.35 N exceeds the locked ≥ 1.8 N retention bar**. The direction and the arithmetic are made explicit below. The 1.8 N bar is not raised in this file.
+If those mid-stroke forces are treated as a simple push-apart sum, **2.35 N exceeds the locked ≥ 1.8 N retention bar**. The direction and the arithmetic are made explicit below.
+
+**Decision (2026-11-28, Decided by Craig Ralls):** keep the locked **≥ 1.8 N** retention bar. The route is **lower-force power-pin springs**, not raising the bar. No power-pin part is selected yet.
+
+**PRE-ORDER GATE.** Mill-Max spring **#72** mid-stroke force is contradicted in the published sources: **35 gf** in the 2021 catalog (`023M-028M`) vs **45 gf** in the low-force announcement (on 0933/0992). That conflict **must be confirmed directly with Mill-Max in writing** before any part is selected or ordered. No part may be selected on a contradicted value. This file does not contact the vendor.
 
 ### Direction and net-hold math (repo numbers only)
 
@@ -64,15 +68,15 @@ Record, as a minimum:
 - The same measurement with the four proposed power pins fitted vs a no-power-pin control, if a control article is available.
 - Per-pin power-pin spring force at working stroke (§2), so the bench can compare a measured push-apart increment to the 2.35 N catalog mid-stroke figure.
 
-**Margin (PROPOSED, not a lock):** pass if the measured net hold (separation force at working stroke, after the power pins are fitted) is still ≥ 1.8 N. If the net push-apart from the power pins reduces hold below that bar, do **not** silently change 1.8 N. Choose one of the two paths below; both need an author decision before Phase 0 sign-off.
+**Margin (PROPOSED, not a lock):** pass if the measured net hold (separation force at working stroke, after the power pins are fitted) is still ≥ 1.8 N. If the net push-apart from the power pins reduces hold below that bar, do **not** silently change 1.8 N. The decided route is a lower-force spring, not a new retention bar.
 
-### If the net push-apart exceeds the margin
+### Decided route: lower-force power-pin springs
 
-This file takes **path 1** as the proposal. Path 2 is recorded as an option only; it is Craig's decision and does not change 1.8 N.
+**Decision (2026-11-28, Decided by Craig Ralls):** path 1 — qualify a lower-force power-pin spring. The locked ≥ 1.8 N bar stays. **Which part remains open.**
 
-1. **Qualify a lower-force power-pin spring (PROPOSED, not a selected part).** Target remains about **30–40 gf per pin** at mid / working stroke (~0.29–0.39 N each, ~1.18–1.57 N for four).
+1. **Qualify a lower-force power-pin spring (PROPOSED, part number pending).** Target remains about **30–40 gf per pin** at mid / working stroke (~0.29–0.39 N each, ~1.18–1.57 N for four).
 
-   **What is published and in-band:** Mill-Max spring **#72 at 35 gf mid-stroke**, 15 gf initial, 0.7 mm mid / 1.4 mm max stroke, on the through-hole 0906 / 0930 family, **2 A continuous / 3 A peak**, 1.07 mm plunger diameter, catalog pad 1.83 mm (so 2.5 mm pair pitch is geometrically possible, same argument as the 0914 comparable). Source: Mill-Max 2021 catalog [`023M-028M`](https://www.mill-max.com/sites/default/files/external/catalog/2021-02/023M-028M.pdf) pp. 24–25 (curl 200 on 2026-11-28). A listed orderable example is `0906-1-15-20-72-14-11-0` (catalog order code `0906-X-15-20-7X`; [product page](https://www.mill-max.com/products/discrete-spring-loaded-pins/spring-loaded-pin-with-standard-tail/0906/0906-1-15-20-72-14-11-0), curl 200). Four pins: `4 × 35 gf × 9.80665e-3 = 1.373 N` ≈ **1.37 N**, which sits under 1.8 N as a simple sum.
+   **What is published and in-band, but not selected:** Mill-Max spring **#72** is listed at **35 gf mid-stroke** (15 gf initial, 0.7 mm mid / 1.4 mm max stroke) on the through-hole 0906 / 0930 family, **2 A continuous / 3 A peak**, 1.07 mm plunger diameter, catalog pad 1.83 mm (so 2.5 mm pair pitch is geometrically possible, same argument as the 0914 comparable). Source: Mill-Max 2021 catalog [`023M-028M`](https://www.mill-max.com/sites/default/files/external/catalog/2021-02/023M-028M.pdf) pp. 24–25 (curl 200 on 2026-11-28). A listed orderable example is `0906-1-15-20-72-14-11-0` (catalog order code `0906-X-15-20-7X`; [product page](https://www.mill-max.com/products/discrete-spring-loaded-pins/spring-loaded-pin-with-standard-tail/0906/0906-1-15-20-72-14-11-0), curl 200). Four pins at the catalog 35 gf figure: `4 × 35 gf × 9.80665e-3 = 1.373 N` ≈ **1.37 N**, which would sit under 1.8 N as a simple sum. **This example is not a selected PN.** See the PRE-ORDER GATE above: the 35 gf catalog figure is contradicted by the 45 gf announcement, and must be confirmed with Mill-Max in writing before any selection or order.
 
    **What is not a match, and conflicts:**
    - **No #72 (or any 30–40 gf spring) is listed for the 0914 body.** The catalog shows `0914-X-15-20-77-14-11-0` only. Do not invent an `0914-…-72` PN. Moving to `0906-1-…-72` is a different body and stroke (mounting hole 0.51 mm vs 0.74 mm on the 0914; both are still not a 1.10 mm face-plate hole; face-plate mounting remains TBD).
@@ -80,7 +84,7 @@ This file takes **path 1** as the proposal. Path 2 is recorded as an option only
    - Harwin `P70-6000045R` is 0.39 N ± 0.09 N (~40 gf) at 2.10 mm working height ([C056 P70 spec](https://content.harwin.com/asset/b89796d6-7f19-4a62-b14a-d218b6d40238/C056-C056XX-Component-Specification-Pogo-Pins-P70-Series.pdf), curl 200) but is rated only **1 A**, which misses the ≥ 1.25 A operating cap. Head Ø0.60 mm. Not a candidate for the power pins.
    - Data-pogo force remains **TBD** (no Phase 0 PN).
 
-2. **Option: raise the bar (Craig's decision only; the number is not changed here).** If the 60 gf pins are kept and measured net hold with them fitted is below 1.8 N, raising the locked ≥ 1.8 N figure would need a written justification covering at least: the measured net hold and pogo push-apart at working stroke; why the first-principles 0.0092 kg × 10 g × 2 derivation is no longer the right gate; what the new bar is and how it is derived; and that insertion ≤ 5 N has been re-checked with the same pins. Until that decision is recorded, **≥ 1.8 N stays**.
+*Historical note (not chosen).* Path 2 was to raise the locked ≥ 1.8 N bar, with written justification (measured net hold and pogo push-apart at working stroke; why the first-principles 0.0092 kg × 10 g × 2 derivation would no longer be the right gate; the new bar and its derivation; a re-check of insertion ≤ 5 N). **Not chosen** on 2026-11-28 (Decided by Craig Ralls). The 1.8 N bar stays; the route is lower-force springs.
 
 ### Pass / fail (retention)
 
@@ -89,8 +93,8 @@ This file takes **path 1** as the proposal. Path 2 is recorded as an option only
 | Locked release / retention | ≥ 1.8 N | **Locked** (unchanged) | fail if measured separation force, pins at working stroke, is < 1.8 N |
 | Catalog mid-stroke sum, four #77 springs | ~2.35 N vs 1.8 N | Flag only (open definition) | 2.35 N > 1.8 N as a simple opposing sum; not a bench fail by itself |
 | Measured power-pin push-apart at working stroke | Report vs 2.35 N catalog and vs 1.8 N bar | **PROPOSED** | TBD (no measurement yet) |
-| Lower-force variant (path 1, this file's proposal) | ~30–40 gf/pin; catalog #72 at 35 gf on `0906-1-15-20-72-14-11-0` is the in-band published example (~1.37 N for four) | **PROPOSED**; not a selected PN; 0914+#72 does not exist | fail if a selected variant is above the agreed target, or if no variant is qualified and path 2 is not taken |
-| Raised retention bar, if path 2 is chosen | New bar, with justification | Author decision; 1.8 N stays until then | fail if the new bar is declared without justification, or if the article misses the new bar |
+| Lower-force variant (decided route; PN pending) | ~30–40 gf/pin; catalog #72 at 35 gf on `0906-1-15-20-72-14-11-0` is an in-band published example (~1.37 N for four), not a selected PN; 0914+#72 does not exist | **PROPOSED**; pre-order gate: confirm #72 mid-stroke force with Mill-Max in writing (35 gf vs 45 gf) | fail if a selected variant is above the agreed target, or if a part is selected or ordered on a contradicted force figure |
+| Raised retention bar (path 2) | — | **Not chosen** (2026-11-28, Decided by Craig Ralls). Historical only. 1.8 N stays. | — |
 
 ---
 
@@ -192,8 +196,8 @@ Credit follows the measurement. Catalog and simulation numbers are the bar or th
 | Insertion peak, every required condition, T1 window | ≤ 5 N | **Locked** |
 | Insertion peak > 5 N | Do **not** change 5 N. Derate the power pins (path 1 in §1, or another author-approved change) and retest before Phase 0 sign-off. | **PROPOSED** path |
 | Release / retention, pins at working stroke | ≥ 1.8 N | **Locked** |
-| If net push-apart drives hold below 1.8 N | Path 1 (lower-force variant; catalog #72 at 35 gf on `0906-1-15-20-72-14-11-0` is the in-band published example). Path 2 (raise the bar) is Craig's decision only; 1.8 N stays until then. | **PROPOSED** path |
-| Per-pin power spring | Compare to the catalog figure for the fitted spring (#77 = 60 gf, or #72 = 35 gf if path 1 is taken; 45 gf announcement conflict flagged) | **PROPOSED** |
+| If net push-apart drives hold below 1.8 N | Decided route: lower-force springs (PN pending). Do not raise 1.8 N. Pre-order gate: confirm #72 mid-stroke force with Mill-Max in writing (35 gf catalog vs 45 gf announcement) before selecting or ordering. | **PROPOSED** path (decision 2026-11-28) |
+| Per-pin power spring | Compare to the confirmed figure for the fitted spring, once a PN is selected. Catalog #72 = 35 gf and the announcement 45 gf are contradicted until Mill-Max confirms in writing. | **PROPOSED** |
 | Per-pin data spring | **TBD** (no PN) | **TBD** |
 | Sum vs peak | Reported; used to judge the peak-only definition | **PROPOSED** |
 | Sample / temperature / gauge | ≥ 10 insertions per condition; 21 °C unless chambered; gauge ≤ 0.01 N | **PROPOSED** |

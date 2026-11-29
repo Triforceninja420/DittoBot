@@ -55,7 +55,7 @@ Items already named in [HARDWARE_MAPPING.md §5](../HARDWARE_MAPPING.md#5-lab-fi
 | TMP117 and/or NTC (not a thermocouple unless you add one) | Plate / skin temperature for the soak and the 41 °C cap | PHASE0 test 6 / P0-T4; HARDWARE_MAPPING §5 “INA219 + TMP117/NTC”; firmware NTC on A0 (β=3950, 10 kΩ pull-up), optional TMP117 | The repo's skin-temp sensors are **TMP117 / NTC**, not a thermocouple. A thermocouple is **ASSUMED** only if used as an extra logger; it does not replace the 41 °C cap or the named sensors. Sample rate 1 Hz is already suggested for 25 mm M6. |
 | Cycle rig + counter | 2 000 dock/undock on the same 20 mm article | PHASE0 success test 7 / P0-T5; HARDWARE_MAPPING §5 “cycle rig, counter + wear log” | Automated or manual log is already allowed. Counter model **ASSUMED**. |
 | Per-pin seat sensors or a 3/3 seating check | Hard-lock: all three pins seated | P0-T2; HARDWARE_MAPPING T2 row | Method may be sensors or a verified manual/gauge check. Sensor PN **ASSUMED** if used. |
-| 3.0 A auto-reset polyfuse (proposed; headroom above 1.25 A, not an operating rating; was 1.5 A in earlier PHASE1 draft) | Upstream of the face-bus switch | PHASE1 §4.2 (proposed) | Proposed, not a Phase 0 success-test line. |
+| 2 A auto-reset polyfuse (proposed; headroom above 1.25 A, not an operating rating; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft) | Upstream of the face-bus switch | PHASE1 §4.2 (proposed) | Proposed, not a Phase 0 success-test line. |
 
 ---
 
@@ -68,12 +68,12 @@ Keep the two rails separate. [LOCKS.md](../LOCKS.md): pulse bank and face bus st
 - Pogo 5: 12 V sense
 - Pogo 6: data (or spare / AGND sense on the Phase 0 assignment Phase 1 cites)
 
-PHASE1 points at a “PHASE0.md electrical section” for that assignment. That section now exists as [PHASE0.md — Electrical](../PHASE0.md#electrical). It records the 12 V / 1.25 A bus and the proposed Rev C power pins. The pogo 1–6 assignment and the 3.0 A polyfuse remain as Phase 1 states them (was 1.5 A in earlier PHASE1 draft), and are not retuned there. Do not put pulse-bank or coil voltage on any face contact.
+PHASE1 points at a “PHASE0.md electrical section” for that assignment. That section now exists as [PHASE0.md — Electrical](../PHASE0.md#electrical). It records the 12 V / 1.25 A bus and the proposed Rev C power pins. The pogo 1–6 assignment and the 2 A polyfuse remain as Phase 1 states them ((was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft). Do not put pulse-bank or coil voltage on any face contact.
 
 Suggested fixture hookup (paper, not a new lock):
 
 1. Mechanical ground / chassis of the fixture tied to bus GND.
-2. 12 V bench supply → proposed 3.0 A auto-reset polyfuse (headroom above 1.25 A; was 1.5 A in earlier PHASE1 draft) → load switch → pogos 1/2, **only after 3/3 hard-lock**. Kelvin or sense on pogo 5. INA219 or a shunt in that path for the soak.
+2. 12 V bench supply → proposed 2 A auto-reset polyfuse (headroom above 1.25 A; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft) → load switch → pogos 1/2, **only after 3/3 hard-lock**. Kelvin or sense on pogo 5. INA219 or a shunt in that path for the soak.
 3. Local pulse bank charged to 36 V nominal (≤ 42 V into DRV8871) → driver VM, with the repo C3 bulk cap and the datasheet 0.1 µF bypass at the driver. Coil leads to the face coil only. **Never across the joint.**
 4. XIAO at 3.3 V from its own regulator, not from the coil rail. NTC (and optional TMP117) on the plate. Thermal governor in `firmware/pulse_driver.cpp` active from first power-up.
 5. Hold current after the pulse is zero. One coil at a time until headroom is measured.
@@ -95,7 +95,7 @@ Place the four targets to mate the article pins in addendum v3. Pair centers r =
 
 A facing fixture must be **mirrored** so that the article's OUT pair mates the fixture's IN pair, and the article's IN pair mates the fixture's OUT pair, per addendum v3 §4 (“A docked to B: A's out mates B's in”). The fixture-local coordinates are that facing-mirror of the article positions, not a second copy of the same local coordinates. The exact mirror depends on the fixture's flip axis; this file does not invent a matrix.
 
-Wire the fixture power receptacles to the **12 V / 1.25 A** bench supply through the module polyfuse (3.0 A is headroom, not an operating rating). The **pulse bank never connects to them**, or to any other face contact.
+Wire the fixture power receptacles to the **12 V / 1.25 A** bench supply through the module polyfuse (2 A is headroom, not an operating rating; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating)). The **pulse bank never connects to them**, or to any other face contact.
 
 ## Mapping Craig's T1–T5 to the repo
 
@@ -172,7 +172,7 @@ Pulse the release coil from the local bank at I_release, pulse-only, thermal gov
 - The coil and the 36–48 V pulse bank can get hot. Use the thermal governor; do not bypass it. Honor the **41 °C skin cap**.
 - Inductive kickback: the coil is an inductive load. Use the DRV8871 as specified, with VM bypass and bulk capacitance, and do not hot-unplug the coil under pulse.
 - Current limits: stay inside the driver's ILIM setpoint (~3.0 A, not the 3.6 A peak rating as a target). Do not command continuous coil current. Hold current after the pulse is zero.
-- Fusing: use the proposed 3.0 A auto-reset polyfuse (headroom above 1.25 A, not an operating rating; was 1.5 A in earlier PHASE1 draft) on the 12 V path. Keep the 12 V / 1.25 A bench supply current limit as the real operating limit. Shorted contacts are a fire and device-kill risk.
+- Fusing: use the proposed 2 A auto-reset polyfuse (headroom above 1.25 A, not an operating rating; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft) on the 12 V path. Keep the 12 V / 1.25 A bench supply current limit as the real operating limit. Shorted contacts are a fire and device-kill risk.
 - **Never exceed the locked soak values:** 1.25 A through the contact bus, 10 min class test, ≤ 41 °C skin, no throttle as a pass condition — not a license to run hotter or longer. Never put the pulse bank on a face contact. Stay ≤ 42 V into the DRV8871 (45 V absolute maximum).
 - One coil at a time until headroom is measured. Power off before any pin moves. Eye protection on the bench; no jewelry near the bus or the magnets.
 

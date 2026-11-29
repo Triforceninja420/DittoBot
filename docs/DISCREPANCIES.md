@@ -20,31 +20,45 @@ The dimension table, `docs/PHASE0.md` (Geometry, Capture), the faceplate SVG lab
 
 The pulse bank range is **36–48 V** everywhere. `docs/PHASE1.md` §4.2 was updated from "Pulse bank (30–48 V)" to "Pulse bank (36–48 V) | Never on any face contact". That matches `DESIGN.md`, `BUILD.md`, `BASELINE_UPGRADES.md`, `MIN_PARTS.md`, `MEASUREMENT_CARD.md`, `POWER_ARCHITECTURE.md`, and the `LOCKS.md` 36 V nominal (stay under 45 V abs) wording. The old PHASE1 30–48 V figure is retired.
 
-## 3. Release-retention definition vs power-pin spring force — OPEN (pending measurement; 1.8 N unchanged)
+## 3. Release-retention vs power-pin spring force — DECIDED (2026-11-28, Decided by Craig Ralls); part number still OPEN
 
-The four proposed power pins' catalog mid-stroke force is about 2.35 N (4 × 60 gf, comparable Mill-Max 0914, spring #77). That figure **exceeds** the locked ≥ 1.8 N release-retention bar if the two are treated as a simple opposing sum (2.35 N > 1.8 N). A note that 2.35 N is "below" 1.8 N is incorrect.
+**Decision:** keep the locked **≥ 1.8 N** retention bar. The route is **lower-force power-pin springs**, not raising the bar. Raising the bar was considered and **not chosen** (kept as a historical note in [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §1).
 
-Direction, made explicit: a compressed pogo spring pushes the faces apart and so opposes axial hold. A simple model is `net hold = available axial hold − pogo push-apart`. The locked 1.8 N figure is the **required net**, not a measured available hold. Available hold at working stroke is **TBD** (the 34.6 N snap bar is a different test). The 5.00 N seating-spring direction in this equation is **undefined**. Under that model, #77 pins would need available hold ≥ 4.15 N to clear the bar. Full arithmetic is in [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §1.
+The four proposed power pins' catalog mid-stroke force on the comparable 0914 / spring #77 is about 2.35 N (4 × 60 gf). That figure **exceeds** 1.8 N as a simple opposing sum. Direction: a compressed pogo spring pushes the faces apart. A simple model is `net hold = available axial hold − pogo push-apart`. 1.8 N is the required net, not a measured available hold. Available hold at working stroke, seating-spring direction, and working stroke vs mid stroke remain undefined (see the bench spec). Those facts are unchanged by the decision.
 
-The locked **≥ 1.8 N** figure is not raised. The proposal in this pass is the **lower-force spring path**: Mill-Max spring **#72 at 35 gf mid-stroke** (2021 catalog `023M-028M`, 2 A continuous) on a listed through-hole pin `0906-1-15-20-72-14-11-0` (~1.37 N for four). No #72 is listed for the 0914 body; do not invent one. The low-force announcement quotes #72 at **45 gf** on 0933/0992, which conflicts with the catalog's 35 gf; both are cited in the bench spec. Raising the 1.8 N bar remains an option for Craig, with the justification listed in the bench spec; the number is unchanged until that decision is recorded.
+**Still OPEN: which part.** No power-pin PN is selected. A published in-band example is Mill-Max spring #72 on `0906-1-15-20-72-14-11-0` (different body from the 0914 comparable; no `0914-…-72` exists).
 
-## 4. PHASE1 1.5 A eFuse trip vs Rev C 3.0 A polyfuse — OPEN (distinct elements; 1.5 A not retuned)
+**PRE-ORDER GATE.** Mill-Max #72 mid-stroke force is contradicted in the published sources: **35 gf** in the 2021 catalog (`023M-028M`) vs **45 gf** in the low-force announcement (0933/0992). That conflict **must be confirmed directly with Mill-Max in writing** before any part is selected or ordered. No part may be selected on a contradicted value. This file does not contact the vendor. Full citations stay in the bench spec and the BOM.
 
-These are not the same protection element.
+## 4. PHASE1 1.5 A eFuse vs Rev C polyfuse — RESOLVED (2026-11-28, Decided by Craig Ralls)
 
-- **3.0 A auto-reset polyfuse**, "Backup", "upstream of the switch", "headroom above 1.25 A, per addendum v3": already aligned in `docs/PHASE1.md` §4.2 and in the PHASE0 citation (was 1.5 A in an earlier PHASE1 draft). This is the Rev C polyfuse.
-- **Source current limit (A's load switch / eFuse): trip 1.5 A; response ≤ 1 ms (TBD by part)** in §4.2, and **F-OC** in §4.5: "A's eFuse trip > 1.5 A", cut this face's power ≤ 1 ms, retry, then latch off. PHASE1 § later says load switch / eFuse parts are still to be chosen (no PN). This is a **fast, electronic current limit on A's load switch**, a different role from a slow auto-reset polyfuse.
+These are two distinct protection elements, and both roles stay:
 
-Because they are distinct, the 1.5 A trip was **not** changed to 3.0 A in this pass. Options, pending a design decision (not taken here):
+- **Fast primary:** the 1.5 A electronic cutoff — A's load switch / eFuse trip 1.5 A, response ≤ 1 ms (TBD by part), and F-OC ("A's eFuse trip > 1.5 A"). Unchanged.
+- **Slow backup:** the auto-reset polyfuse per face, upstream of the switch, headroom above 1.25 A (per addendum v3). The backup **rating** is now **2 A** (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating). See §5.
 
-1. Keep 1.5 A as the eFuse / F-OC trip (tight to the 1.25 A operating cap, leaves the 3.0 A polyfuse as backup headroom).
-2. Raise the eFuse trip, with justification (coordination with the 3.0 A polyfuse, inrush 2.0 A / 10 ms hard ceiling in §4.3, and the comparable pin's current rating).
-3. Confirm, if new evidence appears, that they were always meant to be the same part — only then would "align to 3.0 A (was 1.5 A)" apply to the trip / F-OC lines.
-
-**Also flagged:** the 3.0 A polyfuse exceeds the comparable 0914 pin's **2 A continuous** rating (it equals that pin's **3 A peak** as printed in the 2021 catalog). Digi-Key prints 2 A for the same MPN; Mill-Max's product page prints 7 A / 5.6 A derated, which is not what Digi-Key prints. A 3.0 A backup device can pass more current than the comparable pin is catalogued to carry continuously. The polyfuse hold/trip curve is TBD. This is not a reason, by itself, to move the 1.5 A eFuse trip.
+`docs/PHASE1.md` §4.2 states that split in one clarifying line. Addendum v3 is updated with a dated revision note; the v2 addendum is historical and was not edited.
 
 `T4_CURRENT_MU` 1.5 A in HARDWARE_MAPPING / the Phase 0 Monte Carlo is a bus-capability distribution (gate ≥ 1.25 A), not a fuse. The shear safety factor ≥ 1.5 is a different quantity. Neither was changed.
 
-## 5. XIAO RP2040 GPIO 5 not pinned out, and GPIO 6/7 I2C clash — OPEN (board revision)
+Coordination with the decided values: **1.25 A continuous < 1.5 A eFuse < 2 A polyfuse ≤ 2 A pin** (0914 catalog continuous). Locked 1.25 A and the 1.5 A eFuse trip are unchanged.
 
-Documented in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio). A proposed options write-up (board swap vs five data lines, I2C mux, pin and power constraints, ordering checklist) is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). Sensors (TMP117, INA219) remain optional and default off. No firmware, lock, or face-geometry change in this pass.
+## 5. Polyfuse vs comparable pin 2 A continuous rating — DECIDED (2026-11-28, Decided by Craig Ralls): match the polyfuse to 2 A (was 3.0 A)
+
+**Decision:** set the per-face auto-reset polyfuse to **2 A** (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating). The other options recorded when this item was open — a higher-rated pin, or splitting power across the Rev C in/out pairs — were **not chosen**. Locked **≤ 1.25 A** operating current and the **1.5 A** eFuse trip are unchanged. No polyfuse PN is selected.
+
+The 3.0 A figure had exceeded the comparable Mill-Max 0914 pin's **2 A continuous** rating in the 2021 catalog (and equalled that pin's **3 A peak**). Digi-Key prints **2 A** for the same MPN (`0914-0-15-20-77-14-11-0`). Mill-Max's product page prints **7 A at 30 °C rise / 5.6 A derated**, which is not what Digi-Key prints and is not the catalog 2 A / 3 A peak pair. With the decided 2 A backup, the marked polyfuse rating equals the catalog continuous pin rating.
+
+**Hold vs trip — flagged, still open at the part level.** The repo has no polyfuse PN and no hold/trip curve. A device marked "2 A" often uses 2 A as a *hold* current, with trip well above hold. If that is the case here, the part could pass more than 2 A before opening and would again exceed the pin's 2 A continuous catalog rating. This file does not invent a hold/trip ratio. A selected PN must come with a published hold and trip (or time-current) curve before the backup can be claimed to stay at or under the pin's 2 A continuous rating under a failed-eFuse overload.
+
+Live references (PHASE1, PHASE0, TEST_RIG, BOM, addendum v3, BOARD_REVISION_SPEC, the proposed Rev C power-check constant `POLYFUSE_MA`) were updated to 2 A with the "was 3.0 A; decided 2026-11-28…" note. `docs/dittobot_power_addendum_v2.txt` is historical and was not edited. DRV8871 ILIM ~3.0 A is a different quantity and was not changed.
+
+## 6. XIAO RP2040 GPIO 5 and GPIO 6/7 I2C clash — resolved by platform choice, pending firmware (2026-11-28, Decided by Craig Ralls)
+
+The standard XIAO RP2040 facts remain as recorded in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio): GPIO 5 is not pinned out, and GPIO 6/7 are both data contacts and default I2C. **Platform chosen:** Seeed Studio XIAO RP2040 Plus. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue. A second I2C bus is on **D14 / D13 = GPIO 20 / 21**, a legal RP2040 I2C0 pair (SDA 20, SCL 21; see [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md)).
+
+**Firmware is not changed in this pass.** `PIN_CONTACT`, default `Wire` on GPIO 6/7, and GPIO 29 as the Rev C spare stay as written in `firmware/pulse_driver.cpp`. A firmware follow-up is needed to use D19 for contact index 3 and to move I2C off GPIO 6/7.
+
+**Known conflict:** the Plus uses **GPIO 29 (A3)** as the battery-voltage ADC (enabled by **BAT_EN = GPIO 24**), so GPIO 29 is no longer a free spare if that circuit is used. Not reassigned here.
+
+Sensors (TMP117, INA219) remain optional and default off. An onboard Li-ion cell vs the Rev C 19/21% SoC hysteresis and the 12 V face bus is an open design question, flagged in the board-revision spec.

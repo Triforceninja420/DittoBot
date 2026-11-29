@@ -20,7 +20,7 @@ from fractions import Fraction
 # --- Proposed Rev C power spec (addendum v3) ---
 BUS_MV = 12_000                 # 12 V face bus (inherited)
 OPERATING_MA = 1_250            # 1.25 A inherited contact-bus cap
-POLYFUSE_MA = 3_000             # 3.0 A auto-reset polyfuse: HEADROOM, not an operating rating
+POLYFUSE_MA = 2_000             # 2 A auto-reset polyfuse: HEADROOM, not an operating rating (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating)
 HOP_MOHM = 50                   # pass-through <= 50 mOhm per hop
 MAX_MODULES = 8                 # max modules per tap at 1.25 A
 CHAIN_DROP_CAP_MV = 500         # 0.5 V chain drop cap
@@ -121,7 +121,7 @@ def check_ratings_and_thermal():
     ok = POLYFUSE_MA > OPERATING_MA                       # headroom, not an operating rating
     ok = ok and THERMAL_THRESHOLD_C == 41.0 and THERMAL_THRESHOLD_C - THERMAL_HYSTERESIS_C == 36.0
     ok = ok and BUS_MV == 12_000 and OPERATING_MA == 1_250
-    return ok, "12 V / 1.25 A bus, 3.0 A polyfuse headroom, 41 C trip clears at 36 C"
+    return ok, "12 V / 1.25 A bus, 2 A polyfuse headroom (was 3.0 A), 41 C trip clears at 36 C"
 
 
 CHECKS = (
