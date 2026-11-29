@@ -44,3 +44,7 @@ Because they are distinct, the 1.5 A trip was **not** changed to 3.0 A in this p
 **Also flagged:** the 3.0 A polyfuse exceeds the comparable 0914 pin's **2 A continuous** rating (it equals that pin's **3 A peak** as printed in the 2021 catalog). Digi-Key prints 2 A for the same MPN; Mill-Max's product page prints 7 A / 5.6 A derated, which is not what Digi-Key prints. A 3.0 A backup device can pass more current than the comparable pin is catalogued to carry continuously. The polyfuse hold/trip curve is TBD. This is not a reason, by itself, to move the 1.5 A eFuse trip.
 
 `T4_CURRENT_MU` 1.5 A in HARDWARE_MAPPING / the Phase 0 Monte Carlo is a bus-capability distribution (gate ≥ 1.25 A), not a fuse. The shear safety factor ≥ 1.5 is a different quantity. Neither was changed.
+
+## 5. XIAO RP2040 GPIO 5 not pinned out, and GPIO 6/7 I2C clash — OPEN (board revision)
+
+Documented in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio). A proposed options write-up (board swap vs five data lines, I2C mux, pin and power constraints, ordering checklist) is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). Sensors (TMP117, INA219) remain optional and default off. No firmware, lock, or face-geometry change in this pass.

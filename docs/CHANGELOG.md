@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-28
+- Added `docs/BOARD_REVISION_SPEC.md` (PROPOSED): GPIO 5 is not pinned out on the XIAO RP2040, GPIO 6/7 I2C clash, consolidated pin/power constraints, and a candidate-board ordering checklist. Cross-linked from HARDWARE_MAPPING §7 and DISCREPANCIES. No locked numbers, firmware, or face geometry changed.
+
 ## 2026-11-27
 - Review fixes: firmware/pulse_driver.cpp compile typos (`uvint8_t`/`uvint32_t` → `uint8_t`/`uint32_t`; correction: commit `7183b4d` added only a comment claiming this, the typos were actually fixed in `72f0096`), README + STATUS.md pointed at v2.16 as scored candidate (v2.12–v2.16 were committed but docs still said v2.11), test_phase0_math.py now imports and exercises the real Monte Carlo module instead of asserting bare constants.
 - Added requirements.txt (pytest, flake8) so CI install step resolves.

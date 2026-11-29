@@ -174,6 +174,8 @@ Simulation numbers are the bar, not the credit.
 
 Not a lock, and not a pin reassignment. These are firmware-versus-board facts recorded 2026-11-28. The firmware is not changed here.
 
+A proposed options write-up — board swap vs five data lines, I2C pin mux, a consolidated pin and power constraint table, and an ordering checklist — is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md) (PROPOSED, 2026-11-28). That file does not change firmware, locks, or face geometry.
+
 ### GPIO 5 — data contact index 3 is not pinned out
 
 `firmware/pulse_driver.cpp` declares `PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7}` for the six data pogos, so contact index 3 (the fourth data contact) is **GPIO 5**. The Seeed XIAO RP2040 does not bring GPIO 5 out to a pad. In the Earle Philhower arduino-pico variant `variants/seeed_xiao_rp2040/pins_arduino.h`, the exposed pads are GPIO **0–4, 6, 7, and 26–29** (D0–D10 map to 26, 27, 28, 29, 6, 7, 0, 1, 2, 4, 3 — there is no 5). That contact line cannot be wired as-is.
