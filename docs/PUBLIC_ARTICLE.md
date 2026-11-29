@@ -18,6 +18,7 @@ The Phase 0 article is a 20.00 × 20.00 mm face plate, 1.0 mm thick, machined fr
 | Release | Option A: one Ø2.0 mm sliding pin, 3.0 mm travel, Ø2.05 bore at (+6.65, +3.50) |
 | Latch | 3 hardened pins, Ø1.80 in Ø1.85 bores, r 7.45 mm, at 73° / 155° / 328° |
 | Contacts | 6 data Mill-Max 0906 pogos on a 6.25 mm-radius ring (50/110/170/230/290/350°) |
+| Proposed power pins | Four pins (IN-A, IN-B, OUT-A, OUT-B), pair centers r = 8.60 mm at 30° and 210°. **PROPOSED**, pending formal Rev C approval (addendum v3). |
 | Seating springs | 4 non-magnetic springs, **5.00 N total** (1.0 N/mm combined, 5 mm preload) |
 | Capture | 1.0 mm chamfer, 1.0 × 1.0 mm side ridges, ±2.00 mm lateral |
 | Mounts | 4 × Ø1.70 at (±7.00, ±7.00) |
@@ -129,7 +130,7 @@ Everything that can be done on a laptop has been done:
 - The firmware compiles.
 - The bench plan is written down to a fill-in-the-blanks log template.
 
-What's missing is the physical **first coupon**: one machined 7075 plate with a magnet, a backing disc, three pins, a sliding pin, four springs, six data pogos and a XIAO, taken through A1–A8 and gates 1–7.
+What's missing is the physical **first coupon**: one machined 7075 plate with a magnet, a backing disc, three pins, a sliding pin, four springs, six data pogos, the four proposed power pins (IN-A, IN-B, OUT-A, OUT-B, pending formal Rev C approval), and a XIAO, taken through A1–A8 and gates 1–7. Including those pins, as recommended in [docs/FIRST_ARTICLE.md](FIRST_ARTICLE.md), is so proposed tests T8–T11 can be run; locked gates 1–7 do not depend on them.
 
 If you can machine small aluminium parts, have a force gauge and a load cell, or can fund a short run of plates and a handful of DigiKey parts, that's the help this project needs. The CAD is [cad/voxel_cell_phase0_20mm.scad](../cad/voxel_cell_phase0_20mm.scad), the parts list is [bom/bom_netlist.txt](../bom/bom_netlist.txt), and the full spec is [docs/PHASE0.md](PHASE0.md). Open an issue on the repo or contact the owner. If you build one, fill in the measurement card, good numbers or bad.
 

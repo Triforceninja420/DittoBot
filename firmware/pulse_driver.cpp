@@ -12,7 +12,7 @@
 //   pulse trains, INA219 sensing, contact detection, state machine, error flags
 // Updated 2026-11-23: thermal trip corrected 60 -> 41 C to match PHASE0 rev-b;
 //   NTC fail-safe added (open/short forces 999 C, pulse refused)
-// Updated 2026-11-27: fixed uvint8_t/uvint32_t typos -> uint8_t/uint32_t (wouldn't compile)
+// Updated 2026-11-28: typo fixes (uvint8_t/uvint32_t -> uint8_t/uint32_t, brace closers) landed in 72f0096
 // Updated 2026-11-28: PROPOSED Rev C power-pin support (addendum v3), compiled in
 //   only with -DDITTOBOT_REV_C_POWER (default OFF). Flag off = Phase 0 code path
 //   unchanged. See the "Rev C" block below for pins, ASSUMED hardware and stubs.
