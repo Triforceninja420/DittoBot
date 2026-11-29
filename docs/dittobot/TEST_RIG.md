@@ -25,7 +25,7 @@ The locked 25 mm cell core is unchanged and is **not** the article on this bench
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank
+- XIAO RP2040 Plus, 3.3 V; 36–48 V pulse bank
 
 The Phase 0 article itself is the 20 × 20 mm, 7075-T6 face in [PHASE0.md](../PHASE0.md). Two stacks stay unmixed. Phase 0 tests the 20 mm face. The 25 mm cube is the cell body spec.
 
@@ -77,7 +77,7 @@ Suggested fixture hookup (paper, not a new lock):
 1. Mechanical ground / chassis of the fixture tied to bus GND.
 2. 12 V bench supply → proposed 2 A auto-reset polyfuse (headroom above 1.25 A; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft) → load switch → the fixture IN pair mating the article's OUT-A / OUT-B, **only after 3/3 hard-lock**. Kelvin or sense is flagged: v3 does not assign a sense pin. INA219 or a shunt in that path for the soak.
 3. Local pulse bank charged to 36 V nominal (≤ 42 V into DRV8871) → driver VM, with the repo C3 bulk cap and the datasheet 0.1 µF bypass at the driver. Coil leads to the face coil only. **Never across the joint.**
-4. XIAO at 3.3 V from its own regulator, not from the coil rail. NTC (and optional TMP117) on the plate. Thermal governor in `firmware/pulse_driver.cpp` active from first power-up.
+4. XIAO RP2040 Plus at 3.3 V from its own regulator, not from the coil rail. NTC (and optional TMP117) on the plate. Thermal governor in `firmware/pulse_driver.cpp` active from first power-up.
 5. Hold current after the pulse is zero. One coil at a time until headroom is measured.
 
 Power is off before any pin moves ([PHASE1.md](../PHASE1.md) undock rule, reused as a pattern, not rewritten).

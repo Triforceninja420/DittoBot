@@ -22,7 +22,7 @@ Material-flow concept from the parent (paper):
 What the parent already judges as realistically salvageable vs not (paper judgment, not measured):
 
 - Likely reusable after inspection: Nd discs (Ø6.0 × 2–3 mm), latch pins, Option A sliding release pin, fasteners, seating springs, and undeformed face plates (7075-T6).
-- Maybe reusable: electronics (for example XIAO RP2040, DRV8871, sensors) if they still pass a bench check; pogo contacts if not bent.
+- Maybe reusable: electronics (for example XIAO RP2040 Plus, DRV8871, sensors) if they still pass a bench check; pogo contacts if not bent.
 - Not re-manufacturable in the field without a fab: printed or polymer structural parts, potting, damaged coils, deformed plates, failed magnets. This mode is salvage and reassembly, not in-situ reprinting.
 
 Safety, from the parent: never cannibalize critical structural or load-path nodes. Require a structural check before removal. Isolate electrically first. A later undock order may follow the Phase 1 pattern (`DB-P1-DOCK-TP-001`); that is a pattern to reuse, not a Phase 1 requirement today.
@@ -37,7 +37,7 @@ Inherits the locked 25 mm cell core, unchanged ([DESIGN.md](../../DESIGN.md), [P
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank
+- XIAO RP2040 Plus, 3.3 V; 36–48 V pulse bank
 
 This paper spec does not retune that core, change Phase 0 locks or CAD, or rewrite measurement cards. Mode-specific layers sit on top. Dock compatibility with earlier cells is preserved where the parent already says so.
 

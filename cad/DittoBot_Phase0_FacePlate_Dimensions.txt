@@ -87,7 +87,8 @@ CAPTURE
                         rated spring force. The 5 N bar is unchanged.
                         Whether the peak stays <= 5 N with the four
                         proposed power pins is unverified, pending a
-                        T1 measurement or a mating-force model.
+                        T1 (soft-dock / insertion) measurement or a
+                        mating-force model.
 
 APPROACH PLACEMENT:   0.42 mm at 1-sigma (HARDWARE_MAPPING §1.2, contributor A)
 GATES:                T3 lat 1.5 mm, vel 0.5 m/s, spring 5.00 N, shear bar 40 N,

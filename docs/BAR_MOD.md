@@ -29,7 +29,7 @@ Rapid-assembly physical barrier or shielding panel. Forms walls, L-corners, or t
 
 ## Failure modes
 - Panel snag → module still functions as structural node.
-- Incomplete dock → shear capacity drops to the measured T3 number; swarm detects via existing cycle-count logic.
+- Incomplete dock → shear capacity drops to the measured Monte Carlo / P0-T3 shear number; swarm detects via existing cycle-count logic.
 
 ## Dependencies
 - Same as EX-MOD: Phase 0 face article + real shear/cycle data from the measurement card.

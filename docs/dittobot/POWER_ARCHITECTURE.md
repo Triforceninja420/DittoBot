@@ -22,7 +22,7 @@ Inherits the locked 25 mm cell core, unchanged ([DESIGN.md](../DESIGN.md), [PAPE
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank. The locked logic-board platform is now the XIAO RP2040 Plus (2026-11-28, Craig Ralls; see BOARD_REVISION_SPEC). MCU I/O remains 3.3 V. That platform choice does not retune the 25 mm cell core.
+- XIAO RP2040 Plus, 3.3 V; 36–48 V pulse bank. The locked logic-board platform is the XIAO RP2040 Plus (2026-11-28, Craig Ralls; see BOARD_REVISION_SPEC). MCU I/O remains 3.3 V. That platform choice does not retune the 25 mm cell core.
 
 This paper does not retune that core. [LOCKS.md](../LOCKS.md) states the 36 V nominal pulse bank into the DRV8871 (stay under 45 V abs), and that the pulse bank and face bus stay fixture-side until contacts are covered or isolated. Those rules stay in force here.
 

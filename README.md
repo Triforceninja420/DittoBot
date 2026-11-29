@@ -43,6 +43,8 @@ Recorded as proposed, except where LOCKS already freeze the 12 V / 1.25 A bus:
 - **Current sim status**: [docs/STATUS.md](docs/STATUS.md)
 - **Full changelog**: [docs/CHANGELOG.md](docs/CHANGELOG.md)
 - **Consistency / close-out notes**: [docs/FLUSH_REPORT.md](docs/FLUSH_REPORT.md)
+- **2026-11-28 full-repo audit**: [docs/AUDIT_2026-11-28.md](docs/AUDIT_2026-11-28.md)
+- **Test IDs:** Phase 0 uses three live numbering systems. PHASE0 / LOCKS **success tests 1–7** (snap through cycles) are locked. Monte Carlo / `DB-P0-FACE-TP-001` **T1–T5** (also **P0-T1…P0-T5**) are a subset with different IDs — T1 is soft-dock, not snap. Addendum **T8–T11** are proposed only. Phase 1 uses **P1-T***. See [PHASE0.md — Success tests](docs/PHASE0.md#success-tests-locked) and [TEST_RIG.md](docs/dittobot/TEST_RIG.md).
 
 ### How to run tests and sims
 

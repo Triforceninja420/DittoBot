@@ -40,9 +40,12 @@ correspondence (section 4, A's out mates B's in) lands +12 V on
 
 1. PURPOSE
 Add wired charging to the 20 mm face. No change to the 20.00 x 20.00 mm
-square envelope, locked pin layout, or locked tests 1-7 (T1-T5, plus
-test 6 thermal soak and test 7 dock cycles). Power and data share the
-dock face. Bus is the inherited 12 V / 1.25 A face bus.
+square envelope, locked pin layout, or locked PHASE0 success tests 1-7
+(snap, soft-dock, hard-lock, shear, release, thermal soak, dock cycles).
+The Monte Carlo / DB-P0-FACE-TP-001 gates T1-T5 (soft-dock, hard-lock,
+shear, soak, cycles) are a different numbering of a subset of those
+tests and are also unchanged. T8-T11 remain proposed only. Power and
+data share the dock face. Bus is the inherited 12 V / 1.25 A face bus.
 
 2. CONTACT PAIRS
 - Four spring-loaded pogo pins: one power-in pair and one power-out pair,

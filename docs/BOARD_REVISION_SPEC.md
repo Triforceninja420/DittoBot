@@ -5,7 +5,7 @@ Author: Craig Ralls
 Date: **2026-11-28**  
 Parent: Phase 0 face rev **2026-11-23b**; GPIO facts in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio).
 
-The firmware previously targeted the standard Seeed Studio XIAO RP2040; it has since been remapped for the locked Plus. The 25 mm BOM (`bom/bom_netlist.txt`, [`BILL_OF_MATERIALS.md`](dittobot/BILL_OF_MATERIALS.md)) still lists the standard board as U1 and was not retargeted here. Two firmware-versus-board facts, already documented in HARDWARE_MAPPING §7, were the reason this file was written:
+The firmware previously targeted the standard Seeed Studio XIAO RP2040; it has since been remapped for the locked Plus. The 25 mm BOM (`bom/bom_netlist.txt`, [`BILL_OF_MATERIALS.md`](dittobot/BILL_OF_MATERIALS.md)) was later retargeted to the same Plus (SKU 100059977, 2026-11-28, t282u). Two firmware-versus-board facts, already documented in HARDWARE_MAPPING §7, were the reason this file was written:
 
 1. GPIO 5 is a data-contact pin in firmware, but is not brought out on the standard XIAO RP2040.
 2. GPIO 6 and 7 are both data-contact pins and the standard board's default I2C `Wire` pins. On that previous platform, GPIO 29 was the only spare pad, and with Rev C power compiled in it was already reserved.

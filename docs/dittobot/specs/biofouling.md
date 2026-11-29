@@ -25,7 +25,7 @@ Inherits the locked 25 mm cell core, unchanged ([DESIGN.md](../../DESIGN.md), [P
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank
+- XIAO RP2040 Plus, 3.3 V; 36–48 V pulse bank
 
 This paper spec does not retune that core, change Phase 0 locks or CAD, or rewrite measurement cards. Mode-specific layers sit on top. Dock compatibility with earlier cells is preserved where the parent already says so.
 

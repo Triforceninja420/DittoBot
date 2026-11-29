@@ -60,7 +60,7 @@ Damaged or dead voxels get cannibalized — the swarm consumes its own broken pa
 **What is realistically salvageable vs not** (paper judgment, not measured):
 
 - **Likely reusable after inspection:** Nd discs (Ø6.0 × 2–3 mm), latch pins, Option A sliding release pin, fasteners, seating springs, and undeformed face plates (7075-T6).
-- **Maybe reusable:** electronics (for example XIAO RP2040, DRV8871, sensors) if they still pass a bench check; pogo contacts if not bent.
+- **Maybe reusable:** electronics (for example XIAO RP2040 Plus, DRV8871, sensors) if they still pass a bench check; pogo contacts if not bent.
 - **Not re-manufacturable in the field without a fab:** printed or polymer structural parts, potting, damaged coils, deformed plates, failed magnets. Repair Mode is salvage and reassembly, not in-situ reprinting. A later fab or seed-bot path is a separate paper track (`docs/mars/`) and is out of scope here.
 
 **Safety.** Never cannibalize critical structural or load-path nodes. Require a structural check before removal: the remaining lattice must still carry load after the node is taken out (pin hard-lock on the remaining joints; no removal that opens a required shear path or drops the assembly below safe reserve). Isolate electrically first. A later undock order can follow the Phase 1 pattern (`DB-P1-DOCK-TP-001`); that is a pattern to reuse, not a Phase 1 requirement today.

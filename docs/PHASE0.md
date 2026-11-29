@@ -186,6 +186,8 @@ Detailed options and inheritance live in [`docs/dittobot/POWER_ARCHITECTURE.md`]
 
 ## Success tests (locked)
 
+These seven locked success-test IDs are the LOCKS "Phase 0 test 1–7" set. They are **not** the same numbering as the Monte Carlo / `DB-P0-FACE-TP-001` gates **T1–T5** (also written **P0-T1…P0-T5** in [PHASE1.md §6.1](PHASE1.md#61-inherited-gates-unchanged) and [TEST_RIG.md](dittobot/TEST_RIG.md)). Cross-walk: success test 2 = T1 / P0-T1 soft-dock; 3 = T2 / P0-T2 hard-lock; 4 = T3 / P0-T3 shear; 6 = T4 / P0-T4 thermal soak; 7 = T5 / P0-T5 cycles. Success tests 1 (snap) and 5 (release) have no T1–T5 ID. Proposed Rev C checks are **T8–T11** only (addendum v3). Phase 1 two-module tests are **P1-T***. Always qualify a bare "T3" or "T5". None of the locked bars below are changed by this note.
+
 1. **Snap** — 34.6 N axial at 0.5 mm gap on mild steel; off-axis and 60 °C still holds.
 2. **Soft-dock** — ≥ 90 % capture at ≤ 2.5 mm lateral, ±7° angular; insertion ≤ 5 N.
 3. **Hard-lock** — ≥ 95 % with all three pins seated.
