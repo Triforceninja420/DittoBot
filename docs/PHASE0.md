@@ -126,9 +126,9 @@ The face carries a proposed power-in and power-out pogo pair (`docs/dittobot_pow
 
 ### Capture
 
-- Lateral ±2.50 mm, angular ±6–7°
-- Chamfer 0.50 mm
-- Side ridges 0.50 high × 0.60 wide
+- Lateral ±2.00 mm, angular ±6–7°
+- Chamfer 1.00 mm
+- Side ridges 1.00 high × 1.00 wide
 - Insertion force 5 N
 
 Approach placement: 0.42 mm at 1-sigma (HARDWARE_MAPPING §1.2, contributor A).

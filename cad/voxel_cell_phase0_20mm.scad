@@ -34,10 +34,11 @@
 //
 // Rev C (2026-11-28): contact ring and latch pin positions corrected to the
 // locked dimension table / PHASE0.md (were r=3.50 at 30/90/150/210/270/330
-// and pin1=[2.5,1.5], pin2=[-2.5,-1.5], pin3=[0,-3.0]). Capture chamfer
-// and ridge values are left as in this SCAD; see the DISCREPANCY note in
-// cad/DittoBot_Phase0_FacePlate_Dimensions.txt. Proposed power-in / power-out
-// pairs added; they fit on the locked 20 x 20 mm square. Not locked.
+// and pin1=[2.5,1.5], pin2=[-2.5,-1.5], pin3=[0,-3.0]). Chamfer, ridges,
+// and capture lateral (±2.00) in this SCAD are the source of truth
+// (resolved 2026-11-28, Craig); old table 0.50 / 0.50x0.60 / ±2.50 retired.
+// See docs/DISCREPANCIES.md. Proposed power-in / power-out pairs added;
+// they fit on the locked 20 x 20 mm square. Not locked.
 // ====================================================================
 
 $fn = 64;

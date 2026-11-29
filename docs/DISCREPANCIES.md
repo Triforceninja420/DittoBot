@@ -1,18 +1,20 @@
-# Open discrepancies (pending author decision)
+# Discrepancies
 
-This file lists conflicts the repo does not resolve. It does not pick a winner and it does not retune any locked value. Reconciliation is a follow-up pending an author decision.
+Resolved items record an author decision. Open items still need one.
 
-## 1. CAD vs dimension table (Phase 0 20 mm face)
+## 1. CAD vs dimension table (Phase 0 20 mm face) — RESOLVED (2026-11-28, Craig)
 
-Contact ring and latch-pin positions were reconciled in commit `bcb8117` (SCAD updated to the locked table / `docs/PHASE0.md` values: ring r=6.25 at 50/110/170/230/290/350; latch r=7.45 at 73/155/328). The items below still disagree. The repo does not show which side is authoritative.
+CAD (`cad/voxel_cell_phase0_20mm.scad`) is the source of truth for chamfer, side ridges, and capture lateral. The old dimension-table / `docs/PHASE0.md` values are retired.
 
-| Item | `cad/voxel_cell_phase0_20mm.scad` | `cad/DittoBot_Phase0_FacePlate_Dimensions.txt` |
+| Item | Authoritative (CAD) | Retired (old table / PHASE0) |
 | :--- | :--- | :--- |
-| Chamfer | `chamfer = 1.00` | `Chamfer: 0.50` |
-| Side ridges | `ridge_h = 1.00`, `ridge_w = 1.00` (header: "1.0x1.0 mm") | `Side ridges: 0.50 high x 0.60 wide` |
-| Capture lateral | header comment: "Capture: ±2.00 mm lateral" (no SCAD variable) | `Lateral: +/- 2.50` |
+| Chamfer | 1.00 mm (`chamfer = 1.00`) | 0.50 mm |
+| Side ridges | 1.00 mm high × 1.00 mm wide (`ridge_h = 1.00`, `ridge_w = 1.00`) | 0.50 high × 0.60 wide |
+| Capture lateral | ±2.00 mm (SCAD header; no SCAD variable) | ±2.50 mm |
 
-`docs/PHASE0.md` (Geometry, Capture) matches the dimension table (chamfer 0.50 mm, ridges 0.50 high × 0.60 wide, lateral ±2.50 mm), not the SCAD values above. The SCAD capture/ridge numbers are also noted in `sims/phase0_monte_carlo.py` ("CAD ridge widened 0.60→1.0 mm wide, 0.50→1.0 mm high; chamfer 0.50→1.0 mm"). That note is not treated here as a lock or a decision.
+The dimension table, `docs/PHASE0.md` (Geometry, Capture), the faceplate SVG labels, and the `docs/PUBLIC_ARTICLE.md` Capture row were updated to the CAD values. Contact ring and latch-pin positions were already reconciled in commit `bcb8117`.
+
+`sims/phase0_monte_carlo.py` already uses ridge 1.0 × 1.0 and chamfer 1.0 (comment: "CAD ridge widened 0.60→1.0 mm wide, 0.50→1.0 mm high; chamfer 0.50→1.0 mm"). That sim was not edited.
 
 ## 2. Pulse bank range: 30–48 V vs 36–48 V
 

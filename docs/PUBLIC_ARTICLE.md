@@ -19,7 +19,7 @@ The Phase 0 article is a 20.00 × 20.00 mm face plate, 1.0 mm thick, machined fr
 | Latch | 3 hardened pins, Ø1.80 in Ø1.85 bores, r 7.45 mm, at 73° / 155° / 328° |
 | Contacts | 6 Mill-Max 0906 pogos on a 6.25 mm-radius ring (50/110/170/230/290/350°) |
 | Seating springs | 4 non-magnetic springs, **5.00 N total** (1.0 N/mm combined, 5 mm preload) |
-| Capture | 1.0 mm chamfer, 1.0 × 1.0 mm side ridges, ±2.50 mm lateral |
+| Capture | 1.0 mm chamfer, 1.0 × 1.0 mm side ridges, ±2.00 mm lateral |
 | Mounts | 4 × Ø1.70 at (±7.00, ±7.00) |
 | Module mass | 9.2 g |
 | Controller | Seeed Studio XIAO RP2040 running `firmware/pulse_driver.cpp` |

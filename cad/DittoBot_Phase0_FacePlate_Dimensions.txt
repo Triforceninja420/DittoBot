@@ -76,10 +76,10 @@ CORNER MOUNTS (4)
                         20 mm envelope; old ±12.80 was 30 mm)
 
 CAPTURE
-  Lateral:              +/- 2.50
+  Lateral:              +/- 2.00
   Angular:              +/- 6-7 deg
-  Chamfer:              0.50
-  Side ridges:          0.50 high x 0.60 wide
+  Chamfer:              1.00
+  Side ridges:          1.00 high x 1.00 wide
   Insertion force:      5 N
 
 APPROACH PLACEMENT:   0.42 mm at 1-sigma (HARDWARE_MAPPING §1.2, contributor A)
@@ -107,28 +107,19 @@ POWER CONTACTS (PROPOSED, Rev C 2026-11-28 — not locked)
   Source:               docs/dittobot_power_addendum_v3.txt Rev C.
   Bus (proposed):       12 V / 1.25 A inherited bus. Tests T8-T11 proposed only.
 
-DISCREPANCY (SCAD vs this table) — locked values in this table are unchanged
+DISCREPANCY notes
   Rev C corrected cad/voxel_cell_phase0_20mm.scad contact and latch positions
-  to match this table and docs/PHASE0.md, which already locked them:
+  to match this table and docs/PHASE0.md (ring r=6.25 at 50/110/170/230/290/350;
+  latch r=7.45 at 73/155/328). Prior SCAD values are recorded in git.
 
-    Contact ring radius:  table / PHASE0  6.25;  prior SCAD  3.50  (now 6.25)
-    Contact angles:       table / PHASE0  50/110/170/230/290/350;
-                          prior SCAD  30/90/150/210/270/330  (now table)
-    Latch pin positions:  table / PHASE0  r 7.45 at 73/155/328 deg
-                          "per cad/voxel_cell_phase0_20mm.scad";
-                          prior SCAD  [2.5,1.5], [-2.5,-1.5], [0,-3.0]
-                          (now r 7.45 at 73/155/328).
+  Chamfer, side ridges, and capture lateral: RESOLVED 2026-11-28 (Craig).
+  CAD is the source of truth. This table now matches the SCAD:
+    Chamfer:              1.00  (retired table value 0.50)
+    Side ridges:          1.00 high x 1.00 wide  (retired 0.50 x 0.60)
+    Capture lateral:      +/- 2.00  (retired +/- 2.50)
+  See docs/DISCREPANCIES.md.
 
-  The following still differ. Table / PHASE0 values are not retuned.
-  SCAD capture/ridge numbers were also noted in sims/phase0_monte_carlo.py
-  ("CAD ridge widened 0.60→1.0 mm wide, 0.50→1.0 mm high; chamfer 0.50→1.0 mm")
-  and are left as-is in the SCAD (not a contact/latch consistency fix):
-
-    Chamfer:              table  0.50;  SCAD  chamfer = 1.00
-    Side ridges:          table  0.50 high x 0.60 wide;
-                          SCAD  ridge_h = 1.00, ridge_w = 1.00
-    Capture lateral:      table  +/- 2.50;  SCAD header comment  +/- 2.00
-                          (no SCAD variable; comment only)
+  Still notes only (not a value conflict):
     Spring XY:            not in this table (force/count are).
                           SCAD only: spring_r = 7.5, cardinal, proxy OD 1.2.
     Power pogos:          proposed Rev C in both files; not a locked value.

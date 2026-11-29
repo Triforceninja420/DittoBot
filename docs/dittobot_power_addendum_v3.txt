@@ -21,10 +21,10 @@ dock face. Bus is the inherited 12 V / 1.25 A face bus.
     IN-A  ( 6.8228,  3.2175)    IN-B  ( 8.0728,  5.3825)
     OUT-A (-6.8228, -3.2175)    OUT-B (-8.0728, -5.3825)
 - Contact and latch positions were reconciled in commit bcb8117.
-  Remaining CAD vs dimension-table mismatches are listed in
-  docs/DISCREPANCIES.md (follow-up, pending an author decision).
-  Positions above are relative to the square face and the locked
-  latch-pin radius r 7.45.
+  Chamfer, ridges, and capture lateral were resolved 2026-11-28 (Craig):
+  CAD is authoritative (1.00 / 1.00 x 1.00 / +/- 2.00). See
+  docs/DISCREPANCIES.md. Positions above are relative to the square
+  face and the locked latch-pin radius r 7.45.
 
 3. ELECTRICAL
 - 12 V DC nominal. USB-C PD input: accept 12 V, or buck from higher, to
