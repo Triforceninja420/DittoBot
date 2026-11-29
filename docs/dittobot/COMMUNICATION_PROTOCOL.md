@@ -30,7 +30,7 @@ This paper does not retune that core, change Phase 0 locks or CAD, or rewrite [P
 
 ## Face link and dock handshake (existing language, unchanged)
 
-[PHASE0.md](../PHASE0.md) defines the mechanical face and the six pogo contacts (geometry, wipe, and the 1.25 A contact-bus thermal soak). It does not define a data handshake or a frame format. The existing handshake lives in [PHASE1.md §5](../PHASE1.md#5-inter-module-data-handoff-proposed), on that Phase 0 face, and is **proposed**, not measured. This paper uses that language as-is and does not change it.
+[PHASE0.md](../PHASE0.md) defines the mechanical face and the six data pogo contacts (geometry, wipe, and the 1.25 A contact-bus thermal soak). It does not define a data handshake or a frame format. The existing handshake lives in [PHASE1.md §5](../PHASE1.md#5-inter-module-data-handoff-proposed), on that Phase 0 face, and is **proposed**, not measured. This paper uses that language as-is and does not change it.
 
 As Phase 1 states it:
 

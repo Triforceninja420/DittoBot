@@ -47,7 +47,7 @@ const bool USE_INA219 = false;
 const uint8_t INA219_ADDR = 0x40;
 
 // ------------------------------------------------------------------
-// Face contact detection (six pogos, active low when mated)
+// Face contact detection (six data pogos, active low when mated)
 // ------------------------------------------------------------------
 const uint8_t PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7);
 

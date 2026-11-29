@@ -17,7 +17,7 @@ The Phase 0 article is a 20.00 × 20.00 mm face plate, 1.0 mm thick, machined fr
 | Retention (gate 5) | F_hold ≥ 0.0092 kg × 10 × 9.81 × 2 = 1.805 N → **≥ 1.8 N** |
 | Release | Option A: one Ø2.0 mm sliding pin, 3.0 mm travel, Ø2.05 bore at (+6.65, +3.50) |
 | Latch | 3 hardened pins, Ø1.80 in Ø1.85 bores, r 7.45 mm, at 73° / 155° / 328° |
-| Contacts | 6 Mill-Max 0906 pogos on a 6.25 mm-radius ring (50/110/170/230/290/350°) |
+| Contacts | 6 data Mill-Max 0906 pogos on a 6.25 mm-radius ring (50/110/170/230/290/350°) |
 | Seating springs | 4 non-magnetic springs, **5.00 N total** (1.0 N/mm combined, 5 mm preload) |
 | Capture | 1.0 mm chamfer, 1.0 × 1.0 mm side ridges, ±2.00 mm lateral |
 | Mounts | 4 × Ø1.70 at (±7.00, ±7.00) |
@@ -42,7 +42,7 @@ Each part on the face has one job.
 
 **Structure: three pins.** Shear load goes through three hardened Ø1.80 mm pins in Ø1.85 bores on a 7.45 mm radius. The angles are **73°, 155° and 328°**, deliberately not 120° apart. A symmetric layout left only 0.52 mm worst-case clearance against the 0.5 mm rule, which is too close to call it margin. The asymmetric layout comes with a bonus: the pattern isn't rotationally symmetric, so the face can only seat one way. The pins do the contact clocking for free. Pin engagement is 3.00 mm by design and at least 2.5 mm for acceptance, and the mating receptacle must be at least 2.5 mm deep. The shear bar is ≥ 40 N in four directions.
 
-**Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six pogos on the 6.25 mm ring carry power, ground, sense and, in Phase 1, data.
+**Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six data pogos on the 6.25 mm ring carry power, ground, sense and, in Phase 1, data.
 
 ## Thermal
 
@@ -57,7 +57,7 @@ The firmware also has a **3.6 A** overcurrent flag, which is the DRV8871's peak 
 
 ## Firmware
 
-`firmware/pulse_driver.cpp` targets the Seeed Studio XIAO RP2040, a dual Cortex-M0+ board, using the Arduino framework. It drives the DRV8871 H-bridge on GPIO 0/1 and reads the six contacts on GPIO 2–7. It runs the thermal governor above and a stub dock/undock state machine. It also has a 115200-baud serial console for manual commands and status. Error flags are a single byte with thermal, current, contact and watchdog bits. The watchdog arms only after setup finishes, so the USB wait at boot can't trip a false fault.
+`firmware/pulse_driver.cpp` targets the Seeed Studio XIAO RP2040, a dual Cortex-M0+ board, using the Arduino framework. It drives the DRV8871 H-bridge on GPIO 0/1 and reads the six data contacts on GPIO 2–7. It runs the thermal governor above and a stub dock/undock state machine. It also has a 115200-baud serial console for manual commands and status. Error flags are a single byte with thermal, current, contact and watchdog bits. The watchdog arms only after setup finishes, so the USB wait at boot can't trip a false fault.
 
 It compiles. With arduino-cli 1.6.0 and the Earle Philhower RP2040 core 6.4.0, targeting `rp2040:rp2040:seeed_xiao_rp2040`, the build comes out at **60,636 bytes of flash (2% of 2 MB) and 9,124 bytes of RAM**. It produces no warnings with `-Wall -Wextra`. Nobody has flashed it onto a real board yet. A compiler is not a bench.
 
@@ -129,7 +129,7 @@ Everything that can be done on a laptop has been done:
 - The firmware compiles.
 - The bench plan is written down to a fill-in-the-blanks log template.
 
-What's missing is the physical **first coupon**: one machined 7075 plate with a magnet, a backing disc, three pins, a sliding pin, four springs, six pogos and a XIAO, taken through A1–A8 and gates 1–7.
+What's missing is the physical **first coupon**: one machined 7075 plate with a magnet, a backing disc, three pins, a sliding pin, four springs, six data pogos and a XIAO, taken through A1–A8 and gates 1–7.
 
 If you can machine small aluminium parts, have a force gauge and a load cell, or can fund a short run of plates and a handful of DigiKey parts, that's the help this project needs. The CAD is [cad/voxel_cell_phase0_20mm.scad](../cad/voxel_cell_phase0_20mm.scad), the parts list is [bom/bom_netlist.txt](../bom/bom_netlist.txt), and the full spec is [docs/PHASE0.md](PHASE0.md). Open an issue on the repo or contact the owner. If you build one, fill in the measurement card, good numbers or bad.
 

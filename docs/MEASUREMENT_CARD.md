@@ -57,7 +57,7 @@ Status: **blank until measured.** Simulation (98.04% all-pass) passed; hardware 
 - Release: Option A sliding pin Ø2.0 mm, magnet-pull retention ≥ 1.8 N — positions per cad/voxel_cell_phase0_20mm.scad
 - Latch: 3× hardened steel pins Ø1.80 in Ø1.85 bores, 7075-T6 plate
 - Seating spring: 5.00 N total (4 springs)
-- Contacts: 6× pogo/leaf on hex ring r = 6.25 mm at 50/110/170/230/290/350°
+- Contacts: 6× data pogo/leaf on hex ring r = 6.25 mm at 50/110/170/230/290/350°
 - Bus: 12 V nominal, 1.25 A continuous ≥ 10 min
 - Driver: DRV8871, pulse bank
 - MCU: XIAO RP2040

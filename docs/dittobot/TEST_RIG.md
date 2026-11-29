@@ -31,7 +31,7 @@ The Phase 0 article itself is the 20 × 20 mm, 7075-T6 face in [PHASE0.md](../PH
 
 ## What this bench is for
 
-Prove one docking face on hardware: capture, hard-lock, shear, contact-bus soak, and cycle life, using the **existing** Phase 0 protocol IDs and bars. The face partner is a second 20 mm face or a fixture plate that presents mating receptacles, pin bores, and six contacts. See [BILL_OF_MATERIALS.md](BILL_OF_MATERIALS.md) for the article parts list.
+Prove one docking face on hardware: capture, hard-lock, shear, contact-bus soak, and cycle life, using the **existing** Phase 0 protocol IDs and bars. The face partner is a second 20 mm face or a fixture plate that presents mating receptacles, pin bores, and six data contacts. See [BILL_OF_MATERIALS.md](BILL_OF_MATERIALS.md) for the article parts list.
 
 Craig's brief listed T1–T5 as soft-dock, hard-lock, 40 N shear, 1.25 A × 10 min, and 2 000 cycles. Those map to **P0-T1…P0-T5** in [PHASE1.md §6.1](../PHASE1.md#61-inherited-gates-unchanged) (gates from `DB-P0-FACE-TP-001`). [PHASE0.md](../PHASE0.md) itself numbers a longer locked list as **Success tests 1–7** (it also locks Snap and Release). This file uses the repo's IDs and wording. Differences are reported in the mapping table. **No new bars are invented.** Equipment range and resolution figures that are not in the repo are labeled **ASSUMED**.
 

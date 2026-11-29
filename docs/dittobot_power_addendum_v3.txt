@@ -12,7 +12,7 @@ dock face. Bus is the inherited 12 V / 1.25 A face bus.
 2. CONTACT PAIRS
 - Four spring-loaded pogo pins: one power-in pair and one power-out pair,
   gold-plated brass over BeCu (same as existing).
-- 1.0 mm diameter each, 2.5 mm pitch, placed outside the existing 6-pogo
+- 1.0 mm diameter each, 2.5 mm pitch, placed outside the existing 6-pogo data
   ring on the 20 x 20 mm square (not a 20 mm-diameter circle).
 - Keep-out >= 1.5 mm from latch pin bores at r 7.45 mm (73/155/328 deg).
 - >= 0.5 mm wipe on mating.

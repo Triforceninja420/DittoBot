@@ -113,7 +113,7 @@ Rev 2026-11-23b retired the cams: Phase 0 release is now the Option A sliding-pi
 - 5.00 N total (4× non-magnetic phosphor-bronze or BeCu springs, 1.0 N/mm combined rate, 5 mm preload)
 - Material: non-magnetic only
 
-### Contacts (6)
+### Contacts (6 data)
 
 - Ring radius 6.25 mm
 - Hole OD 1.10 mm (accept 1.00–1.20)

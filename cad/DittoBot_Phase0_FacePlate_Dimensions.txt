@@ -63,7 +63,7 @@ SEATING SPRING
                         springs, 1.0 N/mm combined rate, 5 mm preload)
   Material:             non-magnetic only
 
-CONTACTS (6)
+CONTACTS (6 data)
   Ring radius:          6.25
   Hole OD:              1.10 (accept 1.00-1.20)
   Angles:               50 / 110 / 170 / 230 / 290 / 350
@@ -100,7 +100,7 @@ POWER CONTACTS (PROPOSED, Rev C 2026-11-28 — not locked)
                         IN-B  ( 8.0728,  5.3825)
                         OUT-A (-6.8228, -3.2175)
                         OUT-B (-8.0728, -5.3825)
-  Rules used:           outside locked 6-pogo ring (center r >= 7.30);
+  Rules used:           outside locked 6-pogo data ring (center r >= 7.30);
                         keep-out >= 1.50 from latch pin bores at r 7.45
                         (center-to-center >= 2.925); inside 20 x 20 square
                         (|x|, |y| <= 9.50). Four pins fit; no envelope change.

@@ -11,7 +11,7 @@
 //        Positions: r=7.45 mm at 73/155/328 deg (locked table / PHASE0.md)
 // Springs: 4x non-magnetic phosphor-bronze or BeCu, 0.25 N/mm each
 //          (1.0 N/mm total), 5 mm preload → 5.00 N seating force
-// Contacts: 6x pogo on ring r=6.25 mm at 50/110/170/230/290/350 (locked table)
+// Contacts: 6x data pogo on ring r=6.25 mm at 50/110/170/230/290/350 (locked table)
 // Power pogos (PROPOSED Rev C, not locked): in pair + out pair, see below
 // Corner mounts: 4x Ø1.70 mm at (±7.00, ±7.00)
 // Capture: ±2.00 mm lateral, ±6-7 deg, chamfer 1.0 mm + side ridges 1.0x1.0 mm
@@ -94,7 +94,7 @@ contact_angles = [50, 110, 170, 230, 290, 350];
 
 // Proposed power-in + power-out pairs (Rev C, not locked).
 // Four Ø1.0 mm pogos fit on the locked 20 x 20 mm square with:
-//   center r >= 6.25 + 0.55 + 0.50 = 7.30 mm (outside the 6-pogo ring holes)
+//   center r >= 6.25 + 0.55 + 0.50 = 7.30 mm (outside the 6-pogo data ring holes)
 //   keep-out >= 1.50 mm from latch pin bores
 //     (center-to-center >= 1.50 + 1.85/2 + 0.50 = 2.925 mm)
 //   |x|, |y| <= 10.00 - 0.50 = 9.50 mm (inside the square).

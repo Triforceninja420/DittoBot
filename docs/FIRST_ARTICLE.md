@@ -116,7 +116,7 @@ Pin bores: drill 0.05 mm oversize with ream-to-fit option.
 - **Pulse limit:** 20 consecutive pulses before forced 5 s cooldown.
 - **Current sense:** optional INA219 (addr 0x40). Above 3.6 A (DRV8871 peak
   rating) → `ERR_CURRENT`.
-- **Contact detection:** six pogos on GPIO 2–7, active low when mated.
+- **Contact detection:** six data pogos on GPIO 2–7, active low when mated.
   State machine: IDLE → SOFT_DOCK → HARD_LOCK → POWERED, with ERROR on any
   flag.
 - **Pulse parameters:** 100 ms default width, 20 ms inter-pulse gap in trains.
