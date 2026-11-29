@@ -20,8 +20,27 @@ The dimension table, `docs/PHASE0.md` (Geometry, Capture), the faceplate SVG lab
 
 The pulse bank range is **36–48 V** everywhere. `docs/PHASE1.md` §4.2 was updated from "Pulse bank (30–48 V)" to "Pulse bank (36–48 V) | Never on any face contact". That matches `DESIGN.md`, `BUILD.md`, `BASELINE_UPGRADES.md`, `MIN_PARTS.md`, `MEASUREMENT_CARD.md`, `POWER_ARCHITECTURE.md`, and the `LOCKS.md` 36 V nominal (stay under 45 V abs) wording. The old PHASE1 30–48 V figure is retired.
 
-## 3. Release-retention definition vs power-pin spring force — OPEN (pending Craig)
+## 3. Release-retention definition vs power-pin spring force — OPEN (pending measurement; 1.8 N unchanged)
 
 The four proposed power pins' catalog mid-stroke force is about 2.35 N (4 × 60 gf, comparable Mill-Max 0914, spring #77). That figure **exceeds** the locked ≥ 1.8 N release-retention bar if the two are treated as a simple opposing sum (2.35 N > 1.8 N). A note that 2.35 N is "below" 1.8 N is incorrect.
 
-Retention needs the same peak-versus-sum clarification as insertion force, and a direction clarification: insertion is a compressive peak during mating; retention is a hold / pull-apart bar. Whether the power-pin springs count against the 1.8 N bar, and on which stroke, is not decided here. The locked ≥ 1.8 N figure is unchanged, pending Craig's decision.
+Direction, made explicit: a compressed pogo spring pushes the faces apart and so opposes axial hold. A simple model is `net hold = available axial hold − pogo push-apart`. The locked 1.8 N figure is the **required net**, not a measured available hold. Available hold at working stroke is **TBD** (the 34.6 N snap bar is a different test). The 5.00 N seating-spring direction in this equation is **undefined**. Under that model, #77 pins would need available hold ≥ 4.15 N to clear the bar. Full arithmetic is in [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §1.
+
+The locked **≥ 1.8 N** figure is not raised. The proposal in this pass is the **lower-force spring path**: Mill-Max spring **#72 at 35 gf mid-stroke** (2021 catalog `023M-028M`, 2 A continuous) on a listed through-hole pin `0906-1-15-20-72-14-11-0` (~1.37 N for four). No #72 is listed for the 0914 body; do not invent one. The low-force announcement quotes #72 at **45 gf** on 0933/0992, which conflicts with the catalog's 35 gf; both are cited in the bench spec. Raising the 1.8 N bar remains an option for Craig, with the justification listed in the bench spec; the number is unchanged until that decision is recorded.
+
+## 4. PHASE1 1.5 A eFuse trip vs Rev C 3.0 A polyfuse — OPEN (distinct elements; 1.5 A not retuned)
+
+These are not the same protection element.
+
+- **3.0 A auto-reset polyfuse**, "Backup", "upstream of the switch", "headroom above 1.25 A, per addendum v3": already aligned in `docs/PHASE1.md` §4.2 and in the PHASE0 citation (was 1.5 A in an earlier PHASE1 draft). This is the Rev C polyfuse.
+- **Source current limit (A's load switch / eFuse): trip 1.5 A; response ≤ 1 ms (TBD by part)** in §4.2, and **F-OC** in §4.5: "A's eFuse trip > 1.5 A", cut this face's power ≤ 1 ms, retry, then latch off. PHASE1 § later says load switch / eFuse parts are still to be chosen (no PN). This is a **fast, electronic current limit on A's load switch**, a different role from a slow auto-reset polyfuse.
+
+Because they are distinct, the 1.5 A trip was **not** changed to 3.0 A in this pass. Options, pending a design decision (not taken here):
+
+1. Keep 1.5 A as the eFuse / F-OC trip (tight to the 1.25 A operating cap, leaves the 3.0 A polyfuse as backup headroom).
+2. Raise the eFuse trip, with justification (coordination with the 3.0 A polyfuse, inrush 2.0 A / 10 ms hard ceiling in §4.3, and the comparable pin's current rating).
+3. Confirm, if new evidence appears, that they were always meant to be the same part — only then would "align to 3.0 A (was 1.5 A)" apply to the trip / F-OC lines.
+
+**Also flagged:** the 3.0 A polyfuse exceeds the comparable 0914 pin's **2 A continuous** rating (it equals that pin's **3 A peak** as printed in the 2021 catalog). Digi-Key prints 2 A for the same MPN; Mill-Max's product page prints 7 A / 5.6 A derated, which is not what Digi-Key prints. A 3.0 A backup device can pass more current than the comparable pin is catalogued to carry continuously. The polyfuse hold/trip curve is TBD. This is not a reason, by itself, to move the 1.5 A eFuse trip.
+
+`T4_CURRENT_MU` 1.5 A in HARDWARE_MAPPING / the Phase 0 Monte Carlo is a bus-capability distribution (gate ≥ 1.25 A), not a fuse. The shear safety factor ≥ 1.5 is a different quantity. Neither was changed.

@@ -84,7 +84,7 @@ Status: **blank until measured.** Simulation (98.04% all-pass) passed; hardware 
 | Sliding-pin wear after N cycles | | µm |
 | Shear | | N (sim: 5 028, earlier 2-pin build) |
 | Soft-dock capture rate | | % at ≤ 2.5 mm |
-| Insertion force | | N (sim: 5; peak of the force-displacement trace over the mating stroke, not a sum of rated spring forces). Whether the peak stays ≤ 5 N with the four proposed power pins is unverified, pending this measurement or a mating-force model. |
+| Insertion force | | N (sim: 5; peak of the force-displacement trace over the mating stroke, not a sum of rated spring forces). Whether the peak stays ≤ 5 N with the four proposed power pins is unverified, pending this measurement. Proposed procedure: [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3 (acceptance is still the locked ≤ 5 N bar inside the T1 window). |
 | Bus temp after 10 min @ 1.25 A | | °C |
 | Plate temp near contact | | °C |
 | Plate temp near magnet | | °C |
