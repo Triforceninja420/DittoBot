@@ -59,6 +59,8 @@ The standard XIAO RP2040 facts remain as recorded in [`HARDWARE_MAPPING.md` §7]
 
 **Firmware remap (this pass):** optional TMP117 / INA219 I2C moves to **GPIO 20 (SDA) / 21 (SCL)** on RP2040 **I2C0**, using `Wire1.setSDA` / `setSCL` before `begin()` (`I2C_BUS` is `Wire1`). On the Seeed variants, `Wire` is I2C1 and `Wire1` is I2C0, so 20/21 is illegal on `Wire`. GPIO 6/7 remain data contacts only. Details and the compile result are in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md).
 
-**GPIO 29 conflict — resolved in firmware:** GPIO 29 (A3) is the Plus **battery-voltage ADC only** (`PIN_BAT_SENSE`), enabled by **BAT_EN = GPIO 24** (define only; not driven). It is no longer a Rev C spare. The old fuse-status / power-out sense function is unimplemented; no replacement pin is assigned.
+**GPIO 29 conflict — resolved in firmware:** GPIO 29 (A3) is the Plus **battery-voltage ADC only** (`PIN_BAT_SENSE`), enabled by **BAT_EN = GPIO 24** (define only; not driven). It is no longer a Rev C spare.
 
-Sensors remain optional and default off. A **PROPOSED** per-module 12 V / cell path, and the open decision of whether T11 19/21% SoC is the module cell or the bus, are in BOARD_REVISION_SPEC §6.
+**Fuse-status pin:** assigned to **Plus D20 / GPIO 13** (`PIN_FUSE_STATUS`), input-only under the Rev C flag. Verified on the official Plus schematic (wiki pin map + SCH PDF / V1.0 SCH&PCB zip, 202004621: net goes only to the RP2040 pin and add-on header pad U4.16). No on-board pull; polarity and the external status circuit are TBD; not used in the power-out policy. Details in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio) and [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md).
+
+Sensors remain optional and default off. A **PROPOSED** per-module 12 V / cell path is in BOARD_REVISION_SPEC §6. T11 19/21% SoC follows the **module's own Li-ion cell** (recommended by assistant, per Craig's request to decide (t280u); Craig may override); a cell-voltage→SoC mapping is TBD. The 5 V pad is **USB 5 V power in/out (VBUS)**; earlier "charger input" language is superseded (2026-11-28).

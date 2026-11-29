@@ -23,7 +23,7 @@ Phase 0 tests the 20 mm face. The 25 mm cube is the cell body spec. They are not
 
 **Reference note (not a paper lock; the count stays 18):** The Phase 0 face bus is 12 V at 1.25 A, consistent with `PHASE1.md`, `DESIGN.md`, and `POWER_ARCHITECTURE.md`.
 
-**Reference note (not a paper lock; the count stays 18):** The logic-board platform is the Seeed Studio XIAO RP2040 Plus, decided 2026-11-28 by Craig Ralls, with the pin map and flags in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). This is recorded here as a reference only. It is **not** added as a 19th paper lock. Whether it should later join the frozen list is flagged, not decided in this note.
+**Reference note (not a paper lock; the count stays 18):** The logic-board platform is the Seeed Studio XIAO RP2040 Plus, decided 2026-11-28 by Craig Ralls, with the pin map and flags in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). This stays a reference note, not a 19th lock; the count stays 18. Decision: recommended by assistant per t280u; adding a lock changes the locked list, which needs Craig's explicit say; the platform is already marked LOCKED in BOARD_REVISION_SPEC. Note: a message on this item said "if yes, reference note keeping count at 19," which is self-contradictory (a reference note is not a lock, and the locked count is 18), and is not followed.
 
 Earlier 20 mm 4×EPM face and the Ø6 mm Nd/Alnico flip-stack 25 mm descriptions are superseded. The Ø6.0 × 2–3 mm Nd disc alone (no Alnico) is the current 25 mm hold magnet (2026-11-23). Dual-cam Phase 0 face retired 2026-11-23b.
 
@@ -80,7 +80,7 @@ T8–T11 are proposed in [`docs/dittobot_power_addendum_v3.txt`](dittobot_power_
 - **T8** — In-to-out continuity through one module (proposed).
 - **T9** — 3-module chain at 12 V / 1.25 A (proposed).
 - **T10** — 2 000 cycles on the power contacts (proposed).
-- **T11** — Power-out off at 19 % SoC, on at 21 % (proposed).
+- **T11** — Power-out off at 19 % SoC, on at 21 % (proposed). SoC is the module's own Li-ion cell (recommended by assistant, per Craig's request to decide (t280u); Craig may override). Rationale: SoC is only defined for a battery; the 12 V bus has no state of charge, and the cutoff protects the module's cell from being drained to serve downstream. A cell-voltage→SoC mapping is TBD (voltage-based estimate, curve not defined). The 19/21 numbers are unchanged.
 
 ---
 

@@ -230,10 +230,8 @@ uint8_t read_contacts() {
 //   GPIO 27 (A1): PWR_IN_SENSE, ADC through an ASSUMED divider on power-in
 //   GPIO 28 (A2): PWR_OUT_EN, digital output to an ASSUMED load switch
 //                 (ADC-capable pad, used here as plain output)
-// GPIO 29 is not a spare and is not a fuse-status or power-out sense line.
-// That function is unimplemented; no replacement pin is assigned (no free
-// pin is selected here — Plus extra pads exist but are not verified for
-// hidden board functions in this file).
+// Fuse-status / power-out sense is no longer on GPIO 29. Under this flag it
+// is PIN_FUSE_STATUS on Plus D20 / GPIO 13 (see the define below).
 // ====================================================================
 const uint8_t PIN_PWR_IN_SENSE = A1; // GPIO 27, ADC (divider ASSUMED)
 const uint8_t PIN_PWR_OUT_EN   = A2; // GPIO 28, load-switch enable (ASSUMED)
@@ -253,6 +251,22 @@ static_assert(PIN_PWR_IN_SENSE != PIN_I2C_SDA && PIN_PWR_IN_SENSE != PIN_I2C_SCL
               PIN_PWR_IN_SENSE != PIN_BAT_EN && PIN_PWR_OUT_EN != PIN_BAT_EN &&
               PIN_PWR_IN_SENSE != PIN_BAT_SENSE && PIN_PWR_OUT_EN != PIN_BAT_SENSE,
               "Rev C pin collides with I2C 20/21, BAT_EN 24, or battery ADC 29");
+
+// Plus D20 / GPIO 13: official wiki "Plus-only expansion GPIO"; official
+// V1.0 schematic/PCB (202004621, Seeed SCH&PCB zip / Plus SCH PDF) nets
+// GPIO13/D20 only to the RP2040 pin and the XIAO-Add-On-Plus header pad
+// (U4.16). No on-board LED, button, flash, USB, or BAT function. No
+// on-board pull. Input-only. Polarity and the external fuse-status
+// circuit are TBD; this pin is not used in the power-out policy.
+const uint8_t PIN_FUSE_STATUS = 13;
+static_assert(PIN_FUSE_STATUS != PIN_EPM_IN1 && PIN_FUSE_STATUS != PIN_EPM_IN2 &&
+              PIN_FUSE_STATUS != PIN_NTC && PIN_FUSE_STATUS != PIN_I2C_SDA &&
+              PIN_FUSE_STATUS != PIN_I2C_SCL && PIN_FUSE_STATUS != PIN_BAT_EN &&
+              PIN_FUSE_STATUS != PIN_BAT_SENSE && PIN_FUSE_STATUS != PIN_PWR_IN_SENSE &&
+              PIN_FUSE_STATUS != PIN_PWR_OUT_EN &&
+              PIN_FUSE_STATUS != 2 && PIN_FUSE_STATUS != 3 && PIN_FUSE_STATUS != 4 &&
+              PIN_FUSE_STATUS != 5 && PIN_FUSE_STATUS != 6 && PIN_FUSE_STATUS != 7,
+              "PIN_FUSE_STATUS collides with an assigned pin");
 
 // Divider ratio (V_bus / V_adc) is hardware that the repo does not specify.
 // The build must supply it, e.g. -DDITTOBOT_PWR_SENSE_DIV_RATIO=<ratio>. It
@@ -299,9 +313,17 @@ const uint32_t PWR_OUT_INRUSH_GRACE_MS = 100;
 #define DITTOBOT_REV_C_OUT_REQUIRES_DOCK 1
 #endif
 
-// SoC source: the repo has NO battery gauge. STUB only: -1 = unknown. Unknown
-// SoC fails safe (power-out off). Set at runtime with the S<n> serial command
-// or at build time with -DDITTOBOT_REV_C_SOC_STUB_PERCENT=<n>.
+// T11 SoC is the module's own Li-ion cell (recommended by assistant, per
+// Craig's request to decide (t280u); Craig may override). Rationale: SoC
+// is only defined for a battery; the 12 V bus has no state of charge, and
+// the cutoff protects the module's cell from being drained to serve
+// downstream. Measurement path is GPIO 29 (PIN_BAT_SENSE) once a
+// cell-voltage-to-SoC mapping exists; that mapping is TBD (voltage-based
+// estimate, curve not defined), so this remains a STUB: -1 = unknown.
+// Unknown SoC fails safe (power-out off). Set at runtime with the S<n>
+// serial command or at build time with -DDITTOBOT_REV_C_SOC_STUB_PERCENT=<n>.
+// The 19/21 thresholds are unchanged. This firmware does not invent a curve
+// and does not yet read PIN_BAT_SENSE for the gate.
 #ifndef DITTOBOT_REV_C_SOC_STUB_PERCENT
 #define DITTOBOT_REV_C_SOC_STUB_PERCENT -1
 #endif
@@ -338,7 +360,8 @@ uint8_t rev_c_power_in_source() {
     return pwr_in_present ? PWR_IN_LIVE_UNKNOWN : PWR_IN_NONE;
 }
 
-// SoC stub. TODO: replace with a real gauge read when the hardware has one.
+// SoC stub. TODO: replace with a GPIO 29 voltage read once a cell-voltage
+// to SoC curve is defined. Do not invent a mapping here.
 int8_t rev_c_read_soc_percent() { return rev_c_soc_stub_percent; }
 
 // T11 hysteresis. Unknown SoC (<0) forces off and needs >= 21% to come back.
@@ -358,6 +381,10 @@ void rev_c_set_out(bool on) {
 void rev_c_power_init() {
     pinMode(PIN_PWR_IN_SENSE, INPUT);
     pinMode(PIN_PWR_OUT_EN, OUTPUT);
+    // Official Plus schematic has no pull on GPIO 13 / D20. External
+    // fuse-status circuit and pull are TBD, so this is a floating-capable
+    // input until that hardware is specified.
+    pinMode(PIN_FUSE_STATUS, INPUT);
     rev_c_set_out(false); // safe state. ASSUMED: external pull keeps the switch off before this runs.
 }
 
@@ -395,10 +422,11 @@ void rev_c_power_print_status() {
     Serial.print("% gate="); Serial.print(pwr_soc_gate);
     Serial.print(" out="); Serial.print(pwr_out_on);
     Serial.print(" fault="); Serial.print(pwr_out_fault);
+    Serial.print(" fuse="); Serial.print(digitalRead(PIN_FUSE_STATUS)); // raw; polarity TBD
 #ifdef DITTOBOT_REV_C_INA219_ON_POWER_OUT
     Serial.println(USE_INA219 ? " limit=INA219 1250 mA" : " limit=NONE (USE_INA219 false)");
 #else
-    Serial.println(" limit=NONE (polyfuse only, no fuse-status line)");
+    Serial.println(" limit=NONE (polyfuse only; fuse-status pin is input-only, unused in policy)");
 #endif
 }
 #endif // DITTOBOT_REV_C_POWER

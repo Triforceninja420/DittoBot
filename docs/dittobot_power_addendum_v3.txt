@@ -7,13 +7,23 @@ auto-reset polyfuse is 2 A (was 3.0 A; decided 2026-11-28 by Craig Ralls to matc
 See docs/DISCREPANCIES.md section 5. The v2 addendum is historical
 and is not edited.
 Revision note (2026-11-28): a PROPOSED per-module power path (12 V bus
-to a local 5 V buck into the XIAO RP2040 Plus PMIC input; the module
+to a local 5 V buck toward the Plus 5 V pad; that pad is officially
+USB 5 V power in/out (VBUS) — earlier "PMIC input / charger input"
+language is superseded 2026-11-28; the buck-to-5 V-pad approach is
+unverified and at risk of USB backfeed; isolation PN TBD; the module
 Li-ion cell runs only that module's logic and does not boost onto the
 12 V bus unless Craig decides otherwise; ideal-diode / reverse-current
 blocking on PWR_OUT and the bus input; solar OR-ing still as in
 section 5) is in docs/BOARD_REVISION_SPEC.md section 6. All part
 numbers there are TBD. This addendum's section 3 Schottky and section 5
 solar text are not rewritten here.
+Revision note (2026-11-28, t280u): T11 19/21% SoC follows the module's
+own Li-ion cell (recommended by assistant, per Craig's request to
+decide (t280u); Craig may override). Rationale: SoC is only defined
+for a battery; the 12 V bus has no state of charge, and the cutoff
+protects the module's cell from being drained to serve downstream.
+A cell-voltage-to-SoC mapping is TBD (voltage-based estimate, curve
+not defined). The 19/21 numbers in section 6 / T11 are unchanged.
 
 1. PURPOSE
 Add wired charging to the 20 mm face. No change to the 20.00 x 20.00 mm

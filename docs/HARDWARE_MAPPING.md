@@ -182,13 +182,16 @@ Not a Phase 0 paper lock, and not a face-geometry change. Firmware-versus-board 
 | :---- | :---- | :---- |
 | 0 / 1 | D6 / D7 | DRV8871 IN1 / IN2 |
 | 2–7 | D8, D10, D9, **D19**, D4, D5 | Six data contacts (`PIN_CONTACT`). GPIO 5 is D19 |
+| 13 | **D20** | Rev C `PIN_FUSE_STATUS`, input-only (flag off by default). Polarity and external circuit TBD; no on-board pull; not used in the power-out policy |
 | 20 / 21 | D14 / D13 | I2C0 SDA / SCL (`Wire1` / `I2C_BUS`) |
 | 24 | BAT_EN | `PIN_BAT_EN`, define only; not driven |
 | 26 | D0 / A0 | NTC |
 | 27 / 28 | D1 / D2 | Rev C `PWR_IN_SENSE` / `PWR_OUT_EN` (flag off by default) |
 | 29 | D3 / A3 | Battery-voltage ADC only (`PIN_BAT_SENSE`). Not a spare |
 
-**Conflict resolution, GPIO 29:** battery sense wins. The previous spare use (fuse-status / power-out sense) is removed. That function is unimplemented; **no replacement pin is assigned** (Plus extra pads exist but are not selected without a schematic check). Do not put 12 V on GPIO 29.
+**Conflict resolution, GPIO 29:** battery sense wins. The previous spare use (fuse-status / power-out sense) is removed. Do not put 12 V on GPIO 29.
+
+**Fuse-status pin:** **Plus D20 / GPIO 13** (`PIN_FUSE_STATUS`), assigned only under `-DDITTOBOT_REV_C_POWER`. Sources: official wiki pin map lists D20 as "Plus-only expansion GPIO" ([Pin Map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map)); official Plus schematic / PCB ([SCH PDF](https://files.seeedstudio.com/wiki/XIAO-RP2040/res/XIAO_RP2040-Plus_SCH.pdf), [V1.0 SCH&PCB zip](https://files.seeedstudio.com/wiki/XIAO-RP2040/res/XIAO_RP2040-Plus_V1.0_SCH&PCB.zip), project 202004621) nets GPIO13/D20 only to the RP2040 pin (U14.16) and the XIAO-Add-On-Plus header pad (U4.16). No on-board LED, button, flash, USB, or BAT function, and no on-board pull. Input-only; not used in the power-out policy. Other unused expansion header pads (D21–D27 / GPIO 14, 15, 16, 17, 8, 9, 10) were also schematic-clean in that same check; D20 is the assigned one. D12/D15/D16/D17 (GPIO 18/19/22/23) appear only as test points, not on the 23-pin header. GPIO 11 / 12 / 25 are on-board RGB_EN, NeoPixel data, and User LED, so they were excluded.
 
 A **PROPOSED** per-module 12 V / cell path is in BOARD_REVISION_SPEC §6.
 
