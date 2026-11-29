@@ -45,6 +45,16 @@ Each part on the face has one job.
 
 **Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six data pogos on the 6.25 mm ring carry power, ground, sense and, in Phase 1, data.
 
+## Power on the face (PROPOSED)
+
+The four pins in the table above are a **proposed Rev C** addition, pending formal approval ([addendum v3](dittobot_power_addendum_v3.txt)). They are not a locked Phase 0 feature, and nothing in this section has been tested on hardware.
+
+The inherited face bus is **12 V at 1.25 A**. Two pins take power in, two send it out. Docked modules can daisy-chain: one wired input can feed up to **eight modules**, as long as the chain stays inside a **0.5 V** drop budget (eight hops at 50 mΩ and 1.25 A). Power-out is live only above **20%** state of charge (off at 19%, on at 21%), so a flat module can't starve the rest of the chain.
+
+Solar is optional, not the default. Rev C describes a small cell on a non-dock face, OR-ed with the wired input; **when a wired input is present, it wins**. The plug is what you use when you have one — including when there's no sun.
+
+The verification path is written, not run. Insertion force is the peak of a force-displacement trace, and the locked bar is still ≤ 5 N; whether that peak holds with ten contacts is unverified. The four power pins' catalog mid-stroke force is about 2.35 N, which sits above the locked ≥ 1.8 N retention bar if you treat the two as a simple opposing sum — that gap is still open. The proposed bench work is in [docs/BENCH_TARGET_SPEC.md](BENCH_TARGET_SPEC.md). Electrical checks T8–T11 (in-to-out continuity, a 3-module chain, 2 000 cycles on the power contacts, and the 19/21% charge gate) are proposed only, in [addendum v3](dittobot_power_addendum_v3.txt). None of this claims the 5 N bar or the retention question is resolved.
+
 ## Thermal
 
 The coil is **pulse-only**. It switches the joint and then turns off, and nothing in the design ever holds current in it. Thermal limits are still enforced in two places:
