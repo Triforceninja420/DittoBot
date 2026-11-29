@@ -102,6 +102,17 @@ Spring benefit in the T3 model: +0.15 N shear per N of seating force. At 5.00 N 
 
 ---
 
+### 3.2 Contact preload (reported separately from insertion force)
+
+This subsection was added (t282u) because [`PHASE1.md`](PHASE1.md) §4.1 cited a HARDWARE_MAPPING §3.2 that did not exist. Section 3 above is only the locked **5.00 N seating springs**. It does not define contact preload or insertion force. Everything below is restated from existing repo sources; no new force number is introduced.
+
+- **Insertion force** is the **peak** of a force-displacement trace over the mating stroke, not the arithmetic sum of every pin's rated spring force. The locked bar is ≤ 5 N. Sources: [`PHASE0.md`](PHASE0.md) (Capture); [`LOCKS.md`](LOCKS.md) insertion-force reference note (not a 19th lock).
+- The **5.00 N seating-spring** budget (this file, §3; PHASE0 / LOCKS) is a separate locked figure. It is not added arithmetically to pin spring ratings to produce the insertion-force value. Sources: [`PHASE1.md`](PHASE1.md) §4.1; [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §2.
+- **Contact preload** (per-pin spring force at working stroke, data ring and proposed power pins) is measured and **reported separately**. The bench procedure for per-pin force and for a sum-vs-peak comparison is [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §2; the mating-force protocol is §3 of that file.
+
+**Flag — no measured preload in the repo.** There is no Phase 0 data-pogo part number and no in-repo data-pogo force figure ([`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §2: do not use the 25 mm Mill-Max 0906 number as if it were selected). Proposed power-pin mid-stroke figures in the bench spec are catalog values for a comparable 0914 / spring #77, not a selected PN and not a measurement. Working stroke vs mid stroke is TBD. This subsection does not mark insertion or retention verified (see the UNVERIFIED notes in the bench spec and [`DISCREPANCIES.md`](DISCREPANCIES.md) §3).
+
+
 ## 4. Shear: T3_SHEAR_MU = 72.8 N, SIGMA = 4.0 N; bar 40 N
 
 7075-T6 plate, pin retention. Joint mean ≥ 72.8 N, σ ≤ 4.0 N, −3σ ≥ 60.8 N. Safety factor 1.82 mean, ≥ 1.5 at −3σ. Proof 50 N × 10 s. Shear rig, 4 directions. Pins carry 100% of the bar; the 5 028 N figure is the earlier 2-pin simulation.
