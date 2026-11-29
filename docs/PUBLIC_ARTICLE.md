@@ -43,13 +43,13 @@ Each part on the face has one job.
 
 **Structure: three pins.** Shear load goes through three hardened Ø1.80 mm pins in Ø1.85 bores on a 7.45 mm radius. The angles are **73°, 155° and 328°**, deliberately not 120° apart. A symmetric layout left only 0.52 mm worst-case clearance against the 0.5 mm rule, which is too close to call it margin. The asymmetric layout comes with a bonus: the pattern isn't rotationally symmetric, so the face can only seat one way. The pins do the contact clocking for free. Pin engagement is 3.00 mm by design and at least 2.5 mm for acceptance, and the mating receptacle must be at least 2.5 mm deep. The shear bar is ≥ 40 N in four directions.
 
-**Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six data pogos on the 6.25 mm ring are **data only**. Phase 1 power, including the 12 V bus and its return, is routed on the four proposed Rev C pins (IN-A, IN-B, OUT-A, OUT-B per addendum v3), not on the data ring. Which member of each Rev C pair is +12 V or GND is not assigned in v3 and is not invented here; whether a data-line ground return can use a Rev C pin depends on that missing assignment.
+**Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six data pogos on the 6.25 mm ring are **data only**. Phase 1 power, including the 12 V bus and its return, is routed on the four proposed Rev C pins (IN-A, IN-B, OUT-A, OUT-B per addendum v3), not on the data ring. **Polarity (DECIDED 2026-11-28 by Craig Ralls, official):** A = +12 V and B = GND on both pairs; OUT-A mates the partner's IN-A. The data-line ground return is the Rev C GND pins (IN-B / OUT-B).
 
 ## Power on the face (PROPOSED)
 
 The four pins in the table above are a **proposed Rev C** addition, pending formal approval ([addendum v3](dittobot_power_addendum_v3.txt)). They are not a locked Phase 0 feature, and nothing in this section has been tested on hardware.
 
-The inherited face bus is **12 V at 1.25 A**. Two pins take power in, two send it out. Docked modules can daisy-chain: one wired input can feed up to **eight modules**, as long as the chain stays inside a **0.5 V** drop budget (eight hops at 50 mΩ and 1.25 A). Power-out is live only above **20%** state of charge (off at 19%, on at 21%), so a flat module can't starve the rest of the chain.
+The inherited face bus is **12 V at 1.25 A**. Two pins take power in, two send it out (IN-A / OUT-A = +12 V, IN-B / OUT-B = GND; DECIDED 2026-11-28 by Craig Ralls). Docked modules can daisy-chain: one wired input can feed up to **eight modules**, as long as the chain stays inside a **0.5 V** drop budget (eight hops at 50 mΩ and 1.25 A). Power-out is live only above **20%** state of charge (off at 19%, on at 21%), so a flat module can't starve the rest of the chain.
 
 Solar is optional, not the default. Rev C describes a small cell on a non-dock face, OR-ed with the wired input; **when a wired input is present, it wins**. The plug is what you use when you have one — including when there's no sun.
 
@@ -129,7 +129,7 @@ The dock runs through a nine-state table, **S0–S8**:
 | S7 | Link-up |
 | S8 | Docked, up to 1.25 A with a heartbeat |
 
-Data runs as **single-wire, half-duplex UART on pogo 6 at 115200 baud**, 3.3 V open-drain. The previous reference to ground pogos 3/4 is superseded with the data-ring power assignment; a Rev C ground-return home is not invented here (see [PHASE1.md §4.1](PHASE1.md#41-contacts)). After power-good, module A sends `HELLO` every 20 ms and expects `HELLO_ACK` **within 200 ms**. If three tries fail, power goes off and the lock stays engaged. A lost link can never drop the joint, and a confused one can never energise it.
+Data runs as **single-wire, half-duplex UART on pogo 6 at 115200 baud**, 3.3 V open-drain, referenced to the Rev C GND pins (IN-B / OUT-B; polarity DECIDED 2026-11-28 by Craig Ralls). See [PHASE1.md §4.1](PHASE1.md#41-contacts). After power-good, module A sends `HELLO` every 20 ms and expects `HELLO_ACK` **within 200 ms**. If three tries fail, power goes off and the lock stays engaged. A lost link can never drop the joint, and a confused one can never energise it.
 
 ## The open call
 

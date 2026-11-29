@@ -65,10 +65,10 @@ Items already named in [HARDWARE_MAPPING.md §5](../HARDWARE_MAPPING.md#5-lab-fi
 
 Keep the two rails separate. [LOCKS.md](../LOCKS.md): pulse bank and face bus stay fixture-side until contacts are covered or isolated. [PHASE1.md §4](../PHASE1.md#4-inter-module-power-handoff-proposed) (proposed, on the Phase 0 face, updated t282u) routes power on the Rev C pins and treats the data ring as data only:
 
-- Rev C OUT-A / OUT-B (article as source A) mating the fixture IN pair: 12 V joint transfer. Pair-member polarity (+12 V vs GND) is **not assigned in addendum v3** and is not invented here.
-- Rev C IN-A / IN-B: the article's power-in pair (not the transfer path when the article is A).
+- Rev C OUT-A / OUT-B (article as source A) mating the fixture IN pair: 12 V joint transfer. **Polarity (DECIDED 2026-11-28 by Craig Ralls, official):** OUT-A / IN-A = +12 V; OUT-B / IN-B = GND. OUT-A mates the fixture IN-A; OUT-B mates the fixture IN-B.
+- Rev C IN-A / IN-B: the article's power-in pair (not the transfer path when the article is A). Same polarity: IN-A = +12 V, IN-B = GND.
 - Data-ring pogos 1–5: data only (the earlier +12 V / GND / sense assignment is superseded for Phase 1).
-- Data-ring pogo 6: data. Signal ground return has no named Rev C home until pair polarity is assigned.
+- Data-ring pogo 6: data. Signal ground return is the Rev C GND pins (article OUT-B / fixture IN-B on this hookup).
 
 PHASE1 points at [PHASE0.md — Electrical](../PHASE0.md#electrical) for the 12 V / 1.25 A bus and the proposed Rev C pins. The 2 A polyfuse remains as Phase 1 states it ((was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft). Do not put pulse-bank or coil voltage on any face contact.
 

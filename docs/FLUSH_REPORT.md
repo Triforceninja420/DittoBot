@@ -88,3 +88,7 @@ Scope: consistency pass, retirements, README, and this close-out section. Locked
 The PUBLIC_ARTICLE / PHASE1 data-ring power overlap flagged above was closed as an overlap: Phase 1 power now uses the Rev C IN/OUT pins, and the data-ring pogos are data only. Remaining open items (v3 pair polarity, sense home, data ground return, P1-T8 redundancy) are in `docs/DISCREPANCIES.md` §8 and PHASE1 §4.1, not invented.
 
 The missing HARDWARE_MAPPING §3.2 citation flagged above was closed in t282u by adding §3.2 from existing repo sources only (no new force numbers). The section flags that no measured preload exists.
+
+Pointer check (t284u): PHASE1 §4.1 links to [`HARDWARE_MAPPING.md` §3.2](HARDWARE_MAPPING.md#32-contact-preload-reported-separately-from-insertion-force) and that heading exists. The close-out bullet that still says "there is no §3.2" is a historical snapshot and is superseded on that point.
+
+Polarity (t284u, DECIDED by Craig Ralls, official): A = +12 V, B = GND on both IN and OUT pairs; OUT-A mates the partner's IN-A. DISCREPANCIES §8 polarity and data-ground items are resolved. Sense home and P1-T8 remain open.

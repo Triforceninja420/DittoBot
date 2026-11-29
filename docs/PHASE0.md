@@ -156,7 +156,7 @@ Six data pogos stay on GPIO 2–7. On the locked XIAO RP2040 Plus, GPIO 5 is the
 
 ### Four proposed power pins (Rev C)
 
-Pending formal approval ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt)): a power-in pair and a power-out pair, 1.0 mm pins at 2.5 mm pitch, pair centers r = 8.60 mm at 30° and 210°. Firmware support is compiled only with `-DDITTOBOT_REV_C_POWER` (default off): GPIO 27 (A1) sense through an assumed divider, GPIO 28 (A2) load-switch enable. GPIO 29 (A3) is the Plus battery-voltage ADC only, not a spare. The 12 V / 1.25 A bus must not go directly into a 3.3 V GPIO. The divider, load switch, and related hardware are assumed / not specified in the repo. A proposed per-module 12 V / cell path is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md) §6.
+Pending formal approval ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt)): a power-in pair and a power-out pair, 1.0 mm pins at 2.5 mm pitch, pair centers r = 8.60 mm at 30° and 210°. **Polarity (DECIDED 2026-11-28 by Craig Ralls, official):** IN-A / OUT-A = +12 V; IN-B / OUT-B = GND; OUT-A mates the partner's IN-A. Firmware support is compiled only with `-DDITTOBOT_REV_C_POWER` (default off): GPIO 27 (A1) sense through an assumed divider, GPIO 28 (A2) load-switch enable. GPIO 29 (A3) is the Plus battery-voltage ADC only, not a spare. The 12 V / 1.25 A bus must not go directly into a 3.3 V GPIO. The divider, load switch, and related hardware are assumed / not specified in the repo. A proposed per-module 12 V / cell path is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md) §6.
 
 ### Soft-dock and hard-lock electrical behavior (quoted only)
 

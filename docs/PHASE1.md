@@ -85,20 +85,22 @@ For this two-module joint, A is the source and B is the sink, so power crosses o
 
 | Contact | Source | Phase 1 use (proposed) |
 | :---- | :---- | :---- |
-| Rev C IN-A, IN-B | addendum v3 power-in pair | B's power input when mated to A's OUT. |
-| Rev C OUT-A, OUT-B | addendum v3 power-out pair | A's power output toward B. |
+| Rev C IN-A | addendum v3; polarity DECIDED 2026-11-28 by Craig Ralls | B's +12 V input, mates A's OUT-A. |
+| Rev C IN-B | same | B's GND input, mates A's OUT-B. |
+| Rev C OUT-A | same | A's +12 V output, mates B's IN-A. |
+| Rev C OUT-B | same | A's GND output, mates B's IN-B. |
 | Data-ring pogos 1–5 | Phase 0 six-pogo ring | **Data only.** The earlier assignment (1/2 = +12 V, 3/4 = GND, 5 = 12 V sense) is superseded for Phase 1. |
 | Data-ring pogo 6 | Phase 0 six-pogo ring | **DATA** (single-wire half-duplex, §5). Signal ground reference is flagged below. |
 
-**Flag — pair polarity not assigned in v3.** Addendum v3 names the four pins and states a 12 V / 1.25 A bus, but it does not say which member of a pair is +12 V and which is GND, or even confirm that each pair is a (+12 V, GND) pair. This file does not invent that assignment.
+**Polarity (DECIDED 2026-11-28 by Craig Ralls, official, not a proposal):** on both the IN and OUT pairs, **A = +12 V** and **B = GND**. **OUT-A mates the partner's IN-A**; OUT-B mates the partner's IN-B. Geometry: the published v3 coordinates already satisfy OUT-A = −IN-A and OUT-B = −IN-B, so the 180° in-plane correspondence (v3 §4) lands +12 V on +12 V and GND on GND, not A on B.
 
 **Flag — sense has no Rev C home.** The previous pogo-5 presence / Kelvin-sense role is not assigned to any Rev C pin in v3. The S5 probe and F-CONTACT Kelvin path remain proposed in the sequence, but they are homeless until a sense home is chosen; they are not moved onto a data-ring pogo.
 
-**Flag — data ground return.** Pogo 6 remains DATA. Its previous signal reference was GND via data-ring pogos 3/4. Those ring pogos are no longer a power return. Whether a Rev C power pin can serve as that return depends on the unassigned pair polarity and is not invented here.
+**Data ground return.** Pogo 6 remains DATA. Its signal reference is the Rev C **GND** pins (**IN-B / OUT-B**), now that pair polarity is decided. On this two-module joint that is A's OUT-B mating B's IN-B.
 
 **Flag — single-contact redundancy does not transfer.** The earlier “each +12 V (or GND) path rated ≥ 1.25 A alone” claim assumed two redundant data-ring contacts per polarity. v3 documents one in pair and one out pair for daisy-chain direction, not a second +12 V path on the same joint. P1-T8 is flagged in §6.2.
 
-- **Mate-first-break-last (proposed in principle):** a GND contact should seat ≥ 0.2 mm before the +12 V and data contacts, by stroke stagger or pad height (TBD in CAD). **Flag:** this cannot name a pin until v3 pair polarity is assigned. All contacts stay within the 0.30–0.50 mm wipe.
+- **Mate-first-break-last (proposed):** the GND contacts **OUT-B / IN-B** should seat ≥ 0.2 mm before the +12 V contacts **OUT-A / IN-A** and the data contacts, by stroke stagger or pad height (TBD in CAD). All contacts stay within the 0.30–0.50 mm wipe.
 - Contact preload is measured and reported separately ([HARDWARE_MAPPING.md §3.2](HARDWARE_MAPPING.md#32-contact-preload-reported-separately-from-insertion-force)). It is not added arithmetically to the 5.00 N seating-spring figure to produce the insertion-force value. Insertion force is the peak force measured during mating (the maximum of a force-displacement trace over the stroke), not the sum of every pin's rated spring force; see [`docs/PHASE0.md`](PHASE0.md) (Capture). The 5.00 N seating-spring budget is unchanged. Whether the measured peak stays ≤ 5 N with the four proposed power pins, and whether retention still meets ≥ 1.8 N against the catalog ~2.35 N push-apart / lower-force route, are **UNVERIFIED**. Mark verified only after a bench mating-force measurement per [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3, or an FEA / mating-force model.
 
 ### 4.2 Voltage and current limits
@@ -151,7 +153,7 @@ Coordination, with the decided values: **1.25 A continuous < 1.5 A eFuse < 2 A p
 
 ### 5.1 Link
 
-- **Physical:** single-wire half-duplex UART on pogo 6 (data-ring, data only). Open-drain with a pull-up to 3.3 V on A (value TBD), series resistor and ESD clamp on each side. Logic is 3.3 V (XIAO RP2040 Plus). Never put bus or coil voltage on this line. **Flag:** the previous signal reference was GND via data-ring pogos 3/4; that return has no named Rev C home until v3 pair polarity is assigned (§4.1).
+- **Physical:** single-wire half-duplex UART on pogo 6 (data-ring, data only). Open-drain with a pull-up to 3.3 V on A (value TBD), series resistor and ESD clamp on each side. Logic is 3.3 V (XIAO RP2040 Plus). Never put bus or coil voltage on this line. Signal reference is the Rev C GND pins (A's OUT-B / B's IN-B) per the 2026-11-28 polarity decision (§4.1).
 - **Rate:** 115 200 baud, 8N1 (proposed). Leave headroom for contact bounce and the long ground path.
 - **Arbitration:** A is master; B transmits only in response or in its heartbeat slot.
 
@@ -215,7 +217,7 @@ Types: `HELLO`, `HELLO_ACK`, `ID`, `ID_ACK`, `HB` (heartbeat), `STATUS`, `PWR_RE
 | P1-T2 | Module-to-module hard-lock | Full S0→S4 | **59/59** with 3/3 pins seated |
 | P1-T3 | Contact conditions at latch | Laser/high-speed video + offset log over ≥ 30 docks | Velocity σ ≤ 0.10 m/s, max < 0.5 m/s; lat σ ≤ 0.55 mm, max ≤ 1.5 mm |
 | P1-T4 | Docked shear, A↔B | Shear rig, 4 directions | ≥ 40 N, slip ≤ 0.10 mm, no yield; proof 50 N × 10 s |
-| P1-T5 | Power sequencing | Scope on the Rev C joint (A's OUT mating B's IN), pogo 6, and seat sensors across 30 docks + 30 undocks | 0 instances of bus voltage (> 1.0 V) before 3/3 lock or after pin-retract start; GND-mates-first is proposed in principle but cannot name a pin until v3 pair polarity is assigned (§4.1) |
+| P1-T5 | Power sequencing | Scope on the Rev C joint (A's OUT-A / OUT-B mating B's IN-A / IN-B), pogo 6, and seat sensors across 30 docks + 30 undocks | 0 instances of bus voltage (> 1.0 V) before 3/3 lock or after pin-retract start; GND pins OUT-B / IN-B mate first (proposed, §4.1) |
 | P1-T6 | Inrush | Current probe at A's output, B at max capacitance | Peak ≤ 2.0 A, duration ≤ 10 ms; V_B in window ≤ 20 ms |
 | P1-T7 | Power transfer soak | 1.25 A into B's load for 10 min through the joint | No throttle; skin ≤ 41 °C both plates; V_B ≥ 10.8 V; per-path contact drop ≤ 100 mV at 1.25 A (TBD after first measurement) |
 | P1-T8 | Single-contact loss | **Flag, not executable as written.** The previous test assumed a redundant second +12 V (and GND) path on the data ring. v3 does not document that redundancy on the Rev C in/out pairs. A replacement test is not invented here. | — |

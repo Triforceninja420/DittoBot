@@ -99,6 +99,10 @@ contact_angles = [50, 110, 170, 230, 290, 350];
 //     (center-to-center >= 1.50 + 1.85/2 + 0.50 = 2.925 mm)
 //   |x|, |y| <= 10.00 - 0.50 = 9.50 mm (inside the square).
 // Pair centers at r=8.60 mm, 30 deg and 210 deg (180 deg symmetry).
+// Polarity (DECIDED 2026-11-28 by Craig Ralls, official, not a proposal):
+//   IN-A / OUT-A = +12 V; IN-B / OUT-B = GND.
+//   OUT-A mates the partner's IN-A; OUT-B mates the partner's IN-B.
+//   Coordinates already satisfy OUT-A = -IN-A, OUT-B = -IN-B.
 // Pitch 2.50 mm along 60 deg. See docs/dittobot_power_addendum_v3.txt Rev C.
 power_pogo_d = 1.00;
 power_hole_d = 1.10; // same hole convention as the data contacts

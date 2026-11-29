@@ -26,9 +26,17 @@ A cell-voltage-to-SoC mapping is TBD (voltage-based estimate, curve
 not defined). The 19/21 numbers in section 6 / T11 are unchanged.
 Revision note (2026-11-28, t282u): Phase 1 now routes the 12 V joint
 bus through these four dedicated pins (IN-A / IN-B in, OUT-A / OUT-B
-out). The six data-ring pogos are data only. This addendum still does
+out). The six data-ring pogos are data only. (The following sentence is
+superseded by the t284u decision below.) This addendum still does
 not assign +12 V versus GND (or sense) to a named member of each pair,
 and that assignment is not invented here.
+Revision note (2026-11-28, t284u, DECIDED by Craig Ralls, official,
+not a proposal): on both the IN and OUT pairs, pin A is +12 V and
+pin B is GND. OUT-A mates the partner's IN-A; OUT-B mates the
+partner's IN-B. Geometry check: the published coordinates already
+satisfy OUT-A = -IN-A and OUT-B = -IN-B, so a 180-degree in-plane
+correspondence (section 4, A's out mates B's in) lands +12 V on
++12 V and GND on GND, not A on B. Sense is still unassigned.
 
 1. PURPOSE
 Add wired charging to the 20 mm face. No change to the 20.00 x 20.00 mm
@@ -56,6 +64,9 @@ dock face. Bus is the inherited 12 V / 1.25 A face bus.
 3. ELECTRICAL
 - 12 V DC nominal. USB-C PD input: accept 12 V, or buck from higher, to
   the 12 V bus.
+- Polarity (DECIDED 2026-11-28 by Craig Ralls, official): pin A of each
+  pair is +12 V; pin B of each pair is GND. IN-A / OUT-A = +12 V;
+  IN-B / OUT-B = GND.
 - Continuous operating current <= 1.25 A (inherited contact-bus cap).
   <= 20 mOhm per contact, cold.
 - 10 ohm NTC soft-start, 100 ms ramp. Series Schottky (Vf <= 0.4 V).
@@ -68,6 +79,8 @@ dock face. Bus is the inherited 12 V / 1.25 A face bus.
 - One power-in pair, one power-out pair, same face. In toward source,
   out toward next module.
 - A docked to B: A's out mates B's in. B's out free for C.
+  OUT-A mates the partner's IN-A; OUT-B mates the partner's IN-B
+  (DECIDED 2026-11-28 by Craig Ralls).
 - Power flows one direction. Pass-through adds <= 50 mOhm per hop.
 - Max 8 modules per tap at 1.25 A (8 x 62.5 mV = 0.5 V).
 - Power-out live only above 20% state of charge. Below 20%, off.

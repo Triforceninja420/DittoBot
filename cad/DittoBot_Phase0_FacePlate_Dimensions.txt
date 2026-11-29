@@ -103,6 +103,11 @@ POWER CONTACTS (PROPOSED, Rev C 2026-11-28 — not locked)
   Pitch within a pair:  2.50
   Pair centers:         r = 8.60 at 30 deg and 210 deg
   Pitch axis:           60 deg
+  Polarity (DECIDED 2026-11-28 by Craig Ralls, official):
+                        IN-A / OUT-A = +12 V; IN-B / OUT-B = GND.
+                        OUT-A mates the partner's IN-A; OUT-B mates
+                        the partner's IN-B. Coordinates already satisfy
+                        OUT-A = -IN-A and OUT-B = -IN-B (180 deg).
   Positions (mm):       IN-A  ( 6.8228,  3.2175)
                         IN-B  ( 8.0728,  5.3825)
                         OUT-A (-6.8228, -3.2175)

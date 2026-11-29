@@ -22,6 +22,9 @@
 //   battery-voltage ADC only (no longer a Rev C spare). PIN_BAT_EN (GPIO 24)
 //   is a define only; its behaviour is not changed. Six data pogos stay on
 //   GPIO 2-7 (GPIO 5 is D19 on the Plus). Flag-off path still compiles.
+// Updated 2026-11-28: Rev C face power-pin polarity DECIDED by Craig Ralls
+//   (A = +12 V, B = GND on IN and OUT; OUT-A mates partner IN-A). Comments
+//   and unused defines only; no GPIO or behavior change.
 // ====================================================================
 
 #include <Arduino.h>
@@ -90,6 +93,13 @@ const uint8_t PIN_BAT_SENSE = A3; // GPIO 29
 // GPIO 5 is the Plus D19 pad. The 6->5 data-line face change is on hold.
 // ------------------------------------------------------------------
 const uint8_t PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7};
+
+// Face power pins (documentation only; these are not GPIOs).
+// The 12 V bus never lands on a GPIO.
+// DECIDED 2026-11-28 by Craig Ralls (official, not a proposal):
+//   IN-A  = +12 V in     IN-B  = GND in
+//   OUT-A = +12 V out    OUT-B = GND out
+//   OUT-A mates the partner's IN-A; OUT-B mates the partner's IN-B.
 
 // ------------------------------------------------------------------
 // Pulse parameters - start in 50-200 ms band, tune from measured
@@ -209,8 +219,12 @@ uint8_t read_contacts() {
 // proposed, not approved, and T8-T11 are proposed tests, not locks).
 //
 // The four power pogos (power-in pair, power-out pair) carry the 12 V /
-// 1.25 A face bus. That can NEVER go on a 3.3 V GPIO (RP2040 GPIOs are
-// not 12 V tolerant). The MCU only CONTROLS or SENSES through hardware:
+// 1.25 A face bus. DECIDED 2026-11-28 by Craig Ralls (official):
+//   IN-A / OUT-A = +12 V; IN-B / OUT-B = GND;
+//   OUT-A mates the partner's IN-A; OUT-B mates the partner's IN-B.
+// These names are face contacts, not GPIOs. That 12 V bus can NEVER go
+// on a 3.3 V GPIO (RP2040 GPIOs are not 12 V tolerant). The MCU only
+// CONTROLS or SENSES through hardware:
 //   - one output enables a power-out load switch,
 //   - one ADC input reads power-in through a resistor divider.
 // The repo specifies NO load switch, divider, battery gauge or fuse-status
@@ -235,6 +249,16 @@ uint8_t read_contacts() {
 // ====================================================================
 const uint8_t PIN_PWR_IN_SENSE = A1; // GPIO 27, ADC (divider ASSUMED)
 const uint8_t PIN_PWR_OUT_EN   = A2; // GPIO 28, load-switch enable (ASSUMED)
+
+// Face polarity names (not GPIOs; unused by this sketch; documentation).
+// DECIDED 2026-11-28 by Craig Ralls: pin A of each pair is +12 V, pin B is GND.
+#ifndef DITTOBOT_REV_C_PWR_A_IS_POS
+#define DITTOBOT_REV_C_PWR_A_IS_POS 1
+#endif
+#ifndef DITTOBOT_REV_C_PWR_B_IS_GND
+#define DITTOBOT_REV_C_PWR_B_IS_GND 1
+#endif
+
 
 // Fail the build if a Rev C pin ever collides with an existing pin.
 static_assert(PIN_PWR_IN_SENSE != PIN_EPM_IN1 && PIN_PWR_IN_SENSE != PIN_EPM_IN2 &&
