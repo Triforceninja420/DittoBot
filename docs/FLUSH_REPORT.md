@@ -82,3 +82,7 @@ Scope: consistency pass, retirements, README, and this close-out section. Locked
 - Locked numbers (5 N insertion, 5.00 N seating springs, 34.6 N snap, 1.8 N retention, 40 N shear, 1.25 A, 1.5 A eFuse, 2 A polyfuse, 19/21% T11, 41 °C / 36 °C, 2 000 cycles, 12 V bus, 18 locks, Monte Carlo bars and seeds).
 - `firmware/pulse_driver.cpp`, `sims/`, and `tests/` — not edited.
 - `docs/MILL_MAX_EMAIL_DRAFT.md` — unchanged; not sent.
+
+## Later note (t282u)
+
+The PUBLIC_ARTICLE / PHASE1 data-ring power overlap flagged above was closed as an overlap: Phase 1 power now uses the Rev C IN/OUT pins, and the data-ring pogos are data only. Remaining open items (v3 pair polarity, sense home, data ground return, P1-T8 redundancy) are in `docs/DISCREPANCIES.md` §8 and PHASE1 §4.1, not invented.

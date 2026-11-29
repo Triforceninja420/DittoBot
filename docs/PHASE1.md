@@ -30,7 +30,7 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 | `sims/phase0_monte_carlo.py` (DB-P0-FACE-TP-001 Rev A, commit 74ded02) | **Gates T1–T5 and every constant, unchanged.** <br>• T1: ≤ 2.5 mm / ≤ 7° (σ 0.65 mm / 1.6°) <br>• T2: ≥ 95 % (p 0.994) <br>• T3: ≥ 40 N with lat ≤ 1.5 mm, vel ≤ 0.5 m/s (σ_lat 0.55 mm, σ_vel 0.10 m/s, spring 5.00 ± 0.25 N, shear 72.8 ± 4.0 N, 7075-T6, 3 pins) <br>• T4: 1.25 A × 10 min <br>• T5: 2 000 cycles <br>Results: all-pass 98.04 %, T3 99.30 %, 702 T3 fails / 100k |
 | `docs/HARDWARE_MAPPING.md` | Tolerance stack (lat RSS 0.514 ≤ 0.55 mm), approach profile (creep 0.05 m/s over last 3 mm, abort at 0.25 m/s), spring spec, 40 N shear requirement (SF 1.82 mean), I_release note, lab fixtures |
 | `cad/voxel_cell_phase0_20mm.scad` (rev 2026-11-23, 20 mm redesign) | Face geometry: 6 data contacts on hex ring r = 6.25 mm at 50/110/170/230/290/350°, 3 pins Ø1.80 in Ø1.85 bores at r 7.45 (73° / 155° / 328°), ridge 1.0 × 1.0, chamfer 1.0 |
-| `docs/PHASE0.md` electrical section | Contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense); 2 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3 (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating)); INA219 shunt; TMP117 + NTC |
+| `docs/PHASE0.md` electrical section | 12 V / 1.25 A bus; proposed Rev C power-in / power-out pins (addendum v3); 2 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3 (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating)); INA219 shunt; TMP117 + NTC. The earlier data-ring power assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense) is **superseded for Phase 1** (t282u): power uses the Rev C pins; the six data-ring pogos are data only. |
 | `docs/LOCKS.md` | Hold current after switch = 0; 40 N structural vs 35 N human-contact interrupt; 41 °C skin cap; 12 V bus and pulse bank stay fixture-side until contacts are covered or isolated; one coil at a time |
 
 **Face size note.** Craig's brief calls this the "20 mm face". The 20 mm CAD redesign landed 2026-11-23 (`cad/voxel_cell_phase0_20mm.scad`); face size is consistent 20 mm throughout. Phase 1 uses **whatever face DB-P0-FACE-TP-001 is run on, unchanged**. This file does not re-dimension it.
@@ -57,15 +57,15 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 | S2 CREEP | Range ≤ 3.0 mm | Commanded 0.05 m/s. A's coil shorted via DRV8871 brake (IN1 = IN2 = 1) for eddy damping. Velocity estimated from Hall dB/dt. | Contact → S3; v > 0.25 m/s → back off, retry (max 3), then S0 + fault |
 | S3 SOFT-DOCK | Hall threshold crossed (TBD from measured field) | Nd disc pulls in; chamfer/ridges center; spring compresses through 1.0 mm working travel to 5.00 N seated. | Seated within 500 ms → S4; else release and retry |
 | S4 HARD-LOCK | Seated | A extends 3 pins. All 3 seat sensors must read locked. | 3/3 seated → S5; < 3 within 200 ms → retract, back off, retry (max 3) |
-| S5 PRESENCE | Locked | A applies a current-limited **sense probe** (≤ 10 mA, proposed) on pogo 5. B echoes presence by a pull-down signature (TBD). Polarity and voltage window checked (§4.4). | Valid → S6; invalid → fault F-POL, stay unpowered, stay locked |
-| S6 POWER-UP | Presence valid | A's load switch soft-starts 12 V onto pogos 1/2 (§4.3). | V_B in window within 20 ms → S7; else F-INRUSH / F-UV |
+| S5 PRESENCE | Locked | A applies a current-limited **sense probe** (≤ 10 mA, proposed). B echoes presence by a pull-down signature (TBD). Polarity and voltage window checked (§4.4). **Flag:** the previous pogo-5 home is superseded; v3 does not assign a sense pin on the Rev C pairs, and this probe is not moved back onto a data-ring pogo. | Valid → S6; invalid → fault F-POL, stay unpowered, stay locked |
+| S6 POWER-UP | Presence valid | A's load switch soft-starts 12 V onto **A's OUT pair** (OUT-A / OUT-B mating B's IN-A / IN-B, addendum v3 §4) (§4.3). | V_B in window within 20 ms → S7; else F-INRUSH / F-UV |
 | S7 LINK-UP | Power good at B | B boots. Data handshake and ID exchange (§5). | HELLO/ACK + ID within 200 ms of power good → S8; else retry ×3 → F-LINK (power off, stay locked) |
 | S8 DOCKED | Link up | Power transfer enabled up to 1.25 A; heartbeat running | Undock command or fault |
 
 ### Undock (reverse order, proposed)
 
 1. **U1** — Either side sends `UNDOCK_REQ`; the peer replies `UNDOCK_ACK`.
-2. **U2** — B sheds load; A turns its power switch off. Confirm pogo 1/2 voltage < 1.0 V at A's sense.
+2. **U2** — B sheds load; A turns its power switch off. Confirm the joint bus (A's OUT pair) is < 1.0 V at A's sense. **Flag:** the sense point has no named Rev C home (see §4.1).
 3. **U3** — Link goes quiet (`BYE`).
 4. **U4** — A retracts pins; seat sensors read 3/3 open.
 5. **U5** — Release coil pulse at I_release (≤ 2.4 A, pulse-only, thermal governor gated). Spring and the release mechanism separate the faces (Phase 0: Option A Ø2.0 sliding release pin; cams deferred to Option A / 25 mm, rev 2026-11-23b).
@@ -79,14 +79,26 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 
 ### 4.1 Contacts
 
-| Pogo | Phase 0 assignment | Phase 1 use (proposed) |
-| :---- | :---- | :---- |
-| 1, 2 | +12 V | +12 V power, redundant pair. **Each contact path rated ≥ 1.25 A alone** (T4 survives one bad contact). |
-| 3, 4 | GND | Power return, redundant pair, same rating |
-| 5 | 12 V sense | Presence / polarity sense probe (S5), then Kelvin sense of V_B during transfer |
-| 6 | spare / AGND sense | **DATA** (single-wire half-duplex, §5). Signal reference is GND via 3/4. |
+Power for this joint is rerouted to the four proposed Rev C dedicated power pins in [`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt): a **power-in pair (IN-A, IN-B)** and a **power-out pair (OUT-A, OUT-B)**. The six data-ring pogos on the 6.25 mm ring (GPIO 2–7) are **data only**. They no longer carry +12 V, power return, or 12 V sense. The 1.5 A eFuse (fast primary) and **2 A** polyfuse (slow backup) in §4.2 are unchanged.
 
-- **Mate-first-break-last (proposed):** GND contacts 3/4 seat ≥ 0.2 mm before 1/2 and 5/6, by stroke stagger or pad height (TBD in CAD). All contacts stay within the 0.30–0.50 mm wipe.
+For this two-module joint, A is the source and B is the sink, so power crosses on **A's OUT pair mating B's IN pair** (v3 §4: "A docked to B: A's out mates B's in"). A's IN pair and B's OUT pair are not part of this joint's transfer path.
+
+| Contact | Source | Phase 1 use (proposed) |
+| :---- | :---- | :---- |
+| Rev C IN-A, IN-B | addendum v3 power-in pair | B's power input when mated to A's OUT. |
+| Rev C OUT-A, OUT-B | addendum v3 power-out pair | A's power output toward B. |
+| Data-ring pogos 1–5 | Phase 0 six-pogo ring | **Data only.** The earlier assignment (1/2 = +12 V, 3/4 = GND, 5 = 12 V sense) is superseded for Phase 1. |
+| Data-ring pogo 6 | Phase 0 six-pogo ring | **DATA** (single-wire half-duplex, §5). Signal ground reference is flagged below. |
+
+**Flag — pair polarity not assigned in v3.** Addendum v3 names the four pins and states a 12 V / 1.25 A bus, but it does not say which member of a pair is +12 V and which is GND, or even confirm that each pair is a (+12 V, GND) pair. This file does not invent that assignment.
+
+**Flag — sense has no Rev C home.** The previous pogo-5 presence / Kelvin-sense role is not assigned to any Rev C pin in v3. The S5 probe and F-CONTACT Kelvin path remain proposed in the sequence, but they are homeless until a sense home is chosen; they are not moved onto a data-ring pogo.
+
+**Flag — data ground return.** Pogo 6 remains DATA. Its previous signal reference was GND via data-ring pogos 3/4. Those ring pogos are no longer a power return. Whether a Rev C power pin can serve as that return depends on the unassigned pair polarity and is not invented here.
+
+**Flag — single-contact redundancy does not transfer.** The earlier “each +12 V (or GND) path rated ≥ 1.25 A alone” claim assumed two redundant data-ring contacts per polarity. v3 documents one in pair and one out pair for daisy-chain direction, not a second +12 V path on the same joint. P1-T8 is flagged in §6.2.
+
+- **Mate-first-break-last (proposed in principle):** a GND contact should seat ≥ 0.2 mm before the +12 V and data contacts, by stroke stagger or pad height (TBD in CAD). **Flag:** this cannot name a pin until v3 pair polarity is assigned. All contacts stay within the 0.30–0.50 mm wipe.
 - Contact preload is measured and reported separately (HARDWARE_MAPPING §3.2). It is not added arithmetically to the 5.00 N seating-spring figure to produce the insertion-force value. Insertion force is the peak force measured during mating (the maximum of a force-displacement trace over the stroke), not the sum of every pin's rated spring force; see [`docs/PHASE0.md`](PHASE0.md) (Capture). The 5.00 N seating-spring budget is unchanged. Whether the measured peak stays ≤ 5 N with the four proposed power pins is unverified, pending a T1 measurement or a mating-force model.
 
 ### 4.2 Voltage and current limits
@@ -130,7 +142,7 @@ Coordination, with the decided values: **1.25 A continuous < 1.5 A eFuse < 2 A p
 | F-POL | S5 probe | Never enable; stay locked; report |
 | F-THERM | Plate NTC/TMP117 ≥ 41 °C (skin cap) | Derate to 0.5 A, then off at cap + 2 °C (TBD); report |
 | F-LINK (3 missed heartbeats) | Heartbeat timeout | A removes power ≤ 300 ms after the last good frame. **Mechanical lock unchanged.** Re-handshake allowed. |
-| F-CONTACT (drop > limit) | Kelvin V on pogo 5 vs A's output | Report; derate to 0.5 A if drop > 2× limit |
+| F-CONTACT (drop > limit) | Kelvin V at the joint vs A's output (**flag:** no named Rev C sense home; see §4.1) | Report; derate to 0.5 A if drop > 2× limit |
 | Coil-fire interlock | Firmware | No release pulse while the joint is powered (power must be off, LOCKS rule order) |
 
 ---
@@ -139,7 +151,7 @@ Coordination, with the decided values: **1.25 A continuous < 1.5 A eFuse < 2 A p
 
 ### 5.1 Link
 
-- **Physical:** single-wire half-duplex UART on pogo 6. Open-drain with a pull-up to 3.3 V on A (value TBD), series resistor and ESD clamp on each side, referenced to GND pogos 3/4. Logic is 3.3 V (RP2040 / XIAO RP2040). Never put bus or coil voltage on this line.
+- **Physical:** single-wire half-duplex UART on pogo 6 (data-ring, data only). Open-drain with a pull-up to 3.3 V on A (value TBD), series resistor and ESD clamp on each side. Logic is 3.3 V (XIAO RP2040 Plus). Never put bus or coil voltage on this line. **Flag:** the previous signal reference was GND via data-ring pogos 3/4; that return has no named Rev C home until v3 pair polarity is assigned (§4.1).
 - **Rate:** 115 200 baud, 8N1 (proposed). Leave headroom for contact bounce and the long ground path.
 - **Arbitration:** A is master; B transmits only in response or in its heartbeat slot.
 
@@ -203,10 +215,10 @@ Types: `HELLO`, `HELLO_ACK`, `ID`, `ID_ACK`, `HB` (heartbeat), `STATUS`, `PWR_RE
 | P1-T2 | Module-to-module hard-lock | Full S0→S4 | **59/59** with 3/3 pins seated |
 | P1-T3 | Contact conditions at latch | Laser/high-speed video + offset log over ≥ 30 docks | Velocity σ ≤ 0.10 m/s, max < 0.5 m/s; lat σ ≤ 0.55 mm, max ≤ 1.5 mm |
 | P1-T4 | Docked shear, A↔B | Shear rig, 4 directions | ≥ 40 N, slip ≤ 0.10 mm, no yield; proof 50 N × 10 s |
-| P1-T5 | Power sequencing | Scope on pogos 1/2/5/6 and seat sensors across 30 docks + 30 undocks | 0 instances of bus voltage (> 1.0 V) before 3/3 lock or after pin-retract start; GND mates first |
+| P1-T5 | Power sequencing | Scope on the Rev C joint (A's OUT mating B's IN), pogo 6, and seat sensors across 30 docks + 30 undocks | 0 instances of bus voltage (> 1.0 V) before 3/3 lock or after pin-retract start; GND-mates-first is proposed in principle but cannot name a pin until v3 pair polarity is assigned (§4.1) |
 | P1-T6 | Inrush | Current probe at A's output, B at max capacitance | Peak ≤ 2.0 A, duration ≤ 10 ms; V_B in window ≤ 20 ms |
 | P1-T7 | Power transfer soak | 1.25 A into B's load for 10 min through the joint | No throttle; skin ≤ 41 °C both plates; V_B ≥ 10.8 V; per-path contact drop ≤ 100 mV at 1.25 A (TBD after first measurement) |
-| P1-T8 | Single-contact loss | Lift one +12 V pogo (and separately one GND), repeat P1-T7 | Still passes P1-T7 with one path per polarity |
+| P1-T8 | Single-contact loss | **Flag, not executable as written.** The previous test assumed a redundant second +12 V (and GND) path on the data ring. v3 does not document that redundancy on the Rev C in/out pairs. A replacement test is not invented here. | — |
 | P1-T9 | Fault isolation | Short B's input; apply 16 V; reverse-polarity source on bench | Over-current trip ≤ 1 ms (TBD by part), A survives and other faces unaffected; OV clamped, no damage; reverse polarity → no enable, no damage |
 | P1-T10 | Data link integrity | 10⁶ frames each way at 115 200 baud while P1-T7 runs at 1.25 A | Frame error rate ≤ 10⁻⁵ before retry; 0 undelivered after retries |
 | P1-T11 | Handshake + ID exchange | 100 docks | ID exchange complete ≤ 200 ms after power good on 100/100; IDs logged correctly; version mismatch forces safe mode |

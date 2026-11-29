@@ -71,4 +71,17 @@ Craig decided (t282u) that the 25 mm cell also uses the Seeed Studio **XIAO RP20
 
 **Flagged, not reassigned:** [`bom/bom_netlist.txt`](../bom/bom_netlist.txt) still routes `FACE_SDA` to U1:GPIO6 / J3 (DATA_A) and `FACE_SCL` to U1:GPIO7 / J4 (DATA_B). Optional TMP117 / INA219 I2C on the Plus is GPIO 20/21 via `Wire1`. Those 25 mm face nets were left on 6/7 because it is unclear whether J3/J4 are a face data pair that happened to use the old default `Wire` pins, or are meant to be the sensor I2C bus.
 
-**Also flagged:** [`docs/dittobot/COMMUNICATION_PROTOCOL.md`](dittobot/COMMUNICATION_PROTOCOL.md) still cites the PHASE1 data-ring assignment (pogo 1/2 = +12 V, 3/4 = GND, 5 = sense, 6 = DATA), which conflicts with routing power on the Rev C dedicated pins. That assignment is a Phase 1 / face-bus question, not a 25 mm MCU retarget, and is tracked for a separate pass.
+**Also flagged (now addressed in §8 / PHASE1 §4.1, t282u):** [`docs/dittobot/COMMUNICATION_PROTOCOL.md`](dittobot/COMMUNICATION_PROTOCOL.md) had cited the PHASE1 data-ring assignment (pogo 1/2 = +12 V, 3/4 = GND, 5 = sense, 6 = DATA). Phase 1 power was rerouted to the Rev C pins in that pass; remaining open electrical questions are in §8.
+
+## 8. Rev C pair polarity, sense home, and data ground return — OPEN (2026-11-28, t282u)
+
+Phase 1 power now crosses on the addendum v3 dedicated pins (A's OUT-A / OUT-B mating B's IN-A / IN-B). The six data-ring pogos are data only. The 1.5 A eFuse and 2 A polyfuse are unchanged.
+
+Still open, and **not invented**:
+
+- **Pair polarity.** v3 does not say which member of IN-A / IN-B or OUT-A / OUT-B is +12 V or GND, or confirm that each pair is a (+12 V, GND) pair. Mate-first-break-last cannot name a GND pin until that is written down.
+- **Sense home.** The previous pogo-5 presence / Kelvin-sense role has no Rev C assignment in v3. It is not moved back onto a data-ring pogo.
+- **Data ground return.** Pogo 6 remains DATA. Its previous reference (data-ring pogos 3/4) is superseded. Whether a Rev C pin can be that return depends on pair polarity.
+- **P1-T8 single-contact redundancy.** The old test assumed a second +12 V (and GND) path on the data ring. v3 does not document that redundancy on the in/out pairs. A replacement test was not invented.
+
+See [`PHASE1.md` §4.1](PHASE1.md#41-contacts).

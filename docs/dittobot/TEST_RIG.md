@@ -61,19 +61,19 @@ Items already named in [HARDWARE_MAPPING.md §5](../HARDWARE_MAPPING.md#5-lab-fi
 
 ## Wiring
 
-Keep the two rails separate. [LOCKS.md](../LOCKS.md): pulse bank and face bus stay fixture-side until contacts are covered or isolated. [PHASE1.md §4](../PHASE1.md#4-inter-module-power-handoff-proposed) (proposed, on the Phase 0 face, **unchanged here**) assigns:
+Keep the two rails separate. [LOCKS.md](../LOCKS.md): pulse bank and face bus stay fixture-side until contacts are covered or isolated. [PHASE1.md §4](../PHASE1.md#4-inter-module-power-handoff-proposed) (proposed, on the Phase 0 face, updated t282u) routes power on the Rev C pins and treats the data ring as data only:
 
-- Pogos 1, 2: +12 V
-- Pogos 3, 4: GND
-- Pogo 5: 12 V sense
-- Pogo 6: data (or spare / AGND sense on the Phase 0 assignment Phase 1 cites)
+- Rev C OUT-A / OUT-B (article as source A) mating the fixture IN pair: 12 V joint transfer. Pair-member polarity (+12 V vs GND) is **not assigned in addendum v3** and is not invented here.
+- Rev C IN-A / IN-B: the article's power-in pair (not the transfer path when the article is A).
+- Data-ring pogos 1–5: data only (the earlier +12 V / GND / sense assignment is superseded for Phase 1).
+- Data-ring pogo 6: data. Signal ground return has no named Rev C home until pair polarity is assigned.
 
-PHASE1 points at a “PHASE0.md electrical section” for that assignment. That section now exists as [PHASE0.md — Electrical](../PHASE0.md#electrical). It records the 12 V / 1.25 A bus and the proposed Rev C power pins. The pogo 1–6 assignment and the 2 A polyfuse remain as Phase 1 states them ((was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft). Do not put pulse-bank or coil voltage on any face contact.
+PHASE1 points at [PHASE0.md — Electrical](../PHASE0.md#electrical) for the 12 V / 1.25 A bus and the proposed Rev C pins. The 2 A polyfuse remains as Phase 1 states it ((was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft). Do not put pulse-bank or coil voltage on any face contact.
 
 Suggested fixture hookup (paper, not a new lock):
 
 1. Mechanical ground / chassis of the fixture tied to bus GND.
-2. 12 V bench supply → proposed 2 A auto-reset polyfuse (headroom above 1.25 A; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft) → load switch → pogos 1/2, **only after 3/3 hard-lock**. Kelvin or sense on pogo 5. INA219 or a shunt in that path for the soak.
+2. 12 V bench supply → proposed 2 A auto-reset polyfuse (headroom above 1.25 A; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in earlier PHASE1 draft) → load switch → the fixture IN pair mating the article's OUT-A / OUT-B, **only after 3/3 hard-lock**. Kelvin or sense is flagged: v3 does not assign a sense pin. INA219 or a shunt in that path for the soak.
 3. Local pulse bank charged to 36 V nominal (≤ 42 V into DRV8871) → driver VM, with the repo C3 bulk cap and the datasheet 0.1 µF bypass at the driver. Coil leads to the face coil only. **Never across the joint.**
 4. XIAO at 3.3 V from its own regulator, not from the coil rail. NTC (and optional TMP117) on the plate. Thermal governor in `firmware/pulse_driver.cpp` active from first power-up.
 5. Hold current after the pulse is zero. One coil at a time until headroom is measured.

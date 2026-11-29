@@ -43,7 +43,7 @@ Each part on the face has one job.
 
 **Structure: three pins.** Shear load goes through three hardened Ø1.80 mm pins in Ø1.85 bores on a 7.45 mm radius. The angles are **73°, 155° and 328°**, deliberately not 120° apart. A symmetric layout left only 0.52 mm worst-case clearance against the 0.5 mm rule, which is too close to call it margin. The asymmetric layout comes with a bonus: the pattern isn't rotationally symmetric, so the face can only seat one way. The pins do the contact clocking for free. Pin engagement is 3.00 mm by design and at least 2.5 mm for acceptance, and the mating receptacle must be at least 2.5 mm deep. The shear bar is ≥ 40 N in four directions.
 
-**Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six data pogos on the 6.25 mm ring carry power, ground, sense and, in Phase 1, data.
+**Seating and capture.** Four non-magnetic BeCu or phosphor-bronze springs give 5.00 N in total. That's 5.00 N for all four combined, not 5 N each. They keep the faces seated during mating. A 1.0 mm chamfer and 1.0 × 1.0 mm ridges pull the faces into alignment from up to 2.5 mm off-centre and 7° off-angle. The six data pogos on the 6.25 mm ring are **data only**. Phase 1 power, including the 12 V bus and its return, is routed on the four proposed Rev C pins (IN-A, IN-B, OUT-A, OUT-B per addendum v3), not on the data ring. Which member of each Rev C pair is +12 V or GND is not assigned in v3 and is not invented here; whether a data-line ground return can use a Rev C pin depends on that missing assignment.
 
 ## Power on the face (PROPOSED)
 
@@ -124,12 +124,12 @@ The dock runs through a nine-state table, **S0–S8**:
 | S2 | Creep at 0.05 m/s over the last 3 mm |
 | S3 | Soft-dock |
 | S4 | Hard-lock, 3/3 pins or retry |
-| S5 | Presence and polarity probe on pogo 5 |
-| S6 | 12 V soft-start onto pogos 1/2 |
+| S5 | Presence and polarity probe (previous pogo-5 home superseded; v3 does not assign a sense pin) |
+| S6 | 12 V soft-start onto A's OUT pair (OUT-A / OUT-B mating B's IN) |
 | S7 | Link-up |
 | S8 | Docked, up to 1.25 A with a heartbeat |
 
-Data runs as **single-wire, half-duplex UART on pogo 6 at 115200 baud**, 3.3 V open-drain, referenced to the ground pogos 3/4. After power-good, module A sends `HELLO` every 20 ms and expects `HELLO_ACK` **within 200 ms**. If three tries fail, power goes off and the lock stays engaged. A lost link can never drop the joint, and a confused one can never energise it.
+Data runs as **single-wire, half-duplex UART on pogo 6 at 115200 baud**, 3.3 V open-drain. The previous reference to ground pogos 3/4 is superseded with the data-ring power assignment; a Rev C ground-return home is not invented here (see [PHASE1.md §4.1](PHASE1.md#41-contacts)). After power-good, module A sends `HELLO` every 20 ms and expects `HELLO_ACK` **within 200 ms**. If three tries fail, power goes off and the lock stays engaged. A lost link can never drop the joint, and a confused one can never energise it.
 
 ## The open call
 

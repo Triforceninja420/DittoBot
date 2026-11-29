@@ -24,6 +24,11 @@ for a battery; the 12 V bus has no state of charge, and the cutoff
 protects the module's cell from being drained to serve downstream.
 A cell-voltage-to-SoC mapping is TBD (voltage-based estimate, curve
 not defined). The 19/21 numbers in section 6 / T11 are unchanged.
+Revision note (2026-11-28, t282u): Phase 1 now routes the 12 V joint
+bus through these four dedicated pins (IN-A / IN-B in, OUT-A / OUT-B
+out). The six data-ring pogos are data only. This addendum still does
+not assign +12 V versus GND (or sense) to a named member of each pair,
+and that assignment is not invented here.
 
 1. PURPOSE
 Add wired charging to the 20 mm face. No change to the 20.00 x 20.00 mm
