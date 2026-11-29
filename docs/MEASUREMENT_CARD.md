@@ -80,11 +80,11 @@ Status: **blank until measured.** Simulation (98.04% all-pass) passed; hardware 
 | Snap force (centered, 0.5 mm) | | N (sim: 34.6) |
 | Snap off-axis 1.5 mm | | N (sim: 26) |
 | Snap at 60 °C | | N (sim: ~32) |
-| Release / retention | | N (sim: ≥ 1.8, magnet-pull + sliding pin) |
+| Release / retention | | N (locked bar ≥ 1.8, magnet-pull + sliding pin). **UNVERIFIED** with the four proposed power pins (catalog ~2.35 N mid-stroke push-apart can exceed 1.8 N as a simple opposing sum). Mark verified only after [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3 or an FEA / mating-force model. |
 | Sliding-pin wear after N cycles | | µm |
 | Shear | | N (sim: 5 028, earlier 2-pin build) |
 | Soft-dock capture rate | | % at ≤ 2.5 mm |
-| Insertion force | | N (sim: 5; peak of the force-displacement trace over the mating stroke, not a sum of rated spring forces). Whether the peak stays ≤ 5 N with the four proposed power pins is unverified, pending this measurement. Proposed procedure: [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3 (acceptance is still the locked ≤ 5 N bar inside the T1 window). |
+| Insertion force | | N (locked bar ≤ 5; peak of the force-displacement trace over the mating stroke, not a sum of rated spring forces). **UNVERIFIED** with the four proposed power pins (ten contacts). Mark verified only after [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3 or an FEA / mating-force model (acceptance is still the locked ≤ 5 N bar inside the T1 window). |
 | Bus temp after 10 min @ 1.25 A | | °C |
 | Plate temp near contact | | °C |
 | Plate temp near magnet | | °C |

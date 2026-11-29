@@ -11,6 +11,8 @@ Phase: Phase 0 bench only. The article is the **20 mm** sliding-pin face in [PHA
 
 Paper until measured. Credit follows data.
 
+**UNVERIFIED — retention and insertion (t282u).** The locked bars stay **≥ 1.8 N** retention and insertion **peak ≤ 5 N**. Whether those bars still hold on a 10-contact face (six data plus four proposed power pins) is not verified. The catalog ~2.35 N mid-stroke push-apart of a comparable 0914 / #77 can exceed 1.8 N as a simple opposing sum; that is not a measurement, and the lower-force spring route has no selected PN. Before either result may be marked verified, run a bench mating-force measurement per [`BENCH_TARGET_SPEC.md`](../BENCH_TARGET_SPEC.md) §3, or produce an FEA / mating-force model. Do not invent a force number on this rig paper.
+
 ---
 
 ## Inheritance

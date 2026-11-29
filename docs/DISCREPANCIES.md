@@ -30,6 +30,8 @@ The four proposed power pins' catalog mid-stroke force on the comparable 0914 / 
 
 **PRE-ORDER GATE.** Mill-Max #72 mid-stroke force is contradicted in the published sources: **35 gf** in the 2021 catalog (`023M-028M`) vs **45 gf** in the low-force announcement (0933/0992). That conflict **must be confirmed directly with Mill-Max in writing** before any part is selected or ordered. No part may be selected on a contradicted value. This file does not contact the vendor. Full citations stay in the bench spec and the BOM.
 
+**UNVERIFIED (t282u).** The locked bars (≥ 1.8 N retention, insertion peak ≤ 5 N with ten contacts) are unchanged and are **not** marked verified. Meeting those bars on a face that includes the four proposed power pins requires a bench mating-force measurement per [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3, or an FEA / mating-force model. Catalog mid-stroke arithmetic and the decided lower-force route (PN still open) are not a substitute. No new force number is invented here.
+
 ## 4. PHASE1 1.5 A eFuse vs Rev C polyfuse — RESOLVED (2026-11-28, Decided by Craig Ralls)
 
 These are two distinct protection elements, and both roles stay:

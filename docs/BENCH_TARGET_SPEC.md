@@ -7,6 +7,8 @@ This file does not change any locked Phase 0 number. Locked bars stay as they ar
 
 It exists because the four proposed Rev C power pins add spring force that the locked insertion and retention bars do not yet have a measured answer for. See also [`DISCREPANCIES.md`](DISCREPANCIES.md) §3 and the insertion-force definition in [`PHASE0.md`](PHASE0.md) (Capture).
 
+**UNVERIFIED (t282u).** The locked bars are unchanged: magnet-pull retention **≥ 1.8 N**, insertion **peak ≤ 5 N**. Whether a 10-contact face (six data pogos plus four proposed power pins) still meets those bars is **not verified**. The catalog ~2.35 N mid-stroke push-apart of a comparable Mill-Max 0914 / spring #77 (4 × 60 gf) can exceed 1.8 N as a simple opposing sum; that arithmetic is not a measurement, and the decided lower-force spring route has no selected PN. Before either result may be marked verified, run a bench mating-force measurement per §3 of this file, or produce an FEA / mating-force model. Catalog figures, implied sums, and simulation bars are not a substitute. No new force number is invented here.
+
 ---
 
 ## 1. Retention gap
@@ -145,6 +147,8 @@ The point is to **validate whether the peak-only definition is safe**: a peak �
 ## 3. Measurement protocol (PROPOSED)
 
 This is the procedure for verifying locked insertion ≤ 5 N (T1 window) and locked retention ≥ 1.8 N on a bench. It is **PROPOSED**. It adds no locked bar. Example instruments are examples, not required part numbers.
+
+Until this protocol is run on hardware, or an FEA / mating-force model is produced, both results stay **UNVERIFIED**. A completed protocol (or a documented model) is what it takes to mark them verified. This section does not itself mark them verified.
 
 ### Equipment
 
