@@ -23,6 +23,8 @@ Phase 0 tests the 20 mm face. The 25 mm cube is the cell body spec. They are not
 
 **Reference note (not a paper lock; the count stays 18):** The Phase 0 face bus is 12 V at 1.25 A, consistent with `PHASE1.md`, `DESIGN.md`, and `POWER_ARCHITECTURE.md`.
 
+**Reference note (not a paper lock; the count stays 18):** The logic-board platform is the Seeed Studio XIAO RP2040 Plus, decided 2026-11-28 by Craig Ralls, with the pin map and flags in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). This is recorded here as a reference only. It is **not** added as a 19th paper lock. Whether it should later join the frozen list is flagged, not decided in this note.
+
 Earlier 20 mm 4×EPM face and the Ø6 mm Nd/Alnico flip-stack 25 mm descriptions are superseded. The Ø6.0 × 2–3 mm Nd disc alone (no Alnico) is the current 25 mm hold magnet (2026-11-23). Dual-cam Phase 0 face retired 2026-11-23b.
 
 ---

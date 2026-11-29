@@ -172,21 +172,37 @@ Simulation numbers are the bar, not the credit.
 
 ## 7. Open hardware issues (XIAO RP2040 GPIO)
 
-Not a lock, and not a pin reassignment. These are firmware-versus-board facts recorded 2026-11-28.
+Not a Phase 0 paper lock, and not a face-geometry change. Firmware-versus-board facts, updated 2026-11-28.
 
-**Resolved by platform choice, pending firmware** (2026-11-28, Decided by Craig Ralls): the board is the **Seeed Studio XIAO RP2040 Plus**. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue on the standard XIAO. A second I2C bus is on **D14 / D13 = GPIO 20 / 21** (a legal RP2040 I2C0 pair: SDA 20, SCL 21). Details, verified pin numbers, and remaining flags — including that **GPIO 29 is no longer spare** if the Plus battery-sense circuit is used — are in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md). **The firmware is not changed here** (data contacts still listed on GPIO 2–7, default `Wire` still on GPIO 6/7, GPIO 29 still reserved as the Rev C spare). A firmware follow-up is needed. Face geometry and locked Phase 0 numbers are unchanged.
+**Resolved by locked platform and firmware remap** (2026-11-28, Decided by Craig Ralls): the board is the **Seeed Studio XIAO RP2040 Plus** (LOCKED; see [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md)). GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue on the standard XIAO and keeps **six data pogos on GPIO 2–7**. The 6→5 data-line face change is **on hold**. I2C for optional TMP117 / INA219 is on **D14 / D13 = GPIO 20 / 21** (legal RP2040 I2C0: SDA 20, SCL 21), used in firmware as **`Wire1`** via `setSDA` / `setSCL` before `begin()`. **GPIO 29 is the battery-voltage ADC only** (`PIN_BAT_SENSE`); it is no longer a Rev C spare. `PIN_BAT_EN` (GPIO 24) is a define only. Face geometry and locked Phase 0 numbers are unchanged.
 
-The original standard-XIAO facts below are kept as the reason the Plus was chosen.
+### Current Plus pin map (firmware)
+
+| GPIO | Plus pad | Assignment |
+| :---- | :---- | :---- |
+| 0 / 1 | D6 / D7 | DRV8871 IN1 / IN2 |
+| 2–7 | D8, D10, D9, **D19**, D4, D5 | Six data contacts (`PIN_CONTACT`). GPIO 5 is D19 |
+| 20 / 21 | D14 / D13 | I2C0 SDA / SCL (`Wire1` / `I2C_BUS`) |
+| 24 | BAT_EN | `PIN_BAT_EN`, define only; not driven |
+| 26 | D0 / A0 | NTC |
+| 27 / 28 | D1 / D2 | Rev C `PWR_IN_SENSE` / `PWR_OUT_EN` (flag off by default) |
+| 29 | D3 / A3 | Battery-voltage ADC only (`PIN_BAT_SENSE`). Not a spare |
+
+**Conflict resolution, GPIO 29:** battery sense wins. The previous spare use (fuse-status / power-out sense) is removed. That function is unimplemented; **no replacement pin is assigned** (Plus extra pads exist but are not selected without a schematic check). Do not put 12 V on GPIO 29.
+
+A **PROPOSED** per-module 12 V / cell path is in BOARD_REVISION_SPEC §6.
+
+The original standard-XIAO facts below are kept as the reason the Plus was chosen. They describe the incumbent board, not the current firmware pin map.
 
 ### GPIO 5 — data contact index 3 is not pinned out
 
 `firmware/pulse_driver.cpp` declares `PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7}` for the six data pogos, so contact index 3 (the fourth data contact) is **GPIO 5**. The Seeed XIAO RP2040 does not bring GPIO 5 out to a pad. In the Earle Philhower arduino-pico variant `variants/seeed_xiao_rp2040/pins_arduino.h`, the exposed pads are GPIO **0–4, 6, 7, and 26–29** (D0–D10 map to 26, 27, 28, 29, 6, 7, 0, 1, 2, 4, 3 — there is no 5). That contact line cannot be wired as-is.
 
-This file does **not** reassign GPIO 5. A fix needs a different MCU or a board revision. GPIO 29 is the only spare pad on the current board, and it is already reserved in the Rev C firmware flag (`DITTOBOT_REV_C_POWER`, default off) as a spare / fuse-status or power-out sense line. It is not a drop-in substitute committed here.
+On the **standard** XIAO this file does **not** reassign GPIO 5 — that board has no pad for it. The locked Plus brings GPIO 5 out on D19, and `PIN_CONTACT` already lists GPIO 5. GPIO 29 was the only spare pad on the standard board and was reserved under the Rev C flag as a fuse-status or power-out sense line; on the Plus it is the battery ADC and is no longer used that way (see the table above).
 
 ### GPIO 6 and 7 — default I2C overlaps data contacts
 
-On this board, `Wire` is **i2c1** with default **SDA = GPIO 6** and **SCL = GPIO 7** (same `pins_arduino.h`; `bom/bom_netlist.txt` nets `FACE_SDA` / `FACE_SCL`). Those pins are also data contact indices 4 and 5. Optional TMP117 and INA219, if enabled (`USE_TMP117` / `USE_INA219`, both default `false`), use `Wire` and would share those data-contact pins.
+On the **standard XIAO**, `Wire` is **i2c1** with default **SDA = GPIO 6** and **SCL = GPIO 7** (same `pins_arduino.h`; `bom/bom_netlist.txt` nets `FACE_SDA` / `FACE_SCL`). Those pins are also data contact indices 4 and 5. Optional TMP117 and INA219, if enabled (`USE_TMP117` / `USE_INA219`, both default `false`), use `Wire` and would share those data-contact pins.
 
 The RP2040 I2C controllers can be remapped, but only onto specific GPIO pairs. The Earle Philhower arduino-pico **6.4.0** core — the same core already cited in [`docs/PUBLIC_ARTICLE.md`](PUBLIC_ARTICLE.md) — documents this in `docs/wire.rst` (call `Wire.setSDA` / `Wire.setSCL` before `begin()`, and only pins labeled for that I2C block are legal) and enforces it in `libraries/Wire/src/Wire.cpp` (`setSDA` / `setSCL` `valid[]` tables). The RP2040 (`#else`, non-RP2350B) tables in that 6.4.0 file are:
 
@@ -202,4 +218,6 @@ Practical pairs on the pads this board actually exposes (0–4, 6, 7, 26–29):
 
 The sensors are optional and default off, so the clash only matters if they are fitted. With Rev C on, there is no free legal pair on this board. This file does not reassign GPIO 6 or 7. The practical fix is the same board revision (or a different MCU) already needed for GPIO 5.
 
-Sources for the remap facts: arduino-pico 6.4.0 [`docs/wire.rst`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/docs/wire.rst), [`libraries/Wire/src/Wire.cpp`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/libraries/Wire/src/Wire.cpp) (`setSDA` / `setSCL`), and [`variants/seeed_xiao_rp2040/pins_arduino.h`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/variants/seeed_xiao_rp2040/pins_arduino.h).
+Sources for the remap facts: arduino-pico 6.4.0 [`docs/wire.rst`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/docs/wire.rst), [`libraries/Wire/src/Wire.cpp`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/libraries/Wire/src/Wire.cpp) (`setSDA` / `setSCL`), [`variants/seeed_xiao_rp2040/pins_arduino.h`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/variants/seeed_xiao_rp2040/pins_arduino.h), and the Plus variant [`variants/seeed_xiao_rp2040_plus/pins_arduino.h`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/variants/seeed_xiao_rp2040_plus/pins_arduino.h) (Wire1 default already 20/21, `WIRE_HOWMANY` 2).
+
+**Current firmware (Plus):** I2C is remapped as described in the table at the top of this section. The "no free legal pair on this board" conclusion applies to the standard XIAO, not to the locked Plus. The generic `wire.rst` wording "i2c0 (Wire) and i2c1 (Wire1)" is the core default; both Seeed variants override it (`Wire` = I2C1, `Wire1` = I2C0).

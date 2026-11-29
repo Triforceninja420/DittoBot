@@ -6,6 +6,14 @@ Revision note (2026-11-28, Decided by Craig Ralls): the per-module
 auto-reset polyfuse is 2 A (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating).
 See docs/DISCREPANCIES.md section 5. The v2 addendum is historical
 and is not edited.
+Revision note (2026-11-28): a PROPOSED per-module power path (12 V bus
+to a local 5 V buck into the XIAO RP2040 Plus PMIC input; the module
+Li-ion cell runs only that module's logic and does not boost onto the
+12 V bus unless Craig decides otherwise; ideal-diode / reverse-current
+blocking on PWR_OUT and the bus input; solar OR-ing still as in
+section 5) is in docs/BOARD_REVISION_SPEC.md section 6. All part
+numbers there are TBD. This addendum's section 3 Schottky and section 5
+solar text are not rewritten here.
 
 1. PURPOSE
 Add wired charging to the 20 mm face. No change to the 20.00 x 20.00 mm

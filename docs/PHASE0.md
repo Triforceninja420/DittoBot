@@ -150,13 +150,13 @@ A short subsection so the Phase 1 inheritance row that cites a "`docs/PHASE0.md`
 
 `firmware/pulse_driver.cpp` reads the six data pogos on **GPIO 2–7**, active low when mated. That is presence detection, not a power path.
 
-Two open hardware issues are flagged in [`docs/SWEEP_NOTES.md`](SWEEP_NOTES.md) and documented in [`docs/HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio); they are not fixed here: GPIO 5 (contact index 3) is not pinned out on the XIAO RP2040, and GPIO 6 and 7 are also the board's default I2C `Wire` pins (`FACE_SDA` / `FACE_SCL` in `bom/bom_netlist.txt`).
+Six data pogos stay on GPIO 2–7. On the locked XIAO RP2040 Plus, GPIO 5 is the D19 pad, and optional I2C (TMP117 / INA219) is on GPIO 20/21 via `Wire1`. The standard-XIAO issues (GPIO 5 not pinned out; GPIO 6/7 also default `Wire`) are documented in [`docs/HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio) as the reason the Plus was chosen. The 6→5 data-line face change is on hold.
 
 `PHASE1.md` cites this section for a contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense), a 2 A auto-reset polyfuse (headroom above 1.25 A, per addendum v3; (was 3.0 A; decided 2026-11-28 by Craig Ralls to match the 0914 pin's 2 A continuous rating); was 1.5 A in an earlier PHASE1 draft, then 3.0 A), an INA219 shunt, and TMP117 + NTC. The assignment and the polyfuse stay as Phase 1 states them; they are not adopted here as locked Phase 0 values. Optional TMP117 (I2C 0x48) and INA219 (I2C 0x40), and the NTC on A0, are already described in `firmware/pulse_driver.cpp` and [`docs/FIRST_ARTICLE.md`](FIRST_ARTICLE.md).
 
 ### Four proposed power pins (Rev C)
 
-Pending formal approval ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt)): a power-in pair and a power-out pair, 1.0 mm pins at 2.5 mm pitch, pair centers r = 8.60 mm at 30° and 210°. Firmware support is compiled only with `-DDITTOBOT_REV_C_POWER` (default off): GPIO 27 (A1) sense through an assumed divider, GPIO 28 (A2) load-switch enable, GPIO 29 (A3) spare. The 12 V / 1.25 A bus must not go directly into a 3.3 V GPIO. The divider, load switch, and related hardware are assumed / not specified in the repo.
+Pending formal approval ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt)): a power-in pair and a power-out pair, 1.0 mm pins at 2.5 mm pitch, pair centers r = 8.60 mm at 30° and 210°. Firmware support is compiled only with `-DDITTOBOT_REV_C_POWER` (default off): GPIO 27 (A1) sense through an assumed divider, GPIO 28 (A2) load-switch enable. GPIO 29 (A3) is the Plus battery-voltage ADC only, not a spare. The 12 V / 1.25 A bus must not go directly into a 3.3 V GPIO. The divider, load switch, and related hardware are assumed / not specified in the repo. A proposed per-module 12 V / cell path is in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md) §6.
 
 ### Soft-dock and hard-lock electrical behavior (quoted only)
 

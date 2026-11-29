@@ -22,7 +22,7 @@ Inherits the locked 25 mm cell core, unchanged ([DESIGN.md](../DESIGN.md), [PAPE
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank
+- XIAO RP2040, 3.3 V; 36–48 V pulse bank. The locked logic-board platform is now the XIAO RP2040 Plus (2026-11-28, Craig Ralls; see BOARD_REVISION_SPEC). MCU I/O remains 3.3 V. That platform choice does not retune the 25 mm cell core.
 
 This paper does not retune that core. [LOCKS.md](../LOCKS.md) states the 36 V nominal pulse bank into the DRV8871 (stay under 45 V abs), and that the pulse bank and face bus stay fixture-side until contacts are covered or isolated. Those rules stay in force here.
 
@@ -122,6 +122,10 @@ Existing IDs that already speak to power, and that this file does not rewrite: i
 - Presence of a Community Enhancement Suite name is not a measured capability.
 
 ---
+
+## Proposed per-module path (Plus, 2026-11-28)
+
+A **PROPOSED** per-module power path — 12 V bus → local 5 V buck → Plus 5 V / VBUS (PMIC / charger input); the module Li-ion cell runs only that module's logic and must not boost onto the 12 V bus unless Craig decides otherwise; ideal-diode / reverse-current-blocking switches on PWR_OUT and the bus input; solar OR-ing still as in addendum v3 §5 — is written in [`BOARD_REVISION_SPEC.md` §6](../BOARD_REVISION_SPEC.md). All part choices there are TBD. This architecture paper is not rewritten as a selected design; the pointer is recorded so the proposal is findable from the power-architecture docs. T11 19/21% SoC (module cell vs bus) is flagged there as an open decision.
 
 ## Related
 

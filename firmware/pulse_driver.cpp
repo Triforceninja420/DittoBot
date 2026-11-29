@@ -1,7 +1,8 @@
 // ====================================================================
 // Project: DittoBot / Voxel Box
 // Component: Release-coil pulse driver
-// Target: Seeed Studio XIAO RP2040 (Dual ARM Cortex-M0+)
+// Target: Seeed Studio XIAO RP2040 Plus (Dual ARM Cortex-M0+);
+//   flag-off build also verified on the standard XIAO FQBN
 // Driver IC: TI DRV8871 (VM 6.5-45 V abs max; prefer <=42 V from pulse bank)
 // Variant: Phase 0 20 mm face (rev 2026-11-23b) - Nd disc Ø6.0x2-3 mm
 //           residual hold, coil is RELEASE only. NOT 25 mm cubic cell.
@@ -16,6 +17,11 @@
 // Updated 2026-11-28: PROPOSED Rev C power-pin support (addendum v3), compiled in
 //   only with -DDITTOBOT_REV_C_POWER (default OFF). Flag off = Phase 0 code path
 //   unchanged. See the "Rev C" block below for pins, ASSUMED hardware and stubs.
+// Updated 2026-11-28: Plus firmware follow-up. I2C (TMP117 / INA219) moves to
+//   GPIO 20/21 on I2C0 via Wire1.setSDA/setSCL. GPIO 29 is the Plus
+//   battery-voltage ADC only (no longer a Rev C spare). PIN_BAT_EN (GPIO 24)
+//   is a define only; its behaviour is not changed. Six data pogos stay on
+//   GPIO 2-7 (GPIO 5 is D19 on the Plus). Flag-off path still compiles.
 // ====================================================================
 
 #include <Arduino.h>
@@ -50,7 +56,38 @@ const bool USE_INA219 = false;
 const uint8_t INA219_ADDR = 0x40;
 
 // ------------------------------------------------------------------
+// I2C for optional TMP117 / INA219 (XIAO RP2040 Plus)
+// ------------------------------------------------------------------
+// Pins: GPIO 20 (SDA, Plus D14) / GPIO 21 (SCL, Plus D13). This pair is
+// RP2040 I2C0 (datasheet §2.19.2 F3: SDA 20, SCL 21).
+//
+// arduino-pico 6.4.0 docs/wire.rst: call setSDA / setSCL BEFORE begin(),
+// and only pins of that I2C block are legal. Wire.cpp RP2040 valid[]
+// tables (non-RP2350B):
+//   I2C0 SDA: 0, 4, 8, 12, 16, 20, 24, 28; SCL: 1, 5, 9, 13, 17, 21, 25, 29
+//   I2C1 SDA: 2, 6, 10, 14, 18, 22, 26;    SCL: 3, 7, 11, 15, 19, 23, 27
+// GPIO 20/21 is therefore legal on I2C0 only. Wire.setSDA(20) would be
+// illegal on the Seeed XIAO / Plus variants: pins_arduino.h maps Wire to
+// I2C1 (default GPIO 6/7) and Wire1 to I2C0. The generic wire.rst line
+// "i2c0 (Wire) and i2c1 (Wire1)" is the core default; these variants
+// override it. The instance we use is Wire1.
+const uint8_t PIN_I2C_SDA = 20;
+const uint8_t PIN_I2C_SCL = 21;
+TwoWire& I2C_BUS = Wire1;
+
+// Plus BAT_EN (GPIO 24). Define only; this firmware does not drive it
+// or change its behaviour.
+const uint8_t PIN_BAT_EN = 24;
+
+// Plus battery-voltage ADC (A3 / GPIO 29) only. Not a spare, not a
+// fuse-status or power-out sense line. Wiki: when A3 measures battery
+// voltage it cannot be used as GPIO at the same time; the ADC reading
+// is half the pack voltage (on-board divider). BAT_EN enables the path.
+const uint8_t PIN_BAT_SENSE = A3; // GPIO 29
+
+// ------------------------------------------------------------------
 // Face contact detection (six data pogos, active low when mated)
+// GPIO 5 is the Plus D19 pad. The 6->5 data-line face change is on hold.
 // ------------------------------------------------------------------
 const uint8_t PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7};
 
@@ -103,11 +140,11 @@ float read_ntc_temp_c() {
 
 float read_tmp117_temp_c() {
     // TMP117: 16-bit temp, 0.0078125 C/LSB, reg 0x00
-    Wire.beginTransmission(TMP117_ADDR);
-    Wire.write(0x00);
-    Wire.endTransmission(false);
-    Wire.requestFrom(TMP117_ADDR, 2);
-    int16_t raw = (Wire.read() << 8) | Wire.read();
+    I2C_BUS.beginTransmission(TMP117_ADDR);
+    I2C_BUS.write(0x00);
+    I2C_BUS.endTransmission(false);
+    I2C_BUS.requestFrom(TMP117_ADDR, 2);
+    int16_t raw = (I2C_BUS.read() << 8) | I2C_BUS.read();
     return raw * 0.0078125;
 }
 
@@ -144,11 +181,11 @@ bool thermal_ok() {
 float read_ina219_ma() {
     if (!USE_INA219) return -1.0;
     // INA219: shunt voltage reg 0x01, 10 uV/LSB
-    Wire.beginTransmission(INA219_ADDR);
-    Wire.write(0x01);
-    Wire.endTransmission(false);
-    Wire.requestFrom(INA219_ADDR, 2);
-    int16_t raw = (Wire.read() << 8) | Wire.read();
+    I2C_BUS.beginTransmission(INA219_ADDR);
+    I2C_BUS.write(0x01);
+    I2C_BUS.endTransmission(false);
+    I2C_BUS.requestFrom(INA219_ADDR, 2);
+    int16_t raw = (I2C_BUS.read() << 8) | I2C_BUS.read();
     float v_shunt = raw * 10e-6; // volts
     // Assume 0.1 ohm shunt (default); adjust per BOM
     return (v_shunt / 0.1) * 1000.0;
@@ -186,14 +223,17 @@ uint8_t read_contacts() {
 // Do not add a path from VCOIL / the pulse bank to a power pogo or to the
 // power-out switch input.
 //
-// GPIO choice (XIAO RP2040, Earle Philhower core: integer pin = GPIO number).
-// Pads exposed on the board: GPIO 0-4, 6, 7, 26-29. In use: 0/1 (DRV8871),
-// 2-7 (six data contacts), 26 (NTC on A0). Only 27, 28, 29 (A1, A2, A3)
-// are left; all three are ADC-capable. GPIO 29 is kept spare.
+// GPIO choice (XIAO RP2040 Plus, Earle Philhower core: integer pin = GPIO
+// number). In use: 0/1 (DRV8871), 2-7 (six data contacts; GPIO 5 = D19),
+// 20/21 (I2C0 / Wire1), 24 (PIN_BAT_EN, define only), 26 (NTC on A0),
+// 29 (PIN_BAT_SENSE, battery-voltage ADC only). Rev C (flag off by default):
 //   GPIO 27 (A1): PWR_IN_SENSE, ADC through an ASSUMED divider on power-in
 //   GPIO 28 (A2): PWR_OUT_EN, digital output to an ASSUMED load switch
 //                 (ADC-capable pad, used here as plain output)
-//   GPIO 29 (A3): spare / reserved (e.g. power-out sense, fuse-status line)
+// GPIO 29 is not a spare and is not a fuse-status or power-out sense line.
+// That function is unimplemented; no replacement pin is assigned (no free
+// pin is selected here — Plus extra pads exist but are not verified for
+// hidden board functions in this file).
 // ====================================================================
 const uint8_t PIN_PWR_IN_SENSE = A1; // GPIO 27, ADC (divider ASSUMED)
 const uint8_t PIN_PWR_OUT_EN   = A2; // GPIO 28, load-switch enable (ASSUMED)
@@ -208,6 +248,11 @@ static_assert(PIN_PWR_IN_SENSE != 2 && PIN_PWR_IN_SENSE != 3 && PIN_PWR_IN_SENSE
               PIN_PWR_OUT_EN != 2 && PIN_PWR_OUT_EN != 3 && PIN_PWR_OUT_EN != 4 &&
               PIN_PWR_OUT_EN != 5 && PIN_PWR_OUT_EN != 6 && PIN_PWR_OUT_EN != 7,
               "Rev C pin collides with a data contact on GPIO 2-7");
+static_assert(PIN_PWR_IN_SENSE != PIN_I2C_SDA && PIN_PWR_IN_SENSE != PIN_I2C_SCL &&
+              PIN_PWR_OUT_EN != PIN_I2C_SDA && PIN_PWR_OUT_EN != PIN_I2C_SCL &&
+              PIN_PWR_IN_SENSE != PIN_BAT_EN && PIN_PWR_OUT_EN != PIN_BAT_EN &&
+              PIN_PWR_IN_SENSE != PIN_BAT_SENSE && PIN_PWR_OUT_EN != PIN_BAT_SENSE,
+              "Rev C pin collides with I2C 20/21, BAT_EN 24, or battery ADC 29");
 
 // Divider ratio (V_bus / V_adc) is hardware that the repo does not specify.
 // The build must supply it, e.g. -DDITTOBOT_PWR_SENSE_DIV_RATIO=<ratio>. It
@@ -483,7 +528,9 @@ void setup() {
     rev_c_power_init();
 #endif
 
-    Wire.begin();
+    I2C_BUS.setSDA(PIN_I2C_SDA);
+    I2C_BUS.setSCL(PIN_I2C_SCL);
+    I2C_BUS.begin();
     Serial.begin(115200);
     while (!Serial && millis() < 3000); // wait up to 3 s for USB
 

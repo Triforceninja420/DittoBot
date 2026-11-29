@@ -53,12 +53,12 @@ The 3.0 A figure had exceeded the comparable Mill-Max 0914 pin's **2 A continuou
 
 Live references (PHASE1, PHASE0, TEST_RIG, BOM, addendum v3, BOARD_REVISION_SPEC, the proposed Rev C power-check constant `POLYFUSE_MA`) were updated to 2 A with the "was 3.0 A; decided 2026-11-28…" note. `docs/dittobot_power_addendum_v2.txt` is historical and was not edited. DRV8871 ILIM ~3.0 A is a different quantity and was not changed.
 
-## 6. XIAO RP2040 GPIO 5 and GPIO 6/7 I2C clash — resolved by platform choice, pending firmware (2026-11-28, Decided by Craig Ralls)
+## 6. XIAO RP2040 GPIO 5 and GPIO 6/7 I2C clash — resolved by locked Plus platform and firmware remap (2026-11-28, Decided by Craig Ralls)
 
-The standard XIAO RP2040 facts remain as recorded in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio): GPIO 5 is not pinned out, and GPIO 6/7 are both data contacts and default I2C. **Platform chosen:** Seeed Studio XIAO RP2040 Plus. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue. A second I2C bus is on **D14 / D13 = GPIO 20 / 21**, a legal RP2040 I2C0 pair (SDA 20, SCL 21; see [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md)).
+The standard XIAO RP2040 facts remain as recorded in [`HARDWARE_MAPPING.md` §7](HARDWARE_MAPPING.md#7-open-hardware-issues-xiao-rp2040-gpio): GPIO 5 is not pinned out, and GPIO 6/7 are both data contacts and the default `Wire` (I2C1) pins. **Platform locked:** Seeed Studio XIAO RP2040 Plus. GPIO 5 is exposed as **D19**, which resolves the unexposed-pin issue and keeps six data pogos on GPIO 2–7. The 6→5 data-line face change is **on hold**.
 
-**Firmware is not changed in this pass.** `PIN_CONTACT`, default `Wire` on GPIO 6/7, and GPIO 29 as the Rev C spare stay as written in `firmware/pulse_driver.cpp`. A firmware follow-up is needed to use D19 for contact index 3 and to move I2C off GPIO 6/7.
+**Firmware remap (this pass):** optional TMP117 / INA219 I2C moves to **GPIO 20 (SDA) / 21 (SCL)** on RP2040 **I2C0**, using `Wire1.setSDA` / `setSCL` before `begin()` (`I2C_BUS` is `Wire1`). On the Seeed variants, `Wire` is I2C1 and `Wire1` is I2C0, so 20/21 is illegal on `Wire`. GPIO 6/7 remain data contacts only. Details and the compile result are in [`BOARD_REVISION_SPEC.md`](BOARD_REVISION_SPEC.md).
 
-**Known conflict:** the Plus uses **GPIO 29 (A3)** as the battery-voltage ADC (enabled by **BAT_EN = GPIO 24**), so GPIO 29 is no longer a free spare if that circuit is used. Not reassigned here.
+**GPIO 29 conflict — resolved in firmware:** GPIO 29 (A3) is the Plus **battery-voltage ADC only** (`PIN_BAT_SENSE`), enabled by **BAT_EN = GPIO 24** (define only; not driven). It is no longer a Rev C spare. The old fuse-status / power-out sense function is unimplemented; no replacement pin is assigned.
 
-Sensors (TMP117, INA219) remain optional and default off. An onboard Li-ion cell vs the Rev C 19/21% SoC hysteresis and the 12 V face bus is an open design question, flagged in the board-revision spec.
+Sensors remain optional and default off. A **PROPOSED** per-module 12 V / cell path, and the open decision of whether T11 19/21% SoC is the module cell or the bus, are in BOARD_REVISION_SPEC §6.
