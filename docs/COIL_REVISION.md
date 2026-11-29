@@ -31,7 +31,7 @@ Alnico is off this cell (no Nd+Alnico flip stack). The SmCo 2:17 Ø7.5 × 3.0 mm
 * Turns: wind what fits the reduced annulus; count and publish the actual number.
 * Driver: **DRV8871**, VM from pulse bank **36 V nominal** (stay ≤ 42 V; absolute max 45 V). ILIM ~3.0 A.
 * Pulse bank: polypropylene film capacitors, 100 V rating preferred, potted.
-* Logic: 3.3 V XIAO RP2040. Never put coil voltage on the MCU.
+* Logic: 3.3 V XIAO RP2040 Plus. Never put coil voltage on the MCU.
 * Hold current after pulse = 0. The Nd disc provides zero-power hold.
 * Coil is release-only and sized for I_release, not hold. See `docs/HARDWARE_MAPPING.md` §4b for the I_release method against DRV8871 ILIM.
 * Firmware thermal governor required (see `firmware/pulse_driver.cpp`).

@@ -17,7 +17,7 @@ This list is for the public 25 mm cell. Fill MEASUREMENT_CARD.md with whatever t
 | 1 | Magnet | Nd disc Ø6.0 × 2–3 mm | Current hold magnet (2026-11-23). Do not order Alnico or SmCo Ø7.5 for this cell |
 | 2 | Magnet wire | 2–4× AWG 36 parallel | Pulse-only default |
 | 3 | Driver | DRV8871 | 12 V VM |
-| 4 | Logic | XIAO RP2040 | 3.3 V only |
+| 4 | Logic | XIAO RP2040 Plus | 3.3 V only. GPIO 5 = D19; I2C on GPIO 20/21 = D14/D13 |
 | 5 | Pulse bank | PP film caps, 36–48 V, 100 V rating | Potted |
 | 6 | Axial pin + receptacle | Ø1.5–2.0 mm × 2.5–3.0 mm engagement | Mechanical hard-lock |
 | 7 | Fixture | Mild-steel plate + force scale | ON/OFF measurement |

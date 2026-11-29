@@ -25,7 +25,7 @@ Inherits the locked 25 mm cell core, unchanged ([DESIGN.md](../DESIGN.md), [PAPE
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank
+- XIAO RP2040 Plus, 3.3 V; 36–48 V pulse bank
 
 This paper does not retune that core, change Phase 0 locks or CAD, or rewrite [PHASE0.md](../PHASE0.md), [PHASE1.md](../PHASE1.md), or [LOCKS.md](../LOCKS.md).
 
@@ -53,7 +53,7 @@ Unit and ext prices are **USD, approximate, single-unit prototype**, as the netl
 
 | Item | Part number | Qty | Unit USD | Ext USD | Source | Note |
 | :-- | :-- | --: | :-- | :-- | :-- | :-- |
-| Logic, XIAO RP2040 (U1) | Seeed Studio XIAO RP2040 | 1 | 5–7 | 5–7 | In repo: [bom/bom_netlist.txt](../../bom/bom_netlist.txt) | 3.3 V only. Do not put coil voltage on VCC. |
+| Logic, XIAO RP2040 Plus (U1) | Seeed Studio XIAO RP2040 Plus, SKU 100059977 | 1 | 4.90 / 5.99 | 4.90 / 5.99 | In repo: [bom/bom_netlist.txt](../../bom/bom_netlist.txt). Prices from the Seeed store as recorded in [BOARD_REVISION_SPEC.md](../BOARD_REVISION_SPEC.md) (2026-11-28): USD **$4.90** (CN/DE warehouse), USD **$5.99** (US warehouse). Earlier $5–7 range was for the standard XIAO and is superseded for this line. | 3.3 V only. Do not put coil voltage on VCC. GPIO 5 = D19; I2C on GPIO 20 (SDA, D14) / 21 (SCL, D13) via `Wire1`, per the [Seeed pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map). |
 | Driver, DRV8871 (U2) | DRV8871DDAR or equiv. | 1 | 1–2 | 1–2 | In repo: [bom/bom_netlist.txt](../../bom/bom_netlist.txt) | 12 V VM wording in BUILD; pulse bank feeds VM at 36 V nom., stay ≤ 42 V / 45 V abs. Set ILIM ~3.0 A. DRV8212 is a listed alternate ($2–3), not the primary. A 2026-11-27 Digi-Key cut-tape check listed DRV8871DDAR at $3.38 qty 1 ([Digi-Key 296-43024](https://www.digikey.com/en/products/detail/texas-instruments/DRV8871DDAR/5639726)), above the repo $1–2 range; this table **keeps the repo figure**. Re-verify before PO. Digi-Key pages may 403 a bot fetch (not treated as dead). Same-MPN alternatives, curl 200 on 2026-11-28: [TI DRV8871 product](https://www.ti.com/product/DRV8871), [TI datasheet](https://www.ti.com/lit/ds/symlink/drv8871.pdf), [Mouser DRV8871DDAR](https://www.mouser.com/ProductDetail/Texas-Instruments/DRV8871DDAR). |
 | Hold magnet (MAG1) | Nd disc Ø6.0 × 2–3 mm (grade TBD on the card; N52 vs N42 swings price) | 1 | 1–3 | 1–3 | In repo: [bom/bom_netlist.txt](../../bom/bom_netlist.txt); [BUILD.md](../BUILD.md) | NiCuNi or equivalent. Fits locked Ø8.2 × 4.0 pocket. No Alnico, no SmCo Ø7.5. |
 | Release coil (L1) | 2–4× AWG 36 parallel, counted turns, hand-wound around MAG1 | 1 coil; wire bought as a spool | 5–10 / spool | 5–10 / spool (shared) | In repo: [bom/bom_netlist.txt](../../bom/bom_netlist.txt) | Pulse-only, sized for I_release. [HARDWARE_MAPPING.md](../HARDWARE_MAPPING.md) estimate ≈ 48 turns 2-in-hand, ≈ 0.74 Ω (est., not measured). Spool is a shared buy, not a per-cell consume-once cost. |

@@ -45,7 +45,7 @@ One cubic cell per `cad/voxel_cell.scad`:
 - Parallel 2–4× AWG 36 coil, counted turns, pulse-only via DRV8871
 - Axial pin Ø1.5–2.0 mm hard-lock, ≥ 2.5–3.0 mm engagement
 - Full cavity potting, PTFE lip + coatings
-- XIAO RP2040 + thermal governor firmware
+- XIAO RP2040 Plus + thermal governor firmware
 - 36 V nominal pulse bank (polypropylene film, ≤ 42 V into driver)
 
 **Do not mix Phase 0 20 mm numbers into the 25 mm build, or vice versa.**
@@ -139,7 +139,7 @@ Full netlist with supplier links and approx. prices in
 
 | Item | Part | Approx. USD |
 | :---- | :---- | :----------- |
-| U1 | XIAO RP2040 | $5–7 |
+| U1 | XIAO RP2040 Plus, SKU 100059977 | $4.90 (CN/DE) / $5.99 (US), Seeed 2026-11-28 (BOARD_REVISION_SPEC) |
 | U2 | DRV8871 (or DRV8212 alt) | $1–3 |
 | MAG1 | Nd disc Ø6.0 × 2–3 mm | $1–3 |
 | L1 | Release coil, 2–4× AWG 36 parallel | wire $5–10 spool |

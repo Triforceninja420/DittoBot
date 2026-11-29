@@ -58,7 +58,7 @@ Firmware is compiled with arduino-cli against FQBN `rp2040:rp2040:seeed_xiao_rp2
 
 ```
 .
-├── bom/                 # Bill of materials & netlist (25 mm cell; still lists standard XIAO as U1)
+├── bom/                 # Bill of materials & netlist (25 mm cell; U1 is the XIAO RP2040 Plus)
 ├── cad/                 # OpenSCAD + SVG face plates
 ├── docs/                # Living design docs & specs
 │   └── mars/            # Speculative Mars extensions

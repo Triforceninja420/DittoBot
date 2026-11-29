@@ -22,7 +22,7 @@ Inherits the locked 25 mm cell core, unchanged ([DESIGN.md](../DESIGN.md), [PAPE
 - DRV8871, 12 V, pulse-only
 - Axial pin hard-lock
 - Full cavity potting and face coatings
-- XIAO RP2040, 3.3 V; 36–48 V pulse bank
+- XIAO RP2040 Plus, 3.3 V (GPIO 5 = D19; I2C on GPIO 20/21 = D14/D13); 36–48 V pulse bank
 
 This paper does not retune that core, change Phase 0 locks or CAD, or rewrite [PHASE0.md](../PHASE0.md) or [PHASE1.md](../PHASE1.md).
 
@@ -34,7 +34,7 @@ This paper does not retune that core, change Phase 0 locks or CAD, or rewrite [P
 
 As Phase 1 states it:
 
-- **Physical:** single-wire half-duplex UART on pogo 6, open-drain, pull-up to 3.3 V on A (value TBD), referenced to GND pogos 3/4. Logic is 3.3 V (XIAO RP2040). Never put bus or coil voltage on this line. Phase 1 cites the contact assignment as pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense, then uses pogo 6 as DATA. (PHASE1 points at a “PHASE0.md electrical section” for that assignment; the current [PHASE0.md](../PHASE0.md) file defines pogo geometry and the contact-bus soak, and does not itself contain that electrical table. The assignment is used here exactly as Phase 1 states it.)
+- **Physical:** single-wire half-duplex UART on pogo 6, open-drain, pull-up to 3.3 V on A (value TBD), referenced to GND pogos 3/4. Logic is 3.3 V (XIAO RP2040 Plus). Never put bus or coil voltage on this line. Phase 1 cites the contact assignment as pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense, then uses pogo 6 as DATA. (PHASE1 points at a “PHASE0.md electrical section” for that assignment; the current [PHASE0.md](../PHASE0.md) file defines pogo geometry and the contact-bus soak, and does not itself contain that electrical table. The assignment is used here exactly as Phase 1 states it.)
 - **Rate:** 115 200 baud, 8N1 (proposed).
 - **Frame (proposed):** `SOF 0x7E | LEN (1) | TYPE (1) | SEQ (1) | PAYLOAD (0–64) | CRC-16/CCITT-FALSE (2)`.
 - **Types already named:** `HELLO`, `HELLO_ACK`, `ID`, `ID_ACK`, `HB` (heartbeat), `STATUS`, `PWR_REQ`, `PWR_GRANT`, `UNDOCK_REQ`, `UNDOCK_ACK`, `BYE`, `NAK`.

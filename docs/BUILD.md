@@ -13,7 +13,7 @@ Hold is an Nd disc Ø6.0 mm × 2–3 mm.
 Coil is wound around the disc, release pulse only, sized for I_release (not hold).  
 Short axial pin engages after magnetic soft-dock and carries external load.  
 Cavity is fully potted. Faces have PTFE lip + conformal coating.  
-Driver: DRV8871 on 12 V. Logic: XIAO RP2040 at 3.3 V.  
+Driver: DRV8871 on 12 V. Logic: XIAO RP2040 Plus at 3.3 V (GPIO 5 = D19; I2C on GPIO 20/21 = D14/D13).  
 Pulse bank: 36–48 V polypropylene film capacitors.
 
 Alnico is off this cell. Do not build Alnico or Nd+Alnico flip stacks, and do not build the retired SmCo Ø7.5 × 3.0 mm stack.
@@ -45,7 +45,7 @@ Alnico is off this cell. Do not build Alnico or Nd+Alnico flip stacks, and do no
 - Wire: AWG 36, 2–4 parallel strands
 - Pulse bank: PP film, 36–48 V, 100 V rating, potted
 - Driver: DRV8871
-- MCU: XIAO RP2040
+- MCU: XIAO RP2040 Plus
 - Pocket: Ø8.2 × 4.0 mm (locked)
 - Axial pin + receptacle
 - Carbide or 440C shear shim

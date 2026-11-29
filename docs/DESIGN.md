@@ -9,7 +9,7 @@ Updated 2026-11-23 (Craig): hold magnet is a Ø6.0 × 2–3 mm Nd disc in the lo
 25 mm cube. Centered Ø8.2 × 4.0 mm pocket (locked).  
 Nd disc Ø6.0 mm × 2–3 mm hold magnet; coil around the disc, release-only. Alnico off this cell.  
 Axial pin hard-lock. Full cavity potting. Face coatings.  
-DRV8871, 12 V. XIAO RP2040, 3.3 V. 36–48 V pulse bank.
+DRV8871, 12 V. XIAO RP2040 Plus, 3.3 V (GPIO 5 = D19; I2C on GPIO 20/21 = D14/D13). 36–48 V pulse bank.
 
 ## 2. Lock philosophy
 Magnet provides soft-dock and zero-power residual hold.  

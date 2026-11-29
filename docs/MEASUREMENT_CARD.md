@@ -13,7 +13,7 @@ Status: **blank until measured.** No latch claim until the table is filled.
 - Magnet: Nd disc Ø6.0 mm × 2–3 mm
 - Coil: 2–4× AWG 36 parallel (pulse-only default)
 - Driver: DRV8871, 12 V
-- Logic: XIAO RP2040, 3.3 V
+- Logic: XIAO RP2040 Plus, 3.3 V (GPIO 5 = D19; I2C on GPIO 20/21 = D14/D13)
 - Hard-lock: axial pin + receptacle
 - Sealing: full cavity potting + PTFE lip + coatings
 

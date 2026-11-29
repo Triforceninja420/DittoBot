@@ -18,7 +18,7 @@ One 25 mm cubic cell per `cad/voxel_cell.scad` and `bom/bom_netlist.txt`:
 - Parallel 2–4× AWG 36 coil, counted turns, pulse-only via DRV8871
 - Axial pin Ø1.5–2.0 mm hard-lock (Option A sliding release)
 - Full cavity potting, PTFE lip + coatings
-- XIAO RP2040 + thermal governor firmware (`firmware/pulse_driver.cpp`)
+- XIAO RP2040 Plus + thermal governor firmware (`firmware/pulse_driver.cpp`) (GPIO 5 = D19; I2C on GPIO 20/21 = D14/D13)
 - 36 V nominal pulse bank (polypropylene film, ≤ 42 V into driver)
 
 ## 2. Metrology sequence (do in order)
@@ -40,7 +40,7 @@ One 25 mm cubic cell per `cad/voxel_cell.scad` and `bom/bom_netlist.txt`:
 - Axial force rig: mild-steel target plate, 0.5 mm shim stack, force gauge
   (see `phase0/retired/phase0_10_minute_Force_Fixture.txt` for the retired
   20 mm 4×EPM sequence — adapt, don't copy blind).
-- Pulse bank: polypropylene film caps, charged 30–36 V, DRV8871, XIAO trigger.
+- Pulse bank: polypropylene film caps, charged 30–36 V, DRV8871, XIAO RP2040 Plus trigger.
 - Thermal log: TMP117 on plate back face, 1 Hz sample during M6.
 
 ## 4. What not to do
