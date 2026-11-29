@@ -53,6 +53,7 @@ When this file was first committed (aae92a7), Craig's 2026-11-23 brief clashed w
 How this file uses the sources:
 
 - The Phase 0 docking-face protocol (contacts, pins, ridge/chamfer, spring, gates) is called "the face" below. Face dimensions are read from `cad/voxel_cell_phase0_20mm.scad` (rev 2026-11-23, 20 mm redesign) as they stand. Nothing here re-dimensions the face.
+- The face includes the four proposed power pins (power-in pair and power-out pair) in `docs/dittobot_power_addendum_v3.txt`.
 - The 25 mm cell core supplies the magnet pocket (Ø8.2 × 4.0, locked), the Nd disc hold, the release coil, and the DRV8871.
 - This is a **mapping** document, allowed under the LOCKS exception. It does not change the numbers in the 25 mm cell files.
 

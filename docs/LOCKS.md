@@ -21,6 +21,8 @@ Phase 0 tests the 20 mm face. The 25 mm cube is the cell body spec. They are not
 
 **Current Phase 0 baseline (2026-11-21, face size + CAD updated 2026-11-23, release architecture updated 2026-11-23b):** 20 mm face, NdFeB N52 Ø6.0 × 2–3 mm Nd disc in Ø8.2 × 4.0 pocket (coil release-only, Alnico off), 40-turn coil via DRV8871, Option A sliding-pin release (magnet-pull retention ≥ 1.8 N, single Ø2.0 mm sliding pin, no cams on face), 3-pin latch (7075-T6), 4× non-magnetic springs 5.00 N total. Simulated 98.04% all-pass. Shear bar 40 N. Snap 34.6 N. Thermal < 1.5 K. Mass 9.2 g. Cams and the +65.7 N cam-release figures are retired — see `docs/GATE5_SUPERSEDED.md`.
 
+**Reference note (not a paper lock; the count stays 18):** The Phase 0 face bus is 12 V at 1.25 A, consistent with `PHASE1.md`, `DESIGN.md`, and `POWER_ARCHITECTURE.md`.
+
 Earlier 20 mm 4×EPM face and the Ø6 mm Nd/Alnico flip-stack 25 mm descriptions are superseded. The Ø6.0 × 2–3 mm Nd disc alone (no Alnico) is the current 25 mm hold magnet (2026-11-23). Dual-cam Phase 0 face retired 2026-11-23b.
 
 ---

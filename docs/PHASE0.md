@@ -121,6 +121,9 @@ Rev 2026-11-23b retired the cams: Phase 0 release is now the Option A sliding-pi
 - Keep-out ≥ 1.50 mm from magnet pocket edge and pin bores
 - Wipe 0.30–0.50 mm
 
+The Phase 0 face bus is 12 V at 1.25 A, consistent with `PHASE1.md`, `DESIGN.md`, and `POWER_ARCHITECTURE.md`.
+The face carries a proposed power-in and power-out pogo pair (`docs/dittobot_power_addendum_v3.txt`) alongside the data contacts.
+
 ### Capture
 
 - Lateral ±2.50 mm, angular ±6–7°

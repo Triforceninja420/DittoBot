@@ -63,6 +63,7 @@ Status: **blank until measured.** Simulation (98.04% all-pass) passed; hardware 
 - MCU: XIAO RP2040
 - Cycles: 2 000 locked spec
 - Gates: T3 lat 1.5 mm, vel 0.5 m/s, spring 5.00 N, shear bar 40 N, all-pass 98.04%
+- Proposed tests (addendum v3, not locked): T8 in-to-out continuity; T9 3-module chain; T10 power-contact cycles (2 000, ≤ 20% growth); T11 power-out SoC cutoff.
 
 ## Card (fill what you actually measured)
 

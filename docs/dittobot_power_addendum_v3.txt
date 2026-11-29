@@ -20,9 +20,11 @@ dock face. Bus is the inherited 12 V / 1.25 A face bus.
   210 deg; pitch 2.50 mm along 60 deg:
     IN-A  ( 6.8228,  3.2175)    IN-B  ( 8.0728,  5.3825)
     OUT-A (-6.8228, -3.2175)    OUT-B (-8.0728, -5.3825)
-- The 20 mm CAD file and the dimension table disagreed on contact/latch
-  positions; reconciliation is a follow-up. Positions above are relative
-  to the square face and the locked latch-pin radius r 7.45.
+- Contact and latch positions were reconciled in commit bcb8117.
+  Remaining CAD vs dimension-table mismatches are listed in
+  docs/DISCREPANCIES.md (follow-up, pending an author decision).
+  Positions above are relative to the square face and the locked
+  latch-pin radius r 7.45.
 
 3. ELECTRICAL
 - 12 V DC nominal. USB-C PD input: accept 12 V, or buck from higher, to
@@ -38,7 +40,7 @@ dock face. Bus is the inherited 12 V / 1.25 A face bus.
   out toward next module.
 - A docked to B: A's out mates B's in. B's out free for C.
 - Power flows one direction. Pass-through adds <= 50 mOhm per hop.
-- Max 10 modules per tap at 1.25 A before > 0.5 V drop.
+- Max 8 modules per tap at 1.25 A (8 x 62.5 mV = 0.5 V).
 - Power-out live only above 20% state of charge. Below 20%, off.
   Prevents a dead module from starving the chain.
 
