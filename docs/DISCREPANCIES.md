@@ -1,6 +1,6 @@
 # Discrepancies
 
-Resolved items record an author decision. Open items still need one.
+Resolved items record an author decision.
 
 ## 1. CAD vs dimension table (Phase 0 20 mm face) — RESOLVED (2026-11-28, Craig)
 
@@ -16,18 +16,6 @@ The dimension table, `docs/PHASE0.md` (Geometry, Capture), the faceplate SVG lab
 
 `sims/phase0_monte_carlo.py` already uses ridge 1.0 × 1.0 and chamfer 1.0 (comment: "CAD ridge widened 0.60→1.0 mm wide, 0.50→1.0 mm high; chamfer 0.50→1.0 mm"). That sim was not edited.
 
-## 2. Pulse bank range: 30–48 V vs 36–48 V
+## 2. Pulse bank range — RESOLVED (2026-11-28, Craig)
 
-`docs/PHASE1.md` §4.2 (table, "Pulse bank (30–48 V) | Never on any face contact") uses **30–48 V**. This file's value is not changed here.
-
-Elsewhere the pulse bank is **36–48 V**, or 36 V nominal:
-
-- `docs/DESIGN.md`: "DRV8871, 12 V. XIAO RP2040, 3.3 V. 36–48 V pulse bank."
-- `docs/BUILD.md`: "Pulse bank: 36–48 V polypropylene film capacitors."
-- `docs/BASELINE_UPGRADES.md`: "Pulse bank: 36–48 V polypropylene film capacitors"
-- `docs/MIN_PARTS.md`: "PP film caps, 36–48 V, 100 V rating"
-- `docs/MEASUREMENT_CARD.md` (25 mm card): "Pulse bank V | | 36–48 V |"
-- `docs/LOCKS.md`: "36 V nominal pulse bank into DRV8871 (stay under 45 V abs)"
-- `docs/dittobot/POWER_ARCHITECTURE.md`: "The pulse bank is **36–48 V**"
-
-This predates the Rev C work. It needs author review. No value is changed in this pass.
+The pulse bank range is **36–48 V** everywhere. `docs/PHASE1.md` §4.2 was updated from "Pulse bank (30–48 V)" to "Pulse bank (36–48 V) | Never on any face contact". That matches `DESIGN.md`, `BUILD.md`, `BASELINE_UPGRADES.md`, `MIN_PARTS.md`, `MEASUREMENT_CARD.md`, `POWER_ARCHITECTURE.md`, and the `LOCKS.md` 36 V nominal (stay under 45 V abs) wording. The old PHASE1 30–48 V figure is retired.

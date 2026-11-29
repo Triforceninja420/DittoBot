@@ -101,7 +101,7 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 | Source current limit (A's load switch / eFuse) | Trip 1.5 A, matching the PHASE0 1.5 A fuse; response ≤ 1 ms (TBD by part) |
 | Backup | 1.5 A fuse or PTC per face, upstream of the switch |
 | Release-coil pulse | **Never across the joint.** Each module's pulse comes from its own local bank. Bank recharge from the bus ≤ 0.25 A, counted inside the 1.25 A. |
-| Pulse bank (30–48 V) | Never on any face contact |
+| Pulse bank (36–48 V) | Never on any face contact |
 
 ### 4.3 Inrush
 
