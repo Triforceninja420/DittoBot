@@ -1,0 +1,47 @@
+DITTOBOT PHASE 0 FACE — POWER-IN & DAISY-CHAIN CHARGING ADDENDUM
+Revision: 2026-11-28-PWR-B
+Parent: DB-P0-FACE-TP-001 Rev A (2026-11-23-b)
+Status: PROPOSED
+
+1. PURPOSE
+Add wired charging to the 20 mm face. No change to mechanical envelope, pin
+layout, or locked tests T1-T5. Power and data share the dock face.
+
+2. CONTACT PAIR
+- Two spring-loaded pogo pins, gold-plated brass over BeCu (same as existing).
+- 1.0 mm diameter each, 2.5 mm pitch, placed outside the existing 6-pogo ring.
+- Total face diameter remains <= 20 mm.
+- >= 0.5 mm wipe on mating.
+
+3. ELECTRICAL
+- 5 V DC nominal. USB-C PD 5-20 V input, bucked to 5 V onboard.
+- 2.0 A continuous per pair (4.0 A total). <= 20 mOhm per contact, cold.
+- 10 ohm NTC soft-start, 100 ms ramp. Series Schottky (Vf <= 0.4 V).
+- 3.0 A polyfuse per module, auto-reset.
+
+4. DAISY-CHAIN
+- One power-in pair, one power-out pair, same face. In toward source,
+  out toward next module.
+- A docked to B: A's out mates B's in. B's out free for C.
+- Power flows one direction. Pass-through adds <= 50 mOhm per hop.
+- Max 10 modules per tap at 2.0 A before > 0.5 V drop.
+- Power-out live only above 20% state of charge. Below 20%, off.
+  Prevents a dead module from starving the chain.
+
+5. SOLAR (REFERENCE)
+- Optional 10 x 10 mm cell on non-dock face, boost to 5 V bus.
+- OR-ed with wired input via ideal diodes. Wired wins when present.
+
+6. NEW TESTS
+- T6: In-to-out continuity through one module. Pass: <= 60 mOhm.
+- T7: 3-module chain, 5 V / 2.0 A at Module 1. Module 3 in >= 4.5 V.
+- T8: 2,000 cycles on power contacts. T6 after: <= 20% growth.
+- T9: Power-out off at 19% SoC, on at 21%. No oscillation in 2% band.
+
+7. BACKWARD COMPAT
+- Rev A faces (no power contacts) still pass T1/T2. No wired charge;
+  solar and battery unaffected.
+
+8. SIGN-OFF
+- Author: Craig Christ
+- Next: update SCAD face model, regenerate SVG, run T6-T9.
