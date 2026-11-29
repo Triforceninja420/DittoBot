@@ -131,7 +131,7 @@ Article in the fixture, 0.5 mm gap to a mild-steel target. Measure axial pull. T
 1. Mount the 20 mm article and the face partner (or mating plate) in the fixture and alignment jig.
 2. Present offsets and angles inside the locked window: ≤ 2.5 mm lateral, ≤ 7° (PHASE0 writes “±7° angular”).
 3. Approach on the existing motion profile if you have the rail (creep 0.05 m/s over the last 3 mm, abort 0.25 m/s; those are HARDWARE_MAPPING / Phase 1 approach figures, not new bars).
-4. Record capture yes/no and insertion force. Pass is the existing wording: **≥ 90 % capture at ≤ 2.5 mm lateral, ±7° angular; insertion ≤ 5 N.**
+4. Record capture yes/no and insertion force. Insertion force is the peak force measured during mating: the maximum of a force-displacement trace over the stroke, not the arithmetic sum of every pin's rated spring force (standard connector measurement practice). Pass is the existing wording: **≥ 90 % capture at ≤ 2.5 mm lateral, ±7° angular; insertion ≤ 5 N.** The 5 N bar is unchanged. This definition does not, by itself, prove the peak stays ≤ 5 N with the four proposed power pins (~2.35 N at mid stroke for a comparable Mill-Max 0914, plus the seating springs and any data-pogo force). That is unverified, pending this T1 measurement or a mating-force model.
 
 ### P0-T2 — Hard-lock (PHASE0 success test 3)
 

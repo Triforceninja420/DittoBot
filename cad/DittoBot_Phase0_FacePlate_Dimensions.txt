@@ -81,6 +81,13 @@ CAPTURE
   Chamfer:              1.00
   Side ridges:          1.00 high x 1.00 wide
   Insertion force:      5 N
+                        Definition: peak force measured during mating
+                        (max of a force-displacement trace over the
+                        stroke), not the arithmetic sum of every pin's
+                        rated spring force. The 5 N bar is unchanged.
+                        Whether the peak stays <= 5 N with the four
+                        proposed power pins is unverified, pending a
+                        T1 measurement or a mating-force model.
 
 APPROACH PLACEMENT:   0.42 mm at 1-sigma (HARDWARE_MAPPING §1.2, contributor A)
 GATES:                T3 lat 1.5 mm, vel 0.5 m/s, spring 5.00 N, shear bar 40 N,

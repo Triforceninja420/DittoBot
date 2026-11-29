@@ -35,6 +35,12 @@ once (at the nominal 1.10 mm and max-accept 1.20 mm hole) and the T1-T5 random
 streams and equations are unchanged. Pogo spring force is reported from the
 Mill-Max catalog for the comparable 0914 pin only; insertion (T1 <= 5 N),
 snap/retention and contact wear are NOT modelled (TBD, no source in repo).
+Insertion force (locked T1 <= 5 N) is the peak force measured during mating
+(the max of a force-displacement trace over the stroke), not the arithmetic
+sum of every pin's rated spring force. That definition does not prove the
+peak stays <= 5 N with the four proposed power pins (~2.35 N at mid stroke);
+it is unverified, pending a T1 measurement or a mating-force model. Printed
+T1-T5 output and the Rev C report lines below are unchanged.
 """
 import importlib.util
 import math
@@ -212,6 +218,10 @@ def rev_c_power_report():
     f_pre = POWER_POGO_COUNT * POWER_POGO_PRELOAD_GF * GF_TO_N
     lines.append(f"  INFO  power-pogo spring force: {POWER_POGO_COUNT} x {POWER_POGO_FORCE_MID_GF:.0f} gf = {f_mid:.3f} N at "
                  f"mid stroke {POWER_POGO_MID_STROKE_MM:.3f} mm; {f_pre:.3f} N initial (catalog pre-load)")
+    # Printed line kept byte-identical. Insertion force is peak-during-mating, not
+    # a spring-force sum; whether peak <= 5 N, and whether ~2.35 N mid-stroke
+    # (which exceeds the 1.8 N retention bar as a simple opposing sum) counts
+    # against retention, is unverified / pending (t269u).
     lines.append("  TBD   data-pogo force (no Phase 0 PN); insertion force vs the 5 N bar, snap / >= 1.8 N retention "
                  "with pogo preload, and contact wear: no model or source in repo, NOT evaluated")
     ok = POWER_POGO_RATED_CYCLES >= 2000

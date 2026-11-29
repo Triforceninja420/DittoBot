@@ -9,7 +9,7 @@ This file records that private thermal and shear analysis (not a public executab
 Phase 0 success criteria remain the measured ones in [PHASE0.md](PHASE0.md) (rev 2026-11-21, 20 mm sliding-pin face, Option A release; face size committed 2026-11-23):
 
 - Snap 34.6 N axial at 0.5 mm gap (sim bar)
-- Soft-dock ≥ 90 % at ≤ 2.5 mm lateral, insertion ≤ 5 N
+- Soft-dock ≥ 90 % at ≤ 2.5 mm lateral, insertion ≤ 5 N. Insertion force is the peak force measured during mating (maximum of a force-displacement trace over the stroke), not the arithmetic sum of every pin's rated spring force. The 5 N bar is unchanged; whether the peak holds with the four proposed power pins is unverified, pending a T1 measurement or a mating-force model.
 - Hard-lock ≥ 95 % with all three pins seated
 - Shear ≥ 40 N through pins (simulated 5 028 N)
 - Release: magnet-pull retention ≥ 1.8 N, Option A sliding-pin release (cams deferred to Option A / 25 mm cell)

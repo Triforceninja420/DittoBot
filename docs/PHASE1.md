@@ -87,7 +87,7 @@ Item 2 is additive. It is not an exit criterion for Phase 1 start in §6.3.
 | 6 | spare / AGND sense | **DATA** (single-wire half-duplex, §5). Signal reference is GND via 3/4. |
 
 - **Mate-first-break-last (proposed):** GND contacts 3/4 seat ≥ 0.2 mm before 1/2 and 5/6, by stroke stagger or pad height (TBD in CAD). All contacts stay within the 0.30–0.50 mm wipe.
-- Contact preload adds to the 5.00 N seating budget. Measure it and report separately (HARDWARE_MAPPING §3.2).
+- Contact preload is measured and reported separately (HARDWARE_MAPPING §3.2). It is not added arithmetically to the 5.00 N seating-spring figure to produce the insertion-force value. Insertion force is the peak force measured during mating (the maximum of a force-displacement trace over the stroke), not the sum of every pin's rated spring force; see [`docs/PHASE0.md`](PHASE0.md) (Capture). The 5.00 N seating-spring budget is unchanged. Whether the measured peak stays ≤ 5 N with the four proposed power pins is unverified, pending a T1 measurement or a mating-force model.
 
 ### 4.2 Voltage and current limits
 
