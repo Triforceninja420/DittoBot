@@ -3,7 +3,7 @@
 ## Executive Summary
 
 - **Problem:** Prove one docking face works in hardware before committing to the 25 mm lattice.
-- **Approach:** 20 mm face (size committed 2026-11-23), 7075-T6 plate, NdFeB N52 magnet, Option A sliding-pin release, three hardened steel latch pins, 5 N seating spring, six pogo contacts.
+- **Approach:** 20 mm face (size committed 2026-11-23), 7075-T6 plate, NdFeB N52 magnet, Option A sliding-pin release, three hardened steel latch pins, 5 N seating spring, ten pogo contacts total (six data plus four proposed power: a power-in pair and a power-out pair, per addendum v3).
 - **Key numbers:** Snap 34.6 N. Soft-dock ≥90% at ≤2.5 mm. Shear 5 028 N simulated (40 N target). Release: magnet-pull retention ≥ 1.8 N via Option A sliding pin. Thermal <1.5 K at 0.44 W. Mass 9.2 g. Cycles locked at 2 000 (3 000 stretch goal).
 - **Open risks:** Epoxy is the only aging component. First-article metrology is recommended before full stack-up. Native STEP/IGES and KiCad exports are honest gaps.
 - **Status:** Frozen until measured ON/OFF/current/temperature/cycle data are published. Revision 2026-11-23b.
