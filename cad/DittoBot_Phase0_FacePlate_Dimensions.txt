@@ -104,7 +104,7 @@ POWER CONTACTS (PROPOSED, Rev C 2026-11-28 — not locked)
                         keep-out >= 1.50 from latch pin bores at r 7.45
                         (center-to-center >= 2.925); inside 20 x 20 square
                         (|x|, |y| <= 9.50). Four pins fit; no envelope change.
-  Source:               docs/dittobot_power_addendum_v2.txt Rev C.
+  Source:               docs/dittobot_power_addendum_v3.txt Rev C.
   Bus (proposed):       12 V / 1.25 A inherited bus. Tests T8-T11 proposed only.
 
 DISCREPANCY (SCAD vs this table) — locked values in this table are unchanged

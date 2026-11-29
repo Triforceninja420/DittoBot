@@ -98,7 +98,7 @@ contact_angles = [50, 110, 170, 230, 290, 350];
 //     (center-to-center >= 1.50 + 1.85/2 + 0.50 = 2.925 mm)
 //   |x|, |y| <= 10.00 - 0.50 = 9.50 mm (inside the square).
 // Pair centers at r=8.60 mm, 30 deg and 210 deg (180 deg symmetry).
-// Pitch 2.50 mm along 60 deg. See docs/dittobot_power_addendum_v2.txt Rev C.
+// Pitch 2.50 mm along 60 deg. See docs/dittobot_power_addendum_v3.txt Rev C.
 power_pogo_d = 1.00;
 power_hole_d = 1.10; // same hole convention as the data contacts
 power_pair_r = 8.60;
