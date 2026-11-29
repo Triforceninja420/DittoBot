@@ -25,8 +25,21 @@ the full load — it does NOT raise the 72.8 N mean. The 7075 mean stands alone.
 Effective per-pin shear is lower; the 40 N gate is evaluated on that distributed value.
 Forensic sigma tweaks 2026-11-23: VEL_SIGMA 0.15→0.10, SPRING_SIGMA 0.40→0.25.
 Degradation coefficients loosened 2026-11-23: vel 2.5→2.0, offset 0.8→0.6.
+Rev C power pins (JAD-21, 2026-11-28, PROPOSED, addendum v3): four Ø1.0 mm pogos
+(IN-A/IN-B at 30 deg, OUT-A/OUT-B at 210 deg, r 8.60, 2.5 mm pitch along 60 deg)
+added to a deterministic face geometry model with keep-out checks, plus a
+proposed power-delivery block reusing sims/phase0_rev_c_power_check.py. This MC
+does not perturb face geometry or tolerances, and none of T1-T5 has a pogo
+force, insertion-force, retention or contact-wear term, so the pins are checked
+once (at the nominal 1.10 mm and max-accept 1.20 mm hole) and the T1-T5 random
+streams and equations are unchanged. Pogo spring force is reported from the
+Mill-Max catalog for the comparable 0914 pin only; insertion (T1 <= 5 N),
+snap/retention and contact wear are NOT modelled (TBD, no source in repo).
 """
-import random, math
+import importlib.util
+import math
+import os
+import random
 
 N_TRIALS = 100_000
 SEED = 7
@@ -63,6 +76,44 @@ VEL_DEGRADATION = 2.0   # was 2.5
 OFFSET_DEGRADATION = 0.6  # was 0.8
 SPRING_BENEFIT = 0.15
 
+# --- Face geometry model (Rev C, PROPOSED; mm, origin at face centre) ---
+# Sources: docs/PHASE0.md, cad/DittoBot_Phase0_FacePlate_Dimensions.txt,
+# cad/voxel_cell_phase0_20mm.scad, docs/dittobot_power_addendum_v3.txt.
+# Deterministic: this MC does not draw geometry or position tolerances.
+FACE_HALF_MM = 10.00                 # 20.00 x 20.00 square (locked)
+POCKET_D_MM, POCKET_D_TOL_MM = 8.2, 0.10   # Ø8.2 pocket, +0.10 on diameter (locked)
+LATCH_R_MM, LATCH_ANGLES_DEG = 7.45, (73.0, 155.0, 328.0)
+LATCH_BORE_D_MM = 1.85
+LATCH_LIP_OD_MM = 3.00               # dust-shield proud lip (reported only)
+DATA_R_MM = 6.25
+DATA_ANGLES_DEG = (50.0, 110.0, 170.0, 230.0, 290.0, 350.0)
+CONTACT_HOLE_D_MM = 1.10             # nominal; accept 1.00-1.20 (data and power)
+CONTACT_HOLE_D_MAX_MM = 1.20
+MOUNT_D_MM, MOUNT_POS_MM = 1.70, 7.00      # corner mounts at (+/-7, +/-7) (SCAD)
+SPRING_R_MM, SPRING_PROXY_D_MM = 7.5, 1.2  # SCAD-only proxies, cardinal (reported only)
+EDGE_ZONE_INNER_MM = FACE_HALF_MM - CHAMFER_MM  # chamfer ring / ridge zone starts at 9.00
+KEEPOUT_LATCH_BORE_MM = 1.50         # addendum v3 / SCAD: power pin to latch pin bore
+KEEPOUT_POCKET_MM = 1.50             # PHASE0 contact keep-out from magnet pocket edge
+POWER_MIN_CENTER_R_MM = 7.30         # SCAD: 6.25 + 0.55 + 0.50, outside the data ring holes
+POWER_PIN_D_MM = 1.00
+POWER_SQUARE_LIMIT_MM = 9.50         # SCAD: |x|, |y| <= 10.00 - 0.50
+# No repo rule exists for clearance to mounts or the ridge / chamfer zone:
+# only non-overlap is checked there (gap > 0) and the gap is reported.
+
+# --- Pogo spring force (comparable part, NOT a selected PN) ---
+# Mill-Max catalog "Discrete Spring-Loaded Contacts" p.15, spring #77 (0914-0-15-20-77-14-11-0):
+# mid stroke .045 in, max stroke .090 in, 60 gf at mid stroke, 25 gf initial (pre-load),
+# durability 1,000,000 cycles, 2 A continuous / 3 A peak, 20 mOhm max.
+# (Digi-Key ED8185-ND lists 5 gf initial / 60 gf mid: the pre-load figure conflicts.)
+GF_TO_N = 9.80665e-3
+POWER_POGO_COUNT = 4
+POWER_POGO_FORCE_MID_GF = 60.0
+POWER_POGO_PRELOAD_GF = 25.0
+POWER_POGO_MID_STROKE_MM = 0.045 * 25.4
+POWER_POGO_RATED_CYCLES = 1_000_000
+POWER_POGO_CONT_A = 2.0
+DATA_POGO_FORCE_N = None             # TBD: no Phase 0 data-pogo PN or force in the repo
+
 def run_trial(rng, frng):
     # T1 soft-dock
     off = abs(rng.gauss(0, T1_OFFSET_SIGMA_MM))
@@ -93,6 +144,82 @@ def run_trial(rng, frng):
     # T5 cycles
     t5 = rng.gauss(T5_CYCLES_MU, T5_CYCLES_SIGMA) >= 2000.0
     return t1, t2, t3, t4, t5, t3_fail
+
+def _polar(r, deg):
+    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
+
+
+def _load_rev_c():
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "phase0_rev_c_power_check.py")
+    spec = importlib.util.spec_from_file_location("phase0_rev_c_power_check", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def face_keepout_checks(hole_d=CONTACT_HOLE_D_MM):
+    """Keep-out checks for the four proposed power pins. Returns (name, ok, min_gap_mm, rule)."""
+    pins = _load_rev_c().PINS_MM
+    hr = hole_d / 2
+    latch = [_polar(LATCH_R_MM, a) for a in LATCH_ANGLES_DEG]
+    data = [_polar(DATA_R_MM, a) for a in DATA_ANGLES_DEG]
+    mounts = [(sx * MOUNT_POS_MM, sy * MOUNT_POS_MM) for sx in (1, -1) for sy in (1, -1)]
+    springs = [_polar(SPRING_R_MM, a) for a in (0.0, 90.0, 180.0, 270.0)]
+    pocket_r = (POCKET_D_MM + POCKET_D_TOL_MM) / 2
+    pts = list(pins.values())
+    g_latch = min(math.dist(p, q) - hr - LATCH_BORE_D_MM / 2 for p in pts for q in latch)
+    g_lip = min(math.dist(p, q) - hr - LATCH_LIP_OD_MM / 2 for p in pts for q in latch)
+    g_data = min(math.dist(p, q) - hr - CONTACT_HOLE_D_MM / 2 for p in pts for q in data)
+    min_r = min(math.hypot(*p) for p in pts)
+    g_pocket = min_r - hr - pocket_r
+    g_mount = min(math.dist(p, q) - hr - MOUNT_D_MM / 2 for p in pts for q in mounts)
+    g_spring = min(math.dist(p, q) - hr - SPRING_PROXY_D_MM / 2 for p in pts for q in springs)
+    max_xy = max(max(abs(x), abs(y)) for x, y in pts)
+    g_square = POWER_SQUARE_LIMIT_MM - max_xy
+    g_edge = EDGE_ZONE_INNER_MM - (max_xy + hr)
+    g_pair = min(math.dist(pins[a], pins[b]) - hole_d for a, b in (("IN-A", "IN-B"), ("OUT-A", "OUT-B")))
+    return [
+        ("latch pin bores", g_latch >= KEEPOUT_LATCH_BORE_MM, g_latch, ">= 1.50 edge-edge (addendum v3)"),
+        ("data pogo holes", min_r >= POWER_MIN_CENTER_R_MM and g_data > 0, g_data,
+         f"centre r >= 7.30 (min r {min_r:.3f}) and no overlap (SCAD)"),
+        ("magnet pocket", g_pocket >= KEEPOUT_POCKET_MM, g_pocket, ">= 1.50 from pocket edge at Ø8.30 (PHASE0 contact rule)"),
+        ("corner mounts", g_mount > 0, g_mount, "no overlap only (no repo clearance rule)"),
+        ("square edge", g_square >= 0, g_square, "|x|,|y| <= 9.50 at pin centre (SCAD)"),
+        ("ridge / chamfer zone", g_edge > 0, g_edge, "hole edge inside 9.00 (no repo clearance rule)"),
+        ("pair web", g_pair > 0, g_pair, "holes in a pair do not overlap"),
+        ("latch dust lip (info)", g_lip > 0, g_lip, "edge gap to Ø3.00 lip; reported only"),
+        ("spring proxies (info)", g_spring > 0, g_spring, "edge gap to SCAD-only Ø1.2 proxies; reported only"),
+    ]
+
+
+def rev_c_power_report():
+    """Proposed Rev C power delivery and pogo-force numbers (deterministic, not part of T1-T5)."""
+    rc = _load_rev_c()
+    lines = []
+    ok_all = True
+    for name, ok, detail in rc.run_all():
+        ok_all &= ok
+        lines.append(f"  {'PASS' if ok else 'FAIL'}  {name}: {detail}")
+    per_contact_a = rc.OPERATING_MA / 1000.0
+    ok = per_contact_a <= POWER_POGO_CONT_A
+    ok_all &= ok
+    lines.append(f"  {'PASS' if ok else 'FAIL'}  per-contact current {per_contact_a:.2f} A <= {POWER_POGO_CONT_A:.1f} A continuous "
+                 f"(comparable 0914 catalog)")
+    fuse_a = rc.POLYFUSE_MA / 1000.0
+    lines.append(f"  NOTE  3.0 A polyfuse is headroom only; {fuse_a:.1f} A exceeds the comparable pin's "
+                 f"{POWER_POGO_CONT_A:.1f} A continuous rating (equals its 3 A peak); polyfuse hold/trip curve TBD")
+    f_mid = POWER_POGO_COUNT * POWER_POGO_FORCE_MID_GF * GF_TO_N
+    f_pre = POWER_POGO_COUNT * POWER_POGO_PRELOAD_GF * GF_TO_N
+    lines.append(f"  INFO  power-pogo spring force: {POWER_POGO_COUNT} x {POWER_POGO_FORCE_MID_GF:.0f} gf = {f_mid:.3f} N at "
+                 f"mid stroke {POWER_POGO_MID_STROKE_MM:.3f} mm; {f_pre:.3f} N initial (catalog pre-load)")
+    lines.append("  TBD   data-pogo force (no Phase 0 PN); insertion force vs the 5 N bar, snap / >= 1.8 N retention "
+                 "with pogo preload, and contact wear: no model or source in repo, NOT evaluated")
+    ok = POWER_POGO_RATED_CYCLES >= 2000
+    ok_all &= ok
+    lines.append(f"  {'PASS' if ok else 'FAIL'}  contact durability {POWER_POGO_RATED_CYCLES:,} cycles at mid stroke >= 2,000 "
+                 "(catalog rating; T10 resistance growth after 2,000 cycles TBD)")
+    return ok_all, lines
+
 
 def main():
     rng = random.Random(SEED)
@@ -128,6 +255,13 @@ def main():
         ss = [f["spr"] for f in t3_fails]
         print(f"\nT3-fail means: vel {sum(vs)/len(vs):.3f} m/s, lat {sum(ls)/len(ls):.3f} mm, spring {sum(ss)/len(ss):.2f} N")
         print(f"T3-fail medians: vel {sorted(vs)[len(vs)//2]:.3f} m/s, lat {sorted(ls)[len(ls)//2]:.3f} mm, spring {sorted(ss)[len(ss)//2]:.2f} N")
+    print("\nRev C face geometry (PROPOSED, deterministic; T1-T5 streams unchanged):")
+    for hole in (CONTACT_HOLE_D_MM, CONTACT_HOLE_D_MAX_MM):
+        for name, ok, gap, rule in face_keepout_checks(hole):
+            print(f"  {'PASS' if ok else 'FAIL'}  hole {hole:.2f}  {name}: min gap {gap:.3f} mm ({rule})")
+    print("Rev C power delivery (PROPOSED, not part of T1-T5):")
+    for line in rev_c_power_report()[1]:
+        print(line)
 
 if __name__ == "__main__":
     main()

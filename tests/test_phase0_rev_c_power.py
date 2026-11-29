@@ -44,3 +44,14 @@ def test_firmware_constants_agree():
     assert val("PWR_OUT_LIMIT_MA") == rc.OPERATING_MA
     assert val("PWR_SOC_OFF_AT_OR_BELOW") == rc.SOC_OFF_AT_OR_BELOW
     assert val("PWR_SOC_ON_AT_OR_ABOVE") == rc.SOC_ON_AT_OR_ABOVE
+
+
+def test_monte_carlo_power_pin_keepouts_pass():
+    # JAD-21: the Phase 0 MC face model must keep the four power pins clear at nominal and max-accept hole OD.
+    mspec = importlib.util.spec_from_file_location("phase0_mc_rev_c", os.path.join(ROOT, "sims", "phase0_monte_carlo.py"))
+    mc = importlib.util.module_from_spec(mspec)
+    mspec.loader.exec_module(mc)
+    for hole in (mc.CONTACT_HOLE_D_MM, mc.CONTACT_HOLE_D_MAX_MM):
+        for name, ok, gap, rule in mc.face_keepout_checks(hole):
+            assert ok, f"{hole} {name}: {gap:.3f} ({rule})"
+    assert mc.rev_c_power_report()[0]

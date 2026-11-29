@@ -5,8 +5,9 @@ Source: docs/dittobot_power_addendum_v3.txt (Rev C, 2026-11-28-PWR-C,
 parent DB-P0-FACE-TP-001 Rev A, 2026-11-23b). Author: Craig Ralls.
 
 STATUS: PROPOSED, pending formal Rev C approval. Nothing here is a locked
-Phase 0 number, and nothing here is part of the scored Monte Carlo
-(sims/phase0_monte_carlo.py is unchanged and is not imported). T8-T11 are
+Phase 0 number, and nothing here feeds T1-T5 or the scored Mars Monte Carlo.
+sims/phase0_monte_carlo.py imports these checks only for its proposed
+Rev C report block (JAD-21); this module does not import it. T8-T11 are
 proposed tests, not locked bars. These are paper arithmetic checks, not
 measurements and not a model of the hardware.
 
