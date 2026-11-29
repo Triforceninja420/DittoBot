@@ -1,47 +1,122 @@
 DITTOBOT PHASE 0 FACE — POWER-IN & DAISY-CHAIN CHARGING ADDENDUM
-Revision: 2026-11-28-PWR-B
-Parent: DB-P0-FACE-TP-001 Rev A (2026-11-23-b)
+Revision: 2026-11-28-PWR-C
+Parent: DB-P0-FACE-TP-001 Rev A (2026-11-23b)
 Status: PROPOSED
+Supersedes: 2026-11-28-PWR-B (same path)
 
 1. PURPOSE
-Add wired charging to the 20 mm face. No change to mechanical envelope, pin
-layout, or locked tests T1-T5. Power and data share the dock face.
+Add wired charging to the 20 mm face. No change to the mechanical envelope
+(20.00 x 20.00 mm square), the locked latch-pin or 6-pogo layout, or locked
+tests 1-7 (T1-T5 plus test 6 thermal soak and test 7 dock cycles). Power-in
+and power-out pairs sit alongside the existing data contacts. The face bus
+is the inherited 12 V / 1.25 A bus (not the 5 V / 2.0 A figures in Rev B,
+which conflicted with the locked / proposed bus and are withdrawn).
 
-2. CONTACT PAIR
-- Two spring-loaded pogo pins, gold-plated brass over BeCu (same as existing).
-- 1.0 mm diameter each, 2.5 mm pitch, placed outside the existing 6-pogo ring.
-- Total face diameter remains <= 20 mm.
-- >= 0.5 mm wipe on mating.
+2. CONTACT PAIRS (PROPOSED PLACEMENT)
+- Four spring-loaded pogo pins: one power-in pair and one power-out pair,
+  gold-plated brass over BeCu (same as existing).
+- 1.0 mm diameter each, 2.5 mm pitch within a pair. Hole OD 1.10 mm
+  (accept 1.00-1.20), same convention as the existing contacts.
+- Placed outside the existing 6-pogo ring (locked ring radius 6.25 mm,
+  hole OD 1.10 mm). Minimum center radius to clear those holes:
+  6.25 + 0.55 + 0.50 = 7.30 mm.
+- Keep-out >= 1.50 mm from the latch pin bores at r 7.45 mm (73 deg /
+  155 deg / 328 deg). Required center-to-center:
+  1.50 + 1.85/2 + 0.50 = 2.925 mm.
+- Inside the 20 x 20 mm square: pin center |x|, |y| <= 10.00 - 0.50 = 9.50 mm.
+- The envelope is a 20.00 x 20.00 mm square, not a 20 mm-diameter circle.
+  Rev B's "total face diameter remains <= 20 mm" is withdrawn as wording.
+- >= 0.5 mm wipe on mating (at the top of the existing 0.30-0.50 mm
+  contact-wipe window; proposed for these pins only, not a retune of that
+  recommended check).
+
+  Chosen positions (origin at face center, mm). Four pins fit on the 20 x 20
+  square under the rules above. Pair centers at r = 8.60 mm, angles 30 deg
+  and 210 deg (180 deg rotational symmetry). Pitch 2.50 mm along 60 deg.
+
+  Power-in pair (center 30 deg):
+    IN-A  ( 6.8228,  3.2175)
+    IN-B  ( 8.0728,  5.3825)
+  Power-out pair (center 210 deg):
+    OUT-A (-6.8228, -3.2175)
+    OUT-B (-8.0728, -5.3825)
+
+  Arithmetic (exact): center = 8.60 * (cos 30, sin 30); half-pitch =
+  1.25 * (cos 60, sin 60). Worst-case margins at these positions:
+  pin-bore keep-out leftover >= 3.14 mm, data-contact hole clearance
+  leftover >= 2.16 mm, square-edge leftover >= 1.43 mm, SCAD spring
+  proxies at r=7.5 cardinal leftover >= 2.19 mm (spring positions are
+  not in the locked dimension table).
 
 3. ELECTRICAL
-- 5 V DC nominal. USB-C PD 5-20 V input, bucked to 5 V onboard.
-- 2.0 A continuous per pair (4.0 A total). <= 20 mOhm per contact, cold.
+- 12 V DC nominal, inherited cell / face bus (PHASE1.md §4.2 proposed
+  wording; POWER_ARCHITECTURE.md; DESIGN.md 12 V). USB-C PD 5-20 V input,
+  converted to 12 V onboard.
+- Continuous current: the inherited <= 1.25 A bus / joint cap (PHASE0.md
+  success test 6 / LOCKS Phase 0 test 6; PHASE1 proposed continuous
+  transfer). Rev B's 2.0 A per pair (4.0 A total) is withdrawn; it
+  conflicted with that cap.
+- <= 20 mOhm per contact, cold. (Proposed, carried from Rev B; not locked.)
 - 10 ohm NTC soft-start, 100 ms ramp. Series Schottky (Vf <= 0.4 V).
-- 3.0 A polyfuse per module, auto-reset.
+  (Proposed, carried from Rev B; not locked.)
+- Backup fuse / PTC: follow the PHASE1 proposed 1.5 A face fuse; Rev B's
+  3.0 A polyfuse is withdrawn as it sat above the 1.25 A cap. Part TBD.
+- Pulse bank (36-48 V, LOCKS 36 V nominal / stay under 45 V abs) never
+  appears on a face contact, including these power pins.
 
 4. DAISY-CHAIN
 - One power-in pair, one power-out pair, same face. In toward source,
   out toward next module.
-- A docked to B: A's out mates B's in. B's out free for C.
+- A docked to B: A's out mates B's in. B's out free for C. The 180 deg
+  placement is so the two pairs can correspond under a 180 deg rotation;
+  the dock transform itself is not locked in this addendum.
 - Power flows one direction. Pass-through adds <= 50 mOhm per hop.
-- Max 10 modules per tap at 2.0 A before > 0.5 V drop.
+  (Proposed, carried from Rev B; not locked.)
+- Max module count per tap at 1.25 A is TBD (not re-derived here). Rev B's
+  "max 10 modules at 2.0 A before > 0.5 V drop" used the withdrawn current.
 - Power-out live only above 20% state of charge. Below 20%, off.
-  Prevents a dead module from starving the chain.
+  Prevents a dead module from starving the chain. (Proposed; the repo has
+  no locked numeric safe-reserve threshold.)
 
 5. SOLAR (REFERENCE)
-- Optional 10 x 10 mm cell on non-dock face, boost to 5 V bus.
+- Optional 10 x 10 mm cell on non-dock face, boost to the 12 V bus.
 - OR-ed with wired input via ideal diodes. Wired wins when present.
 
-6. NEW TESTS
-- T6: In-to-out continuity through one module. Pass: <= 60 mOhm.
-- T7: 3-module chain, 5 V / 2.0 A at Module 1. Module 3 in >= 4.5 V.
-- T8: 2,000 cycles on power contacts. T6 after: <= 20% growth.
-- T9: Power-out off at 19% SoC, on at 21%. No oscillation in 2% band.
+6. NEW TESTS (PROPOSED; NOT LOCKED)
+Locked Phase 0 tests 6 and 7 stay the thermal soak (1.25 A x 10 min,
+41 C skin cap) and the 2 000 dock/undock cycles. They are not reused.
+T8-T11 are new proposed power tests. Every pass figure is proposed only.
+No pass bar is locked.
+
+- T8: In-to-out continuity through one module. Proposed: <= 60 mOhm.
+- T9: 3-module chain, 12 V / 1.25 A at Module 1. Proposed: Module 3 in
+      >= 11.5 V (0.5 V drop, the same proposed drop as Rev B, applied
+      to the 12 V bus).
+- T10: 2,000 cycles on power contacts. T8 after: proposed <= 20% growth.
+- T11: Power-out off at 19% SoC, on at 21%. No oscillation in 2% band.
 
 7. BACKWARD COMPAT
-- Rev A faces (no power contacts) still pass T1/T2. No wired charge;
-  solar and battery unaffected.
+- Rev A faces (no power contacts) still pass locked tests 1-7. No wired
+  charge; solar and battery unaffected.
 
 8. SIGN-OFF
 - Author: Craig Christ
-- Next: update SCAD face model, regenerate SVG, run T6-T9.
+- Next: machine / print against the updated SCAD and SVG; run proposed
+  T8-T11. Do not treat T8-T11 as locked bars.
+
+9. REV C NOTES (relative to PWR-B)
+- Parent date spelling aligned to the repo: 2026-11-23b (the hyphenated
+  2026-11-23-b form was not used in the repo). The parent ID
+  DB-P0-FACE-TP-001 Rev A is cited in-repo; no standalone file by that
+  name is in the tree.
+- Bus and continuous current aligned to 12 V / 1.25 A. Rev B 5 V / 2.0 A
+  / 4.0 A / 3.0 A polyfuse withdrawn as conflicts.
+- Tests renumbered T8-T11 so they do not collide with locked tests 6 and 7.
+- Four-pin positions chosen and recorded; they fit on the locked 20 x 20
+  mm square. CAD, SVG, and the dimension table are updated in the same
+  commit. SCAD contact ring / latch positions were stale (r=3.50 at
+  30/90/150/210/270/330 and pins at [2.5,1.5], [-2.5,-1.5], [0,-3.0])
+  and are corrected to the locked table (ring r=6.25 at 50/110/170/230/
+  290/350; latch r=7.45 at 73/155/328). Remaining SCAD-vs-table
+  differences are listed as a DISCREPANCY note in the dimension table,
+  not silently retuned.

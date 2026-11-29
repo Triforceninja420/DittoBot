@@ -1,4 +1,4 @@
-DittoBot Phase 0 Face — Dimension Table (rev 2026-11-24, 20 mm redesign)
+DittoBot Phase 0 Face — Dimension Table (rev 2026-11-24, 20 mm redesign; Rev C notes 2026-11-28)
 20 mm face. All dimensions mm unless noted.
 Origin: face center, Z out of docking face. Export STL from SCAD for fab.
 Monte Carlo (100k trials): all-pass 98.04%, T3 99.30%, 702 T3 fails (LAT_OFFSET_SIGMA 0.55).
@@ -88,3 +88,47 @@ GATES:                T3 lat 1.5 mm, vel 0.5 m/s, spring 5.00 N, shear bar 40 N,
 
 MASS: 9.2 g module (phase0_estimate.py default). Thermal < 1.5 K at
 0.44 W pulse-duty. Cycles: 2000 dock/undock.
+
+POWER CONTACTS (PROPOSED, Rev C 2026-11-28 — not locked)
+  Count:                4 (power-in pair + power-out pair)
+  Pin OD:               1.00
+  Hole OD:              1.10 (accept 1.00-1.20), same convention as data contacts
+  Pitch within a pair:  2.50
+  Pair centers:         r = 8.60 at 30 deg and 210 deg
+  Pitch axis:           60 deg
+  Positions (mm):       IN-A  ( 6.8228,  3.2175)
+                        IN-B  ( 8.0728,  5.3825)
+                        OUT-A (-6.8228, -3.2175)
+                        OUT-B (-8.0728, -5.3825)
+  Rules used:           outside locked 6-pogo ring (center r >= 7.30);
+                        keep-out >= 1.50 from latch pin bores at r 7.45
+                        (center-to-center >= 2.925); inside 20 x 20 square
+                        (|x|, |y| <= 9.50). Four pins fit; no envelope change.
+  Source:               docs/dittobot_power_addendum_v2.txt Rev C.
+  Bus (proposed):       12 V / 1.25 A inherited bus. Tests T8-T11 proposed only.
+
+DISCREPANCY (SCAD vs this table) — locked values in this table are unchanged
+  Rev C corrected cad/voxel_cell_phase0_20mm.scad contact and latch positions
+  to match this table and docs/PHASE0.md, which already locked them:
+
+    Contact ring radius:  table / PHASE0  6.25;  prior SCAD  3.50  (now 6.25)
+    Contact angles:       table / PHASE0  50/110/170/230/290/350;
+                          prior SCAD  30/90/150/210/270/330  (now table)
+    Latch pin positions:  table / PHASE0  r 7.45 at 73/155/328 deg
+                          "per cad/voxel_cell_phase0_20mm.scad";
+                          prior SCAD  [2.5,1.5], [-2.5,-1.5], [0,-3.0]
+                          (now r 7.45 at 73/155/328).
+
+  The following still differ. Table / PHASE0 values are not retuned.
+  SCAD capture/ridge numbers were also noted in sims/phase0_monte_carlo.py
+  ("CAD ridge widened 0.60→1.0 mm wide, 0.50→1.0 mm high; chamfer 0.50→1.0 mm")
+  and are left as-is in the SCAD (not a contact/latch consistency fix):
+
+    Chamfer:              table  0.50;  SCAD  chamfer = 1.00
+    Side ridges:          table  0.50 high x 0.60 wide;
+                          SCAD  ridge_h = 1.00, ridge_w = 1.00
+    Capture lateral:      table  +/- 2.50;  SCAD header comment  +/- 2.00
+                          (no SCAD variable; comment only)
+    Spring XY:            not in this table (force/count are).
+                          SCAD only: spring_r = 7.5, cardinal, proxy OD 1.2.
+    Power pogos:          proposed Rev C in both files; not a locked value.

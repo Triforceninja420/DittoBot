@@ -1,45 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="380" height="380" viewBox="0 0 380 380">
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="400" viewBox="0 0 380 400">
 <rect width="100%" height="100%" fill="#fafafa"/>
-<text x="190" y="30" text-anchor="middle" font-family="monospace" font-size="14">DittoBot Phase 0 Face — 20 mm (rev 2026-11-23b)</text>
-<rect x="67.5" y="67.5" width="245" height="245" rx="2.5" ry="2.5" fill="none" stroke="#333" stroke-width="2"/>
-<circle cx="190" cy="190" r="20.5" fill="none" stroke="#666" stroke-width="1.5" stroke-dasharray="4 3"/>
-<circle cx="190" cy="190" r="20" fill="none" stroke="#333" stroke-width="1.5"/>
-<text x="190" y="198" text-anchor="middle" font-size="9" fill="#666">Ø6 Nd disc + Ø8.2 pocket (blind 4.0)</text>
-<circle cx="190" cy="190" r="24.8" fill="none" stroke="#b87333" stroke-width="1" stroke-dasharray="2 2"/>
-<circle cx="190" cy="142.5" r="6" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
-<circle cx="190" cy="142.5" r="4.8" fill="#add8e6" stroke="#1a6" stroke-width="1"/>
-<text x="190" y="118" text-anchor="middle" font-size="9">spring (BeCu)</text>
-<circle cx="190" cy="237.5" r="6" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
-<circle cx="190" cy="237.5" r="4.8" fill="#add8e6" stroke="#1a6" stroke-width="1"/>
-<circle cx="142.5" cy="190" r="6" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
-<circle cx="142.5" cy="190" r="4.8" fill="#add8e6" stroke="#1a6" stroke-width="1"/>
-<circle cx="237.5" cy="190" r="6" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
-<circle cx="237.5" cy="190" r="4.8" fill="#add8e6" stroke="#1a6" stroke-width="1"/>
-<circle cx="237.5" cy="161.5" r="9.25" fill="none" stroke="#900" stroke-width="1.5"/>
-<text x="237.5" y="155.5" text-anchor="middle" font-size="8" fill="#900">pin Ø1.85</text>
-<circle cx="142.5" cy="218.5" r="9.25" fill="none" stroke="#900" stroke-width="1.5"/>
-<text x="142.5" y="212.5" text-anchor="middle" font-size="8" fill="#900">pin Ø1.85</text>
-<circle cx="190" cy="228.5" r="9.25" fill="none" stroke="#900" stroke-width="1.5"/>
-<text x="190" y="222.5" text-anchor="middle" font-size="8" fill="#900">pin Ø1.85</text>
-<circle cx="204.15" cy="155.77" r="5.5" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
-<circle cx="190" cy="143.5" r="5.5" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
-<circle cx="175.85" cy="155.77" r="5.5" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
-<circle cx="175.85" cy="224.23" r="5.5" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
-<circle cx="190" cy="236.5" r="5.5" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
-<circle cx="204.15" cy="224.23" r="5.5" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
-<circle cx="247.2" cy="132.8" r="8.5" fill="none" stroke="#1565c0" stroke-width="1.5"/>
-<circle cx="247.2" cy="247.2" r="8.5" fill="none" stroke="#1565c0" stroke-width="1.5"/>
-<circle cx="132.8" cy="132.8" r="8.5" fill="none" stroke="#1565c0" stroke-width="1.5"/>
-<circle cx="132.8" cy="247.2" r="8.5" fill="none" stroke="#1565c0" stroke-width="1.5"/>
-<rect x="61.5" y="78.5" width="6" height="223" fill="#ff9800" opacity="0.5"/>
-<rect x="312.5" y="78.5" width="6" height="223" fill="#ff9800" opacity="0.5"/>
-<rect x="78.5" y="61.5" width="223" height="6" fill="#ff9800" opacity="0.5"/>
-<rect x="78.5" y="312.5" width="223" height="6" fill="#ff9800" opacity="0.5"/>
-<rect x="82.5" y="82.5" width="215" height="215" fill="none" stroke="#ff9800" stroke-width="1" stroke-dasharray="3 2"/>
-<line x1="67.5" y1="312.5" x2="312.5" y2="312.5" stroke="#000" stroke-width="1"/>
-<line x1="67.5" y1="307.5" x2="67.5" y2="317.5" stroke="#000" stroke-width="1"/>
-<line x1="312.5" y1="307.5" x2="312.5" y2="317.5" stroke="#000" stroke-width="1"/>
-<text x="190" y="342" text-anchor="middle" font-size="11" font-weight="bold">20.00 mm</text>
-<text x="20" y="360" font-family="monospace" font-size="10">Legend: gray=spring, blue=coil OD, brown=pocket, red=pin bore, yellow=contact, blue ring=mount, orange=ridge/chamfer</text>
-<text x="20" y="374" font-family="monospace" font-size="10">Blind magnet pocket Ø8.2 x 4.0 mm deep — back face intact as heat spreader. 3 pins, 4 BeCu springs 5.00 N. Option A sliding-pin release. All dims mm.</text>
+<text x="190" y="22" text-anchor="middle" font-family="monospace" font-size="13">DittoBot Phase 0 Face — 20 mm (rev 2026-11-28-PWR-C)</text>
+<text x="190" y="36" text-anchor="middle" font-family="monospace" font-size="9" fill="#444">Scale 12.25 px/mm. Locked table geometry + proposed Rev C power pins. Not a script export (no generator in-repo).</text>
+<rect x="67.5" y="67.5" width="245" height="245" rx="3.062" ry="3.062" fill="none" stroke="#333" stroke-width="2"/>
+<circle cx="190.000" cy="190.000" r="50.225" fill="none" stroke="#666" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="190.000" cy="190.000" r="36.750" fill="none" stroke="#333" stroke-width="1.5"/>
+<text x="190" y="194" text-anchor="middle" font-size="8" fill="#666">Ø6 Nd disc + Ø8.2 pocket (blind 4.0)</text>
+<circle cx="190.000" cy="190.000" r="42.630" fill="none" stroke="#b87333" stroke-width="1" stroke-dasharray="2 2"/>
+<circle cx="190.000" cy="98.125" r="7.350" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
+<circle cx="281.875" cy="190.000" r="7.350" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
+<circle cx="98.125" cy="190.000" r="7.350" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
+<circle cx="190.000" cy="281.875" r="7.350" fill="#c0c0c0" stroke="#555" stroke-width="1"/>
+<text x="190" y="86" text-anchor="middle" font-size="8" fill="#555">spring r=7.5 (SCAD only)</text>
+<circle cx="216.683" cy="102.725" r="11.331" fill="none" stroke="#900" stroke-width="1.5"/>
+<text x="224.204" y="78.124" text-anchor="middle" font-size="7" fill="#900">pin 73°</text>
+<circle cx="107.288" cy="151.431" r="11.331" fill="none" stroke="#900" stroke-width="1.5"/>
+<text x="83.973" y="140.559" text-anchor="middle" font-size="7" fill="#900">pin 155°</text>
+<circle cx="267.395" cy="238.362" r="11.331" fill="none" stroke="#900" stroke-width="1.5"/>
+<text x="289.211" y="251.994" text-anchor="middle" font-size="7" fill="#900">pin 328°</text>
+<circle cx="239.213" cy="131.350" r="6.738" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
+<circle cx="163.814" cy="118.055" r="6.738" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
+<circle cx="114.601" cy="176.705" r="6.738" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
+<circle cx="140.787" cy="248.650" r="6.738" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
+<circle cx="216.186" cy="261.945" r="6.738" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
+<circle cx="265.399" cy="203.295" r="6.738" fill="#ffd54f" stroke="#f9a825" stroke-width="1"/>
+<circle cx="273.580" cy="150.586" r="6.125" fill="#81c784" stroke="#2e7d32" stroke-width="1"/>
+<text x="288.537" y="146.532" text-anchor="middle" font-size="7" fill="#1b5e20">IN-A</text>
+<circle cx="288.892" cy="124.064" r="6.125" fill="#81c784" stroke="#2e7d32" stroke-width="1"/>
+<text x="302.652" y="117.890" text-anchor="middle" font-size="7" fill="#1b5e20">IN-B</text>
+<circle cx="106.420" cy="229.414" r="6.125" fill="#81c784" stroke="#2e7d32" stroke-width="1"/>
+<text x="91.463" y="239.468" text-anchor="middle" font-size="7" fill="#1b5e20">OUT-A</text>
+<circle cx="91.108" cy="255.936" r="6.125" fill="#81c784" stroke="#2e7d32" stroke-width="1"/>
+<text x="77.348" y="268.110" text-anchor="middle" font-size="7" fill="#1b5e20">OUT-B</text>
+<circle cx="275.750" cy="104.250" r="10.412" fill="none" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="275.750" cy="275.750" r="10.412" fill="none" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="104.250" cy="104.250" r="10.412" fill="none" stroke="#1565c0" stroke-width="1.5"/>
+<circle cx="104.250" cy="275.750" r="10.412" fill="none" stroke="#1565c0" stroke-width="1.5"/>
+<rect x="67.5" y="67.5" width="7.350" height="245" fill="#ff9800" opacity="0.5"/>
+<rect x="305.150" y="67.5" width="7.350" height="245" fill="#ff9800" opacity="0.5"/>
+<rect x="67.5" y="67.5" width="245" height="7.350" fill="#ff9800" opacity="0.5"/>
+<rect x="67.5" y="305.150" width="245" height="7.350" fill="#ff9800" opacity="0.5"/>
+<rect x="73.625" y="73.625" width="232.750" height="232.750" fill="none" stroke="#ff9800" stroke-width="1" stroke-dasharray="3 2"/>
+<line x1="67.5" y1="320" x2="312.5" y2="320" stroke="#000" stroke-width="1"/>
+<line x1="67.5" y1="315" x2="67.5" y2="325" stroke="#000" stroke-width="1"/>
+<line x1="312.5" y1="315" x2="312.5" y2="325" stroke="#000" stroke-width="1"/>
+<text x="190" y="338" text-anchor="middle" font-size="11" font-weight="bold">20.00 mm</text>
+<text x="16" y="360" font-family="monospace" font-size="8">Legend: gray=spring (SCAD-only), blue dash=coil OD, brown dash=pocket, red=latch pin bore, yellow=data contact, green=proposed power in/out, blue ring=mount, orange=ridge 0.60 / chamfer 0.50 (table).</text>
+<text x="16" y="374" font-family="monospace" font-size="8">Locked: contacts r=6.25 at 50/110/170/230/290/350; latch r=7.45 at 73/155/328; envelope 20.00 x 20.00. Blind pocket Ø8.2 x 4.0. Option A sliding-pin release.</text>
+<text x="16" y="388" font-family="monospace" font-size="8">Proposed Rev C power: pair centers r=8.60 at 30/210 deg, pitch 2.50 mm along 60 deg. Not locked. All dims mm.</text>
 </svg>

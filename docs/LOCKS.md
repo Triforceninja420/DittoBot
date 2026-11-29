@@ -63,6 +63,21 @@ These do not relax any number above.
 
 ---
 
+## Proposed Phase 0 power tests (not locked)
+
+These are not paper locks and do not reopen the frozen list above. The lock count (18) is unchanged.
+
+Tests 6 and 7 in the frozen list are the thermal soak (1.25 A through the contact bus ≥ 10 min, 41 °C skin cap) and the 2 000 dock/undock cycles. T8–T11 do not replace them.
+
+T8–T11 are proposed in [`docs/dittobot_power_addendum_v2.txt`](dittobot_power_addendum_v2.txt) (Rev C). Pass figures in that addendum are proposed only; they are not locked bars.
+
+- **T8** — In-to-out continuity through one module (proposed).
+- **T9** — 3-module chain at 12 V / 1.25 A (proposed).
+- **T10** — 2 000 cycles on the power contacts (proposed).
+- **T11** — Power-out off at 19 % SoC, on at 21 % (proposed).
+
+---
+
 ## Explicitly not locked
 
 - V2.0 as a product

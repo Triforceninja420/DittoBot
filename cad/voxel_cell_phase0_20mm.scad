@@ -1,6 +1,6 @@
 // ====================================================================
 // Project: DittoBot / Voxel Box
-// Component: Phase 0 Face — 20 mm single-magnet latch (rev 2026-11-24)
+// Component: Phase 0 Face — 20 mm single-magnet latch (rev 2026-11-28-PWR-C)
 // Design owned by Craig. Programmable matter. Paper only until measured.
 //
 // Envelope: 20.00 x 20.00 mm, 7075-T6 (upgraded from 6061-T6), 1.00 mm nominal
@@ -8,9 +8,11 @@
 // Driver: DRV8871 (VM 6.5–45 V abs max; prefer ≤42 V from pulse bank)
 // Pins: 3x hardened steel, Ø1.80 mm, bore Ø1.85 mm, 3.0 mm engagement
 //        + 0.25 mm undercut barb at 1.5 mm depth for mechanical interlock
+//        Positions: r=7.45 mm at 73/155/328 deg (locked table / PHASE0.md)
 // Springs: 4x non-magnetic phosphor-bronze or BeCu, 0.25 N/mm each
 //          (1.0 N/mm total), 5 mm preload → 5.00 N seating force
-// Contacts: 6x pogo/leaf on hex ring r=3.50 mm
+// Contacts: 6x pogo on ring r=6.25 mm at 50/110/170/230/290/350 (locked table)
+// Power pogos (PROPOSED Rev C, not locked): in pair + out pair, see below
 // Corner mounts: 4x Ø1.70 mm at (±7.00, ±7.00)
 // Capture: ±2.00 mm lateral, ±6-7 deg, chamfer 1.0 mm + side ridges 1.0x1.0 mm
 // Tolerance budget: 0.42 mm approach placement at 1-sigma
@@ -29,6 +31,13 @@
 // Units: mm. Origin at face center, Z out of docking face.
 // Render: F6. Export STL for fab. Do not mix with 25 mm cell numbers.
 // Magnet pocket: BLIND 4.0 mm deep (not through) — heat spreader back intact.
+//
+// Rev C (2026-11-28): contact ring and latch pin positions corrected to the
+// locked dimension table / PHASE0.md (were r=3.50 at 30/90/150/210/270/330
+// and pin1=[2.5,1.5], pin2=[-2.5,-1.5], pin3=[0,-3.0]). Capture chamfer
+// and ridge values are left as in this SCAD; see the DISCREPANCY note in
+// cad/DittoBot_Phase0_FacePlate_Dimensions.txt. Proposed power-in / power-out
+// pairs added; they fit on the locked 20 x 20 mm square. Not locked.
 // ====================================================================
 
 $fn = 64;
@@ -51,10 +60,11 @@ coil_wind_h = magnet_h + 2 * coil_wire_d;
 pin_d = 1.80;
 pin_bore = 1.85;
 pin_engagement = 3.0;
-// 3 pins: pair + third opposite
-pin1 = [2.5, 1.5];
-pin2 = [-2.5, -1.5];
-pin3 = [0, -3.0];
+// 3 pins at locked table / PHASE0.md positions (r 7.45 at 73/155/328 deg).
+// Rev C doc-consistency fix: the previous SCAD values pin1=[2.5,1.5],
+// pin2=[-2.5,-1.5], pin3=[0,-3.0] did not match that lock.
+pin_r = 7.45;
+pin_angles = [73, 155, 328];
 
 // Interlock barb (mechanical retention backup)
 barb_depth = 0.25;      // undercut below pin OD
@@ -76,9 +86,25 @@ spring_k = 0.25; // N/mm per spring; 4 springs = 1.0 N/mm total
 spring_preload = 5.0; // mm → 5.00 N seating force
 spring_r = 7.5; // cardinal placement radius
 
-contact_ring_r = 3.50;
+// Locked table / PHASE0.md (Rev C: was r=3.50 at 30/90/150/210/270/330).
+contact_ring_r = 6.25;
 contact_hole_d = 1.10;
-contact_angles = [30, 90, 150, 210, 270, 330];
+contact_angles = [50, 110, 170, 230, 290, 350];
+
+// Proposed power-in + power-out pairs (Rev C, not locked).
+// Four Ø1.0 mm pogos fit on the locked 20 x 20 mm square with:
+//   center r >= 6.25 + 0.55 + 0.50 = 7.30 mm (outside the 6-pogo ring holes)
+//   keep-out >= 1.50 mm from latch pin bores
+//     (center-to-center >= 1.50 + 1.85/2 + 0.50 = 2.925 mm)
+//   |x|, |y| <= 10.00 - 0.50 = 9.50 mm (inside the square).
+// Pair centers at r=8.60 mm, 30 deg and 210 deg (180 deg symmetry).
+// Pitch 2.50 mm along 60 deg. See docs/dittobot_power_addendum_v2.txt Rev C.
+power_pogo_d = 1.00;
+power_hole_d = 1.10; // same hole convention as the data contacts
+power_pair_r = 8.60;
+power_pair_angles = [30, 210];
+power_pitch = 2.50;
+power_pitch_angle = 60;
 
 mount_d = 1.70;
 mount_pos = 7.00;
@@ -122,6 +148,8 @@ module pin_bore_hole() {
     cylinder(d=pin_bore, h=plate_t+1, center=true);
 }
 
+function pin_xy(angle) = [pin_r*cos(angle), pin_r*sin(angle)];
+
 // Dust-shield groove: annular recess around bore, plus proud lip
 module dust_shield_groove() {
     // recessed groove
@@ -142,10 +170,21 @@ module spring() {
     cylinder(d=1.2, h=2.0, center=true);
 }
 
-// ---------- Contacts (6 on hex ring) ----------
+// ---------- Contacts (6 on locked ring) ----------
 module contact_hole(angle) {
     translate([contact_ring_r*cos(angle), contact_ring_r*sin(angle), 0])
     cylinder(d=contact_hole_d, h=plate_t+1, center=true);
+}
+
+// ---------- Proposed power pogos (Rev C) ----------
+module power_hole(pair_angle, side) {
+    // side = +1 or -1 along the pitch axis
+    cx = power_pair_r * cos(pair_angle);
+    cy = power_pair_r * sin(pair_angle);
+    dx = (power_pitch/2) * cos(power_pitch_angle);
+    dy = (power_pitch/2) * sin(power_pitch_angle);
+    translate([cx + side*dx, cy + side*dy, 0])
+    cylinder(d=power_hole_d, h=plate_t+1, center=true);
 }
 
 // ---------- Corner mounts (4) ----------
@@ -187,19 +226,20 @@ difference() {
         seating_spring_proxy();
         capture_features();
         // dust-shield grooves + lips around each pin bore (on docking face, +Z)
-        translate([pin1[0], pin1[1], plate_t/2]) dust_shield_groove();
-        translate([pin2[0], pin2[1], plate_t/2]) dust_shield_groove();
-        translate([pin3[0], pin3[1], plate_t/2]) dust_shield_groove();
+        for (a = pin_angles)
+            translate([pin_xy(a)[0], pin_xy(a)[1], plate_t/2]) dust_shield_groove();
         // wiper blade on mating face
         wiper_blade();
     }
     magnet_pocket();
-    // pin bores (3) — pair + third opposite
-    translate([pin1[0], pin1[1], 0]) pin_bore_hole();
-    translate([pin2[0], pin2[1], 0]) pin_bore_hole();
-    translate([pin3[0], pin3[1], 0]) pin_bore_hole();
-    // contact holes
+    // pin bores (3) — locked r=7.45 at 73/155/328
+    for (a = pin_angles)
+        translate([pin_xy(a)[0], pin_xy(a)[1], 0]) pin_bore_hole();
+    // contact holes (locked ring)
     for (a = contact_angles) contact_hole(a);
+    // proposed power-in / power-out holes (Rev C)
+    for (a = power_pair_angles)
+        for (s = [-1, 1]) power_hole(a, s);
     // corner mounts
     mount_hole(mount_pos, mount_pos);
     mount_hole(mount_pos, -mount_pos);
