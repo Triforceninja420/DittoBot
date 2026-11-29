@@ -113,8 +113,8 @@ Pin bores: drill 0.05 mm oversize with ream-to-fit option.
 
 - **NTC** on A0, beta 3950, 10k pull-up to 3.3 V. Optional **TMP117** on
   I2C (addr 0x48) — set `USE_TMP117 = true` if populated.
-- **Threshold:** 60 °C with 5 °C hysteresis. Above threshold → thermal latch,
-  `ERR_THERMAL` flag, pulses refused until cooled below 55 °C.
+- **Threshold:** 41 °C with 5 °C hysteresis. Above threshold → thermal latch,
+  `ERR_THERMAL` flag, pulses refused until cooled below 36 °C.
 - **Pulse limit:** 20 consecutive pulses before forced 5 s cooldown.
 - **Current sense:** optional INA219 (addr 0x40). Above 3.6 A (DRV8871 peak
   rating) → `ERR_CURRENT`.

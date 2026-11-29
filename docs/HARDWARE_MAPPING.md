@@ -167,3 +167,35 @@ The 25 mm cell coil is sized for **release**, not hold. Hold current after switc
 | Result | all-pass 98.04 %, T3 99.30 %, 702 fails | — | Locked; hardware must reproduce these input distributions to claim them | Fill MEASUREMENT_CARD |
 
 Simulation numbers are the bar, not the credit.
+
+---
+
+## 7. Open hardware issues (XIAO RP2040 GPIO)
+
+Not a lock, and not a pin reassignment. These are firmware-versus-board facts recorded 2026-11-28. The firmware is not changed here.
+
+### GPIO 5 — data contact index 3 is not pinned out
+
+`firmware/pulse_driver.cpp` declares `PIN_CONTACT[6] = {2, 3, 4, 5, 6, 7}` for the six data pogos, so contact index 3 (the fourth data contact) is **GPIO 5**. The Seeed XIAO RP2040 does not bring GPIO 5 out to a pad. In the Earle Philhower arduino-pico variant `variants/seeed_xiao_rp2040/pins_arduino.h`, the exposed pads are GPIO **0–4, 6, 7, and 26–29** (D0–D10 map to 26, 27, 28, 29, 6, 7, 0, 1, 2, 4, 3 — there is no 5). That contact line cannot be wired as-is.
+
+This file does **not** reassign GPIO 5. A fix needs a different MCU or a board revision. GPIO 29 is the only spare pad on the current board, and it is already reserved in the Rev C firmware flag (`DITTOBOT_REV_C_POWER`, default off) as a spare / fuse-status or power-out sense line. It is not a drop-in substitute committed here.
+
+### GPIO 6 and 7 — default I2C overlaps data contacts
+
+On this board, `Wire` is **i2c1** with default **SDA = GPIO 6** and **SCL = GPIO 7** (same `pins_arduino.h`; `bom/bom_netlist.txt` nets `FACE_SDA` / `FACE_SCL`). Those pins are also data contact indices 4 and 5. Optional TMP117 and INA219, if enabled (`USE_TMP117` / `USE_INA219`, both default `false`), use `Wire` and would share those data-contact pins.
+
+The RP2040 I2C controllers can be remapped, but only onto specific GPIO pairs. The Earle Philhower arduino-pico **6.4.0** core — the same core already cited in [`docs/PUBLIC_ARTICLE.md`](PUBLIC_ARTICLE.md) — documents this in `docs/wire.rst` (call `Wire.setSDA` / `Wire.setSCL` before `begin()`, and only pins labeled for that I2C block are legal) and enforces it in `libraries/Wire/src/Wire.cpp` (`setSDA` / `setSCL` `valid[]` tables). The RP2040 (`#else`, non-RP2350B) tables in that 6.4.0 file are:
+
+- I2C0 SDA: 0, 4, 8, 12, 16, 20, 24, 28; SCL: 1, 5, 9, 13, 17, 21, 25, 29
+- I2C1 SDA: 2, 6, 10, 14, 18, 22, 26; SCL: 3, 7, 11, 15, 19, 23, 27
+
+On the XIAO, `Wire` is I2C1 and `Wire1` is I2C0, but `Wire1` defaults to pin 31, which is not pinned out. Remapping in software is still possible.
+
+Practical pairs on the pads this board actually exposes (0–4, 6, 7, 26–29):
+
+- **I2C1 (`Wire`):** every legal pair uses some of GPIO 2, 3, 6, 7, 26, 27 — already data contacts, the NTC on A0 (GPIO 26), or Rev C `PWR_IN_SENSE` (GPIO 27).
+- **I2C0 (`Wire1`):** the only pair that avoids the data contacts, the DRV8871 (GPIO 0/1), and the NTC is **GPIO 28 (SDA) + GPIO 29 (SCL)**. Those pads are free only while Rev C is off. With Rev C on, 28 is `PWR_OUT_EN` and 29 is the reserved spare.
+
+The sensors are optional and default off, so the clash only matters if they are fitted. With Rev C on, there is no free legal pair on this board. This file does not reassign GPIO 6 or 7. The practical fix is the same board revision (or a different MCU) already needed for GPIO 5.
+
+Sources for the remap facts: arduino-pico 6.4.0 [`docs/wire.rst`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/docs/wire.rst), [`libraries/Wire/src/Wire.cpp`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/libraries/Wire/src/Wire.cpp) (`setSDA` / `setSCL`), and [`variants/seeed_xiao_rp2040/pins_arduino.h`](https://github.com/earlephilhower/arduino-pico/blob/6.4.0/variants/seeed_xiao_rp2040/pins_arduino.h).
