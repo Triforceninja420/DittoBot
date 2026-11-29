@@ -121,9 +121,6 @@ Rev 2026-11-23b retired the cams: Phase 0 release is now the Option A sliding-pi
 - Keep-out ≥ 1.50 mm from magnet pocket edge and pin bores
 - Wipe 0.30–0.50 mm
 
-The Phase 0 face bus is 12 V at 1.25 A, consistent with `PHASE1.md`, `DESIGN.md`, and `POWER_ARCHITECTURE.md`.
-The face carries a proposed power-in and power-out pogo pair (`docs/dittobot_power_addendum_v3.txt`) alongside the data contacts.
-
 ### Capture
 
 - Lateral ±2.00 mm, angular ±6–7°
@@ -135,6 +132,42 @@ Approach placement: 0.42 mm at 1-sigma (HARDWARE_MAPPING §1.2, contributor A).
 Gates: T3 lat 1.5 mm, vel 0.5 m/s, spring 5.00 N, shear bar 40 N, all-pass 98.04%.
 
 Mass: 9.2 g module. Thermal < 1.5 K at 0.44 W pulse-duty. Cycles: 2 000 dock/undock.
+
+
+## Electrical
+
+A short subsection so the Phase 1 inheritance row that cites a "`docs/PHASE0.md` electrical section" has a heading to resolve. It does not retune locked mechanical numbers, and it does not invent a new contact assignment.
+
+### Face bus and protection
+
+- The Phase 0 face bus is **12 V at 1.25 A**, consistent with `PHASE1.md`, `DESIGN.md`, and [`docs/dittobot/POWER_ARCHITECTURE.md`](dittobot/POWER_ARCHITECTURE.md).
+- A **3.0 A** auto-reset polyfuse per module is headroom above that 1.25 A operating current, not a 3.0 A operating rating ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt) §3, proposed Rev C).
+- The **36–48 V pulse bank is never on any face contact** ([LOCKS.md](LOCKS.md), [PHASE1.md §4.2](PHASE1.md#42-voltage-and-current-limits), `firmware/pulse_driver.cpp`).
+
+### Six data pogo contacts
+
+`firmware/pulse_driver.cpp` reads the six data pogos on **GPIO 2–7**, active low when mated. That is presence detection, not a power path.
+
+Two open hardware issues are flagged in [`docs/SWEEP_NOTES.md`](SWEEP_NOTES.md) and are not fixed here: GPIO 5 (contact index 3) is not pinned out on the XIAO RP2040, and GPIO 6 and 7 are also the board's default I2C `Wire` pins (`FACE_SDA` / `FACE_SCL` in `bom/bom_netlist.txt`).
+
+`PHASE1.md` cites this section for a contact assignment (pogo 1, 2 = +12 V; 3, 4 = GND; 5 = 12 V sense; 6 = spare / AGND sense), a 1.5 A bus fuse, an INA219 shunt, and TMP117 + NTC. The assignment and the 1.5 A fuse stay as Phase 1 states them; they are not adopted here as locked Phase 0 values and are not retuned. Optional TMP117 (I2C 0x48) and INA219 (I2C 0x40), and the NTC on A0, are already described in `firmware/pulse_driver.cpp` and [`docs/FIRST_ARTICLE.md`](FIRST_ARTICLE.md).
+
+### Four proposed power pins (Rev C)
+
+Pending formal approval ([`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt)): a power-in pair and a power-out pair, 1.0 mm pins at 2.5 mm pitch, pair centers r = 8.60 mm at 30° and 210°. Firmware support is compiled only with `-DDITTOBOT_REV_C_POWER` (default off): GPIO 27 (A1) sense through an assumed divider, GPIO 28 (A2) load-switch enable, GPIO 29 (A3) spare. The 12 V / 1.25 A bus must not go directly into a 3.3 V GPIO. The divider, load switch, and related hardware are assumed / not specified in the repo.
+
+### Soft-dock and hard-lock electrical behavior (quoted only)
+
+Nothing new is added here.
+
+- Mechanical gates remain as in [Success tests (locked)](#success-tests-locked): soft-dock ≥ 90 % at ≤ 2.5 mm / ±7°; hard-lock ≥ 95 % with all three pins seated.
+- Firmware face states (`firmware/pulse_driver.cpp`, `face_update`): `FACE_IDLE` → `FACE_SOFT_DOCK` when any of the six data contacts is seated; `FACE_SOFT_DOCK` → `FACE_HARD_LOCK` when the contact mask is `0x3F` (all six); `FACE_HARD_LOCK` → `FACE_POWERED` (the source comment says the 3-pin latch engages here on Phase 0, then "Presence probe on pogo 5, then power-up"); `FACE_POWERED` → `FACE_IDLE` when all six data contacts read open. `FACE_ERROR` is entered on any error flag.
+- [`docs/dittobot/TEST_RIG.md`](dittobot/TEST_RIG.md): 12 V is applied to the contact bus for the soak **only after lock**.
+- With `-DDITTOBOT_REV_C_POWER`, power-out is enabled only while `face_state == FACE_POWERED` unless that interlock is overridden at build time.
+
+### Power architecture
+
+Detailed options and inheritance live in [`docs/dittobot/POWER_ARCHITECTURE.md`](dittobot/POWER_ARCHITECTURE.md). This subsection does not replace that paper.
 
 ---
 

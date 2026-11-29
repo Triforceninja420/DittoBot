@@ -35,6 +35,8 @@ contacts, and thermal on hardware. Not a cube. Not a swarm.
 | Thermal | < 1.5 K rise at 0.44 W pulse-duty |
 | Cycles | 2 000 dock/undock locked; 3 000 stretch goal (epoxy-dependent) |
 
+**First coupon and the four proposed power pins.** Recommend **YES**: the first Phase 0 coupon should include the four proposed Rev C power pins (power-in pair and power-out pair, [`docs/dittobot_power_addendum_v3.txt`](dittobot_power_addendum_v3.txt)) so proposed tests T8–T11 can actually be run. This is a recommendation, not a lock, and final inclusion is pending formal Rev C approval. Locked gates 1–7 do not depend on those pins.
+
 ### 25 mm cell
 
 One cubic cell per `cad/voxel_cell.scad`:

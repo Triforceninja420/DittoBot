@@ -68,7 +68,7 @@ Keep the two rails separate. [LOCKS.md](../LOCKS.md): pulse bank and face bus st
 - Pogo 5: 12 V sense
 - Pogo 6: data (or spare / AGND sense on the Phase 0 assignment Phase 1 cites)
 
-PHASE1 notes that it points at a “PHASE0.md electrical section” for that assignment; the current [PHASE0.md](../PHASE0.md) file specifies pogo **geometry** and the contact-bus soak, and does not itself contain that electrical table. Use the assignment as Phase 1 states it, and do not put pulse-bank or coil voltage on any face contact.
+PHASE1 points at a “PHASE0.md electrical section” for that assignment. That section now exists as [PHASE0.md — Electrical](../PHASE0.md#electrical). It records the 12 V / 1.25 A bus and the proposed Rev C power pins. The pogo 1–6 assignment and the 1.5 A fuse remain as Phase 1 states them, and are not retuned there. Do not put pulse-bank or coil voltage on any face contact.
 
 Suggested fixture hookup (paper, not a new lock):
 
@@ -81,6 +81,21 @@ Suggested fixture hookup (paper, not a new lock):
 Power is off before any pin moves ([PHASE1.md](../PHASE1.md) undock rule, reused as a pattern, not rewritten).
 
 ---
+
+## Proposed Rev C power receptacles (fixture)
+
+Proposed, pending formal Rev C approval ([`docs/dittobot_power_addendum_v3.txt`](../dittobot_power_addendum_v3.txt)). This is not a locked Phase 0 gate and it does not change T1–T7.
+
+The face partner or fixture plate should present **four power receptacles** so it can mate with the article's four proposed power pins (power-in pair and power-out pair). Use mating targets from the same supplier family as the comparable article pins in [BILL_OF_MATERIALS.md](BILL_OF_MATERIALS.md) (Mill-Max-style flat-face targets). Part numbers are **TBD**; final selection waits on Rev C approval. Prices are not invented here.
+
+Place the four targets to mate the article pins in addendum v3. Pair centers r = 8.60 mm at 30° and 210°; pitch 2.50 mm along 60°. Article-side coordinates, origin at face center, mm:
+
+- IN-A (6.8228, 3.2175), IN-B (8.0728, 5.3825)
+- OUT-A (−6.8228, −3.2175), OUT-B (−8.0728, −5.3825)
+
+A facing fixture must be **mirrored** so that the article's OUT pair mates the fixture's IN pair, and the article's IN pair mates the fixture's OUT pair, per addendum v3 §4 (“A docked to B: A's out mates B's in”). The fixture-local coordinates are that facing-mirror of the article positions, not a second copy of the same local coordinates. The exact mirror depends on the fixture's flip axis; this file does not invent a matrix.
+
+Wire the fixture power receptacles to the **12 V / 1.25 A** bench supply through the module polyfuse (3.0 A is headroom, not an operating rating). The **pulse bank never connects to them**, or to any other face contact.
 
 ## Mapping Craig's T1–T5 to the repo
 
