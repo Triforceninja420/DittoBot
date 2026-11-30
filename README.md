@@ -11,7 +11,7 @@ The **25 mm cell** is the main design. **Phase 0** is a separate **20 × 20 mm**
 
 ![Voxel Render](Voxel_Render.jpg)
 
-## Current state (2026-11-28)
+## Current state (2026-11-29)
 
 This repository is paper, simulation, and unflashed firmware. No first coupon has been measured on a bench. Locked numbers live in [`docs/LOCKS.md`](docs/LOCKS.md) (**18** paper locks: 9 hardware / stack rules + 9 companion gates). The notes below do not invent a part number or a measured result.
 
@@ -125,6 +125,7 @@ All current design sources live in `docs/`. Historical wording-sweep notes are i
 | [dittobot/MODES.md](docs/dittobot/MODES.md) | Conceptual swarm feature modes: Marble (collapse/expand), Repair (cannibalize/salvage), Beacon (ping convergence). Not Phase 0 work. |
 | [POST_2040_OUTLOOK.md](docs/POST_2040_OUTLOOK.md) | Scale-change modes (speculative) |
 | [COMMUNITY_ENHANCEMENT_SUITES.md](docs/COMMUNITY_ENHANCEMENT_SUITES.md) | Optional zero-impact suites |
+| [dittobot/specs/pleasure-mode.md](docs/dittobot/specs/pleasure-mode.md) | Pleasure Mode paper spec: configurable partner interface (human / stylized / furry profiles) on soft-companion density. Soft safety skin + 35 N interrupt mandatory. Paper until measured. |
 
 ## Re-runnable sims
 

@@ -1,13 +1,13 @@
 # DittoBot per-mode paper specs
 
 Design owner: Craig.
-Date: 2026-11-27.
-Version: v0.2
+Date: 2026-11-29.
+Version: v0.3
 Status: index of paper / conceptual specs. Does not change the locked 25 mm cell core, Phase 0 locks, or existing Phase 1 docking criteria.
 
 This folder holds one paper spec per mode or capability that did not already have its own dedicated document. Each spec inherits the locked 25 mm cell core unchanged (Ø8.2 × 4.0 mm pocket, Nd disc Ø6.0 × 2–3 mm hold, DRV8871 pulse-only), and links back to its parent. Test gates are cited only where the repo already defines them. Anything else is TBD, no pass bar set. Assumptions are labeled modeled, not measured.
 
-Numbered phases are indexed in [PHASES.md](../PHASES.md): Phase 0 (one face, [PHASE0.md](../../PHASE0.md)), Phase 1 (two-module dock plus scheduled Marble, [PHASE1.md](../../PHASE1.md)), Phase 2 (four-module lattice demos), Phase 3 (60–200 module field trial), and Phase 4 (post-2040 / V2.0 territory). Phase 5+ is not defined yet. The 27 non-Marble specs in this folder remain v0.2 with Status labels unchanged; any reassignment against Phase 2 is a separate decision and is not made here. Marble Mode remains v0.1 / Phase 1 ready (scheduled, not tested).
+Numbered phases are indexed in [PHASES.md](../PHASES.md): Phase 0 (one face, [PHASE0.md](../../PHASE0.md)), Phase 1 (two-module dock plus scheduled Marble, [PHASE1.md](../../PHASE1.md)), Phase 2 (four-module lattice demos), Phase 3 (60–200 module field trial), and Phase 4 (post-2040 / V2.0 territory). Phase 5+ is not defined yet. The 28 non-Marble specs in this folder remain with Status labels unchanged; any reassignment against Phase 2 is a separate decision and is not made here. Marble Mode remains v0.1 / Phase 1 ready (scheduled, not tested).
 
 Paper until measured. Credit follows data.
 
@@ -46,6 +46,7 @@ Conceptual v0.1 papers in [docs/dittobot/](../). They are not per-mode specs in 
 | [exoskeleton.md](exoskeleton.md) | paper spec (phase unassigned) |
 | [armored-shell.md](armored-shell.md) | paper spec (phase unassigned) |
 | [soft-companion.md](soft-companion.md) | paper spec (phase unassigned) |
+| [pleasure-mode.md](pleasure-mode.md) | paper spec (phase unassigned) |
 | [vehicle-rideable.md](vehicle-rideable.md) | paper spec (phase unassigned) |
 | [habitat-shelter.md](habitat-shelter.md) | paper spec (phase unassigned) |
 
@@ -87,7 +88,7 @@ These parent entries are mostly one-line listings. The paper specs record the li
 
 ### Companion, tool, and specialty modes (parent: [COMPANION_TOOL_MODES.md](../COMPANION_TOOL_MODES.md))
 
-Conceptual v0.1 catalog — one-to-two-sentence entries, not per-mode paper specs in this folder. EX-MOD and BAR-MOD stay on their existing docs above. Every mode in that file is conceptual: no phase assigned, no pass bars.
+Conceptual catalog — one-to-two-sentence entries, not per-mode paper specs in this folder (except pleasure-mode, which now has its own paper spec). EX-MOD and BAR-MOD stay on their existing docs above. Every mode in that file is conceptual: no phase assigned, no pass bars.
 
 ## Locked core (unchanged)
 
