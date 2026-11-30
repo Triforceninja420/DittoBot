@@ -1,8 +1,8 @@
 # Companion, Tool, and Specialty Modes
 
 Design owner: Craig.
-Date: 2026-11-27.
-Version: v0.1
+Date: 2026-11-29.
+Version: v0.2
 Status: **conceptual** for every mode in this file. No phase is assigned. No pass bars are set.
 
 Do not confuse this file with:
@@ -75,6 +75,10 @@ Follows you around the house, learns routes, and comes when called. No sensing i
 ### Partner mode
 
 Not a toy, not a tool, just something that's there. No sensing is validated; this stays conceptual.
+
+### Pleasure mode
+
+Forms configurable internal volumes, ridges, undulating surfaces, and low-force gripping zones on human-proximate faces. Supports multiple partner profiles (human, stylized, or furry/non-human) as pure configuration data. Uses the soft-companion density and flight-suit wearable geometry. Soft safety skin and 35 N interrupt remain mandatory. Conceptual only; see [specs/pleasure-mode.md](specs/pleasure-mode.md).
 
 ---
 

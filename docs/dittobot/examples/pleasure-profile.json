@@ -1,0 +1,42 @@
+{
+  "profile_id": "pleasure_mode_v0_1",
+  "name": "Default Partner",
+  "type": "pleasure",
+  "base_mode": "soft_companion",
+  "wearable": true,
+  "force_limit_n": 35,
+  "soft_skin_required": true,
+  "thermal_bias_c": 1.5,
+  "patterns": [
+    {
+      "id": "slow_build",
+      "type": "pulse_train",
+      "cycle_s": 4.0,
+      "amplitude": 0.6,
+      "repeat": true
+    },
+    {
+      "id": "rolling_wave",
+      "type": "sequential_faces",
+      "speed_faces_per_s": 2.5,
+      "direction": "proximal_to_distal"
+    },
+    {
+      "id": "finish_pulse",
+      "type": "grip_release",
+      "peak_force_fraction": 0.8,
+      "hold_s": 1.2,
+      "release_s": 0.8
+    }
+  ],
+  "partner_profile": {
+    "class": "furry",
+    "texture": "short_fur",
+    "features": ["muzzle_stub", "ear_volumes", "tail_loop", "paw_edge_rounding"],
+    "ridge_spacing_mm": 8,
+    "tightness_curve": "gradual",
+    "notes": "All geometry is profile data only. Cell core unchanged."
+  },
+  "local_learning": true,
+  "export_allowed": false
+}

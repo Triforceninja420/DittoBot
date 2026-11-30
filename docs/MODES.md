@@ -1,7 +1,7 @@
 # Application Modes — Inheritance Path
 
 Design owner: Craig.  
-Date: 2026-11-26.  
+Date: 2026-11-29.  
 Status: speculative inheritance roadmap for v5+. Does not change current baseline geometry, Phase 0 locks, or measurement cards.
 
 All modes inherit the 25 mm cell (Nd disc Ø6.0 × 2–3 mm hold, coil release-only, axial pin hard-lock, full cavity potting, face coatings, pulse-only). They add specialized faces, density behaviors, or power paths on top. Dock compatibility with earlier cells is preserved where possible. Paper until measured. Credit follows the measurement.
@@ -47,6 +47,7 @@ Sparse, low-force lattice that drapes or wraps instead of forming a rigid shell.
 
 - Structure: low packing density, compliant docking, and mandatory soft safety skin on all human-proximate faces. 35 N human-contact interrupt stays active.
 - Behavior: can follow body motion with minimal resistance, carry small specialized modules (sensors, low-power effectors, or light energy cells), or form temporary soft supports. Still uses the same pin hard-lock for any higher-load moments.
+- Optional pleasure-mode layer (see [dittobot/specs/pleasure-mode.md](dittobot/specs/pleasure-mode.md)): configurable partner interface on the same sparse lattice. Does not change density rules, soft safety skin, or the 35 N interrupt.
 - Power: baseline bus only. Thermal and safe-reserve rules unchanged.
 - Status: paper. Soft-skin and interrupt behavior already sketched in the community suites and post-2040 outlook; this mode just makes the wearable sparse configuration explicit.
 
