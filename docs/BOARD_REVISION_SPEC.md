@@ -43,9 +43,9 @@ The same wiki table has a Plus column: **D19 = GPIO5** is listed as "Plus-only e
 
 Wiki I2C naming vs. the RP2040: the wiki labels D4/D5 "SDA0 / SCL0" and "I2C0". The RP2040 function-select table assigns **I2C1 SDA / I2C1 SCL** to GPIO 6 / 7 (see §2.2). That is a documentation name clash, not a second pin map. The hardware mux is I2C1. Flagged, not guessed.
 
-**Raspberry Pi Pico**, official [Pico Datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (curl 200, 2026-11-28; Release 22, build date 19/11/2026) and official [Pico Rev3 pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) (curl 200). Mechanical specification: a **51 × 21 mm**, 1 mm thick, 40-pin DIP-style PCB exposing **26** multi-function 3.3 V GPIO. §2.1 lists the GPIOs used for internal board functions as **GPIO 29** (ADC3, VSYS/3), **GPIO 25** (user LED), **GPIO 24** (VBUS sense), and **GPIO 23** (SMPS power-save). The remaining user GPIOs on the 40-pin edge are therefore **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official pinout diagram labels **GP5 on physical pin 7** (left edge, USB at the top; pin 1 = GP0, pin 6 = GP4, pin 7 = GP5, pin 9 = GP6, pin 10 = GP7).
+**Raspberry Pi Pico**, official [Pico Datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (curl 200, 2026-11-28; Release 22, build date 19/11/2026) and official [Pico Rev3 pinout](https://datasheets.raspberrypi.com/Pico-R3-A4-Pinout.pdf) (curl 200). Mechanical specification: a **51 × 21 mm**, 1 mm thick, 40-pin DIP-style PCB exposing **26** multi-function 3.3 V GPIO. §2.1 lists the GPIOs used for internal board functions as **GPIO 29** (ADC3, VSYS/3), **GPIO 25** (user LED), **GPIO 24** (VBUS sense), and **GPIO 23** (SMPS power-save). The remaining user GPIOs on the 40-pin edge are therefore **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official pinout diagram labels **GP5 on physical pin 7** (left edge, USB at the top; pin 1 = GP0, pin 6 = GP4, pin 7 = GP5, pin 9 = GP6, pin 10 = GP7).
 
-**Raspberry Pi Pico W**, official [Pico W Datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (curl 200; Release 8, build date 19/11/2026) and official [Pico W pinout](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (curl 200). Mechanical specification: **51 mm × 21 mm × 1 mm**. §2.1 internal functions: **GPIO 29** (wireless SPI CLK / ADC3 VSYS/3), **GPIO 25** (wireless SPI CS), **GPIO 24** (wireless SPI data/IRQ), **GPIO 23** (wireless power-on). User GPIOs on the 40-pin edge are again **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official Pico W pinout diagram also labels **GP5 on physical pin 7**.
+**Raspberry Pi Pico W**, official [Pico W Datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (curl 200; Release 8, build date 19/11/2026) and official [Pico W pinout](https://datasheets.raspberrypi.com/picow/pico-w-pinout.pdf) (curl 200). Mechanical specification: 51 mm × 21 mm × 1 mm. §2.1 internal functions: **GPIO 29** (wireless SPI CLK / ADC3 VSYS/3), **GPIO 25** (wireless SPI CS), **GPIO 24** (wireless SPI data/IRQ), **GPIO 23** (wireless power-on). User GPIOs on the 40-pin edge are again **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official Pico W pinout diagram also labels **GP5 on physical pin 7**.
 
 RP2040 I/O on all of these boards is **3.3 V**. The 12 V / 1.25 A face bus must not be wired to a GPIO (firmware Rev C comment; [`PHASE0.md`](PHASE0.md)).
 
@@ -170,3 +170,48 @@ No new limits are invented here. Open items stay open.
 | Pulse bank | **36–48 V**, **never on any face contact**. Coil pulse is from the local bank, not the face bus. Bank recharge ≤ 0.25 A, counted inside 1.25 A. | firmware; PHASE0 |
 
 [CONTINUED IN NEXT PART]
+
+---
+
+## 7. Physical kill switch net (safety-hardening spec)
+
+Status: **NET SPEC** (2026-11-29, Decided by Craig Ralls). Hardware interlock from docs/dittobot/specs/safety-hardening.md §6. This section documents the board-level net only; no part numbers are selected and no locked Phase 0 number changes.
+
+### 7.1 Role
+
+A normally-closed (NC), break-to-open switch wired in series on the pulse-bank feed to the DRV8871 VM pin. Pressing it opens the rail and the bank goes dead regardless of MCU state, firmware state, app state, profile, or serial command. It is the last line of defense: it assumes the MCU, the firmware watchdog, the dual-channel interrupt, and every software safety layer are all lying or dead. No software path can restore it.
+
+### 7.2 Placement
+
+- Mounted on the exterior of the 25 mm cell or on the carrier, reachable without opening the assembly, labeled and colored for identification by touch in low light.
+- Electrically in series with the 36–48 V pulse-bank feed upstream of DRV8871 VM, so that even a stuck-high GPIO cannot energize the coil.
+- Silkscreen: **KILL** (or E-STOP) with the standard emergency-stop symbol.
+- Optional bleed resistor across the switch contacts to discharge residual bank voltage after open (value TBD with the first layout pass).
+- Sits outside the 12 V face bus, outside the data pogos, and outside GPIO 0–29. It is a power-rail component, not a logic signal.
+
+### 7.3 Requirements
+
+- Rated for the pulse-bank voltage (36–48 V) with margin; a 60 V part is the floor.
+- Simple SPST break action; debounce is unnecessary because the action is fail-safe in either direction.
+- Survives the same environmental range as the board (−20 to 70 °C).
+- Current rating sized to pulse-bank recharge ≤ 0.25 A continuous plus pulse peaks.
+
+### 7.4 What it does not do
+
+- It does not replace the 35 N interrupt, the soft safety skin, or the thermal governor. Those handle normal operation; the kill switch handles the case where normal operation has already failed.
+- It does not disconnect the 12 V face bus. Face-bus isolation remains the load-switch / eFuse / polyfuse path in §3.2.
+- Tripping KILL does not affect the 12 V face bus or logic rails; modules stay docked and communicating, only the coil drive is cut.
+
+### 7.5 Test gates
+
+- **T-KILL-1:** With the pulse bank charged and the DRV8871 commanded on via serial, opening KILL must drop VM to zero within one switching cycle and hold zero with no firmware action.
+- **T-KILL-2:** After KILL is opened and restored, the pulse bank must not re-energize until an explicit operator re-arm (power cycle or serial `r` after manual restore). Firmware `r` clears software error flags only; it does not re-energize the bank through this net.
+
+### 7.6 Open items
+
+- Switch PN: TBD.
+- Exact series location (VM feed vs coil side): TBD, to be decided with the first Rev C layout pass.
+- Whether a second, redundant kill switch is added on the opposite face: TBD.
+- Bleed-resistor value: TBD.
+
+Paper until a part is chosen and a net is routed. Credit follows the measurement.
