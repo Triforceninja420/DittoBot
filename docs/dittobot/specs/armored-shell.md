@@ -4,8 +4,8 @@ Design owner: Craig.
 Date: 2026-11-27.
 Version: v0.2
 Status: **paper spec**
-Phase: unassigned, would require new assumptions: a numbered phase after Phase 1. The parent places this as a v5+ speculative inheritance roadmap; v5+ is a version-ladder label ([DESIGN.md](../../DESIGN.md) §3, current baseline is v4), not a defined phase. The repo defines only Phase 0 (one face) and Phase 1 (two-module dock + scheduled Marble).
-Phase basis: [MODES.md](../../MODES.md) status line (“speculative inheritance roadmap for v5+”) and [Armored / Protective Shell Mode](../../MODES.md#2-armored--protective-shell-mode); inheritance rule at [Inheritance rule (all modes)](../../MODES.md#inheritance-rule-all-modes). No Phase 2+ document exists.
+Phase: unassigned, would require new assumptions: a numbered phase after Phase 1. The parent places this as a v5+ speculative inheritance roadmap; v5+ is a version-ladder label ([DESIGN.md](../../DESIGN.md) §3, current baseline is v4), not a defined phase. Numbered phases are defined in [PHASES.md](../PHASES.md): Phase 0 (one face), Phase 1 (two-module dock plus scheduled Marble), Phase 2 (four-module lattice demos), Phase 3 (60–200 module field trial), and Phase 4 (post-2040 / V2.0 territory). Phase 5+ is not defined yet.
+Phase basis: [MODES.md](../../MODES.md) status line (“speculative inheritance roadmap for v5+”) and [Armored / Protective Shell Mode](../../MODES.md#2-armored--protective-shell-mode); inheritance rule at [Inheritance rule (all modes)](../../MODES.md#inheritance-rule-all-modes). The earlier claim that no Phase 2+ document exists is retired; see [PHASES.md](../PHASES.md).
 
 Higher-density outer layer optimized for impact, abrasion, or environmental protection. Can reconfigure density on the fly using the variable-density zones already outlined in the post-2040 outlook. See [variable-density-zones.md](variable-density-zones.md).
 

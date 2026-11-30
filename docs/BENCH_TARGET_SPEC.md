@@ -106,7 +106,7 @@ Insertion force is already defined in [`PHASE0.md`](PHASE0.md) / [`LOCKS.md`](LO
 
 ### Fixture and window (PROPOSED procedure; locked window)
 
-An instrumented mating fixture records the force-displacement trace for the **full 10-contact face** (six data + four proposed power) inside the locked T1 window: **≤ 2.5 mm** lateral and **≤ 7°** angular ([`LOCKS.md`](LOCKS.md) Phase 0 test 2; [`PHASE0.md`](PHASE0.md) success test 2).
+An instrumented mating fixture records the force-displacement trace for the **full 10-contact face** (six data + four proposed power) inside the locked T1 window: **≤ 2.5 mm** lateral and **±7°** angular ([`PHASE0.md`](PHASE0.md) success test 2). [`LOCKS.md`](LOCKS.md) Phase 0 test 2 states the same lateral and insertion bars (≤ 2.5 mm, insertion ≤ 5 N) but does not itself list the angular window; the ±7° figure is carried by PHASE0 success test 2. This file does not add the angle to LOCKS. Official PHASE0 wording is **±7°** (the same window previously written here as ≤ 7°).
 
 Conditions, at least:
 
@@ -157,7 +157,7 @@ Until this protocol is run on hardware, or an FEA / mating-force model is produc
 - **Motorized tension/compression test stand** that can drive a controlled axial stroke and record force against displacement (or force against time with a known speed). Peak extraction must come from a recorded trace, not from a single guessed point.
   - Example (not required): Mark-10 **F105 / F305 / F505 / F505H** EasyMESUR family, [product page](https://mark-10.com/products/motorized-force-testers/series-f-easymesur/f105-f305-f505-f505h-em/) (curl 200 on 2026-11-28). The same page's predecessor, the ESM303, is discontinued; its [legacy page](https://mark-10.com/products/legacy-products/esm303/) and [datasheet](https://www.mark-10.com/downloads/product-downloads/DataSheetESM303.pdf) remain up (curl 200) and quote travel resolution 0.02 mm. Either a current F-series stand or another motorized stand that can log force vs travel is acceptable. A stand model is not a lock.
 - **Instrumented mating fixture** on the stand: the 20 mm article against a face partner or fixture plate with mating receptacles for the six data contacts and the four proposed power pins (see [`dittobot/TEST_RIG.md`](dittobot/TEST_RIG.md)). Pulse bank never on any face contact.
-- **XY + tilt alignment stage** that can place the article at 0/0 and at the locked T1 extremes (≤ 2.5 mm, ≤ 7°). Stage resolution **TBD** (must be fine enough to hold the article inside the window). No specific stage PN is cited.
+- **XY + tilt alignment stage** that can place the article at 0/0 and at the locked T1 extremes (≤ 2.5 mm lateral, ±7° angular, per PHASE0 success test 2). Stage resolution **TBD** (must be fine enough to hold the article inside the window). No specific stage PN is cited.
 
 Approach speeds already written in HARDWARE_MAPPING / Phase 1 (creep 0.05 m/s over the last 3 mm, abort 0.25 m/s) are approach figures, not force-stand requirements and not new bars. Record the stand speed actually used. A constant low speed, stated in the record, is **PROPOSED**.
 
@@ -172,7 +172,7 @@ Approach speeds already written in HARDWARE_MAPPING / Phase 1 (creep 0.05 m/s ov
 7. **Peak extraction:** insertion force for that trial is `max(F)` over the captured stroke. That is the value compared with the locked ≤ 5 N bar. Do not substitute a sum of rated spring forces.
 8. For retention, from the seated / working-stroke position, reverse the stand and record the separation / pull-apart force at working stroke (and the full retract trace). The locked ≥ 1.8 N bar is applied to that measured separation force, pins at working stroke, as in §1.
 9. Retract fully, inspect for obvious pin or spring damage, and repeat. **≥ 10 insertions per condition** (**PROPOSED** sample size).
-10. Repeat steps 3–9 at the agreed corner set inside the locked T1 window (≤ 2.5 mm, ≤ 7°). The exact corner set is **TBD**; include the extremes of lateral and of angle, and a combined corner, once the fixture's travel is known.
+10. Repeat steps 3–9 at the agreed corner set inside the locked T1 window (≤ 2.5 mm lateral, ±7° angular, per PHASE0 success test 2). The exact corner set is **TBD**; include the extremes of lateral and of angle, and a combined corner, once the fixture's travel is known.
 11. Separately, measure each contact's spring force at working stroke (six data + four power), as in §2.
 
 ### Conditions and environment

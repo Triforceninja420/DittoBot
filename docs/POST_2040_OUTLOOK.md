@@ -30,7 +30,7 @@ Exact inverse of inward compaction. A dense packing opens outward into vehicle-s
 Rapid deploy from storage or transport. One compact unit becomes a full structure without external scaffolding.
 
 **Mechanism (outlook)**  
-Release selected faces → modules translate or unfold outward along planned axes or free-form paths → expand void fraction while maintaining connectivity → re-lock into the target geometry. Same hybrid faces (EPM + pin) run in reverse. Energy and safe-reserve rules stay binding throughout the sequence.
+Release selected faces → modules translate or unfold outward along planned axes or free-form paths → expand void fraction while maintaining connectivity → re-lock into the target geometry. Same faces (Nd-disc hold, coil release, and pin hard-lock; the older EPM + pin wording is superseded) run in reverse. Energy and safe-reserve rules stay binding throughout the sequence.
 
 ---
 
@@ -73,7 +73,7 @@ Coordinated undock along a planned cut plane → subgroups re-form independent m
 ## Shared Constraints (all modes)
 
 - Phase 0 (20 mm sliding-pin face) and 25 mm option A geometry stay frozen.
-- No change to EPM windings, drivers, force targets, or measurement cards.
+- No change to the locked face (Nd-disc hold, release coil, drivers, force targets, or measurement cards). Older “EPM windings” wording is superseded.
 - Community Enhancement Suites remain optional and zero-impact on locked criteria. See [docs/COMMUNITY_ENHANCEMENT_SUITES.md](COMMUNITY_ENHANCEMENT_SUITES.md).
 - Energy budget, thermal limits, and safe-reserve rules apply to every sequence. No mode may drop below safe reserve.
 - Soft safety skin, 35 N human-contact interrupt, and companion gates stay in force for any human-proximate use.

@@ -4,7 +4,7 @@ Design owner: Craig.
 Date: 2026-11-27.
 Version: v0.2
 Status: **conceptual**
-Phase: unassigned, would require new assumptions: a numbered phase for post-2040 scale-change work. The parent is a post-2040 speculative outlook and says these remain outlooks until later requirements exist. Post-2040 is a time horizon, not a defined Phase N. The repo defines only Phase 0 and Phase 1.
+Phase: unassigned, would require new assumptions: a numbered phase for post-2040 scale-change work. The parent is a post-2040 speculative outlook and says these remain outlooks until later requirements exist. Post-2040 remains a time horizon in the parent outlook. Numbered phases, including Phase 4 (post-2040 / V2.0 territory), are defined in [PHASES.md](../PHASES.md). Phase 5+ is not defined yet. This spec is not assigned a Phase 4 gate by this wording change.
 Phase basis: [POST_2040_OUTLOOK.md §4](../../POST_2040_OUTLOOK.md#4-variable-density-zones); opening (“post-2040 speculative outlook”); [What is required later (not now)](../../POST_2040_OUTLOOK.md#what-is-required-later-not-now).
 
 Post-2040 speculative outlook. One continuous assembly maintains different packing densities in different regions at the same time.

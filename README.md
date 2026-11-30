@@ -119,6 +119,7 @@ All current design sources live in `docs/`. Historical wording-sweep notes are i
 | [mars/](docs/mars/) | Speculative Mars extensions — seed bots, converters, bacteria swarm (DB-MARS-CONV-006), governors. Paper/sim only. |
 | [EXTREME_ENVIRONMENTS.md](docs/EXTREME_ENVIRONMENTS.md) | Ocean, cryo, heat, rad, flight/exoskeleton, agency gates |
 | [MODES.md](docs/MODES.md) | Application modes: flight suit, pure exoskeleton, armored shell, soft companion, vehicle, habitat (paper inheritance) |
+| [dittobot/specs/FLIGHT_SUIT_HARDWARE_DRAFT.md](docs/dittobot/specs/FLIGHT_SUIT_HARDWARE_DRAFT.md) | Draft hardware breakdown of a transforming flight suit (Phases 0–5, power handoff, mode catalog). Not a lock. |
 | [EX_MOD.md](docs/EX_MOD.md) | Paper extinguisher module (Phase 0 face compatible) |
 | [BAR_MOD.md](docs/BAR_MOD.md) | Paper barrier module (Phase 0 face compatible) |
 | [SAR_MODES.md](docs/SAR_MODES.md) | Paper Search / Rescue / Signal mode package |

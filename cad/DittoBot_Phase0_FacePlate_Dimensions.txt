@@ -39,7 +39,7 @@ LATCH PINS (3)
   Engagement:           >= 3.00 into mating receptacle; receptacle depth >= 2.5
   Positions:            per cad/voxel_cell_phase0_20mm.scad (r 7.45 at 73/155/328 deg)
   Combined shear:       pins carry 100% of the 40 N bar; 5 028 N was the
-                        earlier 2-pin simulation
+                        earlier 2-pin simulation, not a 3-pin measurement
   Interlock barb:       0.25 mm undercut below pin OD, at 1.5 mm from pin tip,
                         0.40 mm axial height of barb land; engages receptacle lip
 

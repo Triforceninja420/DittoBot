@@ -11,7 +11,7 @@ Phase 0 success criteria remain the measured ones in [PHASE0.md](PHASE0.md) (rev
 - Snap 34.6 N axial at 0.5 mm gap (sim bar)
 - Soft-dock ≥ 90 % at ≤ 2.5 mm lateral, insertion ≤ 5 N. Insertion force is the peak force measured during mating (maximum of a force-displacement trace over the stroke), not the arithmetic sum of every pin's rated spring force. The 5 N bar is unchanged; whether the peak holds with the four proposed power pins is unverified, pending a T1 measurement or a mating-force model.
 - Hard-lock ≥ 95 % with all three pins seated
-- Shear ≥ 40 N through pins (simulated 5 028 N)
+- Shear ≥ 40 N through pins (simulated 5 028 N on the earlier 2-pin build, not a 3-pin measurement)
 - Release: magnet-pull retention ≥ 1.8 N, Option A sliding-pin release (cams deferred to Option A / 25 mm cell)
 - 1.25 A continuous ≥ 10 min (log temperature, 41 °C skin cap)
 - 2 000 dock/undock cycles

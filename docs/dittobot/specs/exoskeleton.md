@@ -1,11 +1,11 @@
 # Pure Exoskeleton / Strength Amplification Mode — Paper Spec
 
 Design owner: Craig.
-Date: 2026-11-27.
-Version: v0.2
+Date: 2026-11-29.
+Version: v0.3
 Status: **paper spec**
-Phase: unassigned, would require new assumptions: a numbered phase after Phase 1. The parent places this as a v5+ speculative inheritance roadmap; v5+ is a version-ladder label ([DESIGN.md](../../DESIGN.md) §3, current baseline is v4), not a defined phase. The repo defines only Phase 0 (one face) and Phase 1 (two-module dock + scheduled Marble).
-Phase basis: [MODES.md](../../MODES.md) status line (“speculative inheritance roadmap for v5+”) and [Pure Exoskeleton / Strength Amplification Mode](../../MODES.md#1-pure-exoskeleton--strength-amplification-mode-no-flight); inheritance rule at [Inheritance rule (all modes)](../../MODES.md#inheritance-rule-all-modes). No Phase 2+ document exists.
+Phase: paper, not assigned a single phase gate. Numbered phases are defined in [PHASES.md](../PHASES.md): Phase 0 (one face), Phase 1 (two-module dock plus scheduled Marble), Phase 2 (four-module lattice demos), Phase 3 (60–200 module field trial), and Phase 4 (post-2040 / V2.0 territory). Phase 5+ is not defined yet. The parent still places this mode as a v5+ speculative inheritance roadmap; v5+ is a version-ladder label ([DESIGN.md](../../DESIGN.md) §3, current baseline is v4), not a defined phase. Suit-shell and exo load-path discussion is in [FLIGHT_SUIT_HARDWARE_DRAFT.md](FLIGHT_SUIT_HARDWARE_DRAFT.md) (draft for review, not a lock).
+Phase basis: [MODES.md](../../MODES.md) status line (“speculative inheritance roadmap for v5+”) and [Pure Exoskeleton / Strength Amplification Mode](../../MODES.md#1-pure-exoskeleton--strength-amplification-mode-no-flight); inheritance rule at [Inheritance rule (all modes)](../../MODES.md#inheritance-rule-all-modes). The earlier claim that no Phase 2+ document exists is retired; see [PHASES.md](../PHASES.md).
 
 Same wearable full-body shell as the flight suit, minus thruster faces. Focus is load sharing and force multiplication at joints for lifting, carrying, or sustained posture.
 

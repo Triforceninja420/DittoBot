@@ -49,6 +49,9 @@ Conceptual v0.1 papers in [docs/dittobot/](../). They are not per-mode specs in 
 | [pleasure-mode.md](pleasure-mode.md) | paper spec (phase unassigned) |
 | [vehicle-rideable.md](vehicle-rideable.md) | paper spec (phase unassigned) |
 | [habitat-shelter.md](habitat-shelter.md) | paper spec (phase unassigned) |
+| [FLIGHT_SUIT_HARDWARE_DRAFT.md](FLIGHT_SUIT_HARDWARE_DRAFT.md) | draft for review (not a lock) |
+
+The flight-suit hardware draft is a Phase 0–5 hardware breakdown (power handoff, core modes, and a mode catalog). It does not change any locked Phase 0 number.
 
 ### Extreme-environment inheritance (parent: [EXTREME_ENVIRONMENTS.md](../../EXTREME_ENVIRONMENTS.md))
 

@@ -4,7 +4,7 @@ Design owner: Craig.
 Date: 2026-11-27.
 Version: v0.2
 Status: **paper spec**
-Phase: unassigned, would require new assumptions: a numbered phase after Phase 1. The parent lists this as a later-version inheritance target under a v5+ inheritance rule; v5+ is a version-ladder label, not a defined phase. The repo defines only Phase 0 and Phase 1. No Phase 2+ document exists.
+Phase: unassigned, would require new assumptions: a numbered phase after Phase 1. The parent lists this as a later-version inheritance target under a v5+ inheritance rule; v5+ is a version-ladder label, not a defined phase. Numbered phases are defined in [PHASES.md](../PHASES.md) (Phases 0–4; Phase 5+ is not defined yet). The earlier claim that no Phase 2+ document exists is retired.
 Phase basis: [EXTREME_ENVIRONMENTS.md — High radiation / deep space / nuclear](../../EXTREME_ENVIRONMENTS.md#high-radiation--deep-space--nuclear) under [Later-version inheritance targets](../../EXTREME_ENVIRONMENTS.md#later-version-inheritance-targets); [Inheritance rule](../../EXTREME_ENVIRONMENTS.md#inheritance-rule).
 
 Later-version inheritance target for high radiation / deep space / nuclear.

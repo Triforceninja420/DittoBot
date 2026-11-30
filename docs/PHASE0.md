@@ -4,7 +4,7 @@
 
 - **Problem:** Prove one docking face works in hardware before committing to the 25 mm lattice.
 - **Approach:** 20 mm face (size committed 2026-11-23), 7075-T6 plate, NdFeB N52 magnet, Option A sliding-pin release, three hardened steel latch pins, 5 N seating spring, ten pogo contacts total (six data plus four proposed power: a power-in pair and a power-out pair, per addendum v3).
-- **Key numbers:** Snap 34.6 N. Soft-dock ≥90% at ≤2.5 mm. Shear 5 028 N simulated (40 N target). Release: magnet-pull retention ≥ 1.8 N via Option A sliding pin. Thermal <1.5 K at 0.44 W. Mass 9.2 g. Cycles locked at 2 000 (3 000 stretch goal).
+- **Key numbers:** Snap 34.6 N. Soft-dock ≥90% at ≤2.5 mm. Shear 5 028 N simulated on the earlier 2-pin build, not a 3-pin measurement (40 N target). Release: magnet-pull retention ≥ 1.8 N via Option A sliding pin. Thermal <1.5 K at 0.44 W. Mass 9.2 g. Cycles locked at 2 000 (3 000 stretch goal).
 - **Open risks:** Epoxy is the only aging component. First-article metrology is recommended before full stack-up. Native STEP/IGES and KiCad exports are honest gaps.
 - **Status:** Frozen until measured ON/OFF/current/temperature/cycle data are published. Revision 2026-11-23b.
 
@@ -47,11 +47,11 @@ Design philosophy: prove the mechanism at a hand-assemblable scale, then shrink 
 | Coil | 40 turns, 34 AWG, ~0.75 Ω cold, sized for release not hold |
 | Snap (axial pull) | 34.6 N simulated at 0.5 mm gap |
 | Seating spring | 5.00 N total (4× non-magnetic phosphor-bronze or BeCu springs, 1.0 N/mm combined rate, 5 mm preload) |
-| Latch | 3× hardened steel pins (third pin opposite the pair, CAD rev 2026-11-23); shear capacity ~5 028 N simulated on the earlier 2-pin build |
+| Latch | 3× hardened steel pins (third pin opposite the pair, CAD rev 2026-11-23); shear capacity ~5 028 N simulated on the earlier 2-pin build, not a 3-pin measurement |
 | Release | Option A sliding pin, Ø2.0 mm single axial; magnet-pull retention ≥ 1.8 N; no cams on face |
 | Soft-dock | ≥ 90 % capture at ≤ 2.5 mm lateral, ±7° angular |
 | Insertion force | 5 N |
-| Shear target | ≥ 40 N (simulated 5 028 N, 126× margin) |
+| Shear target | ≥ 40 N (simulated 5 028 N on the earlier 2-pin build, 126× margin; not a 3-pin measurement) |
 | T3 acceptance window | lat ≤ 1.5 mm, vel ≤ 0.5 m/s |
 | Thermal | < 1.5 K rise at 0.44 W pulse-duty |
 | Mass | 9.2 g module total |
@@ -106,7 +106,7 @@ Rev 2026-11-23b retired the cams: Phase 0 release is now the Option A sliding-pi
 - Pin OD 1.80 mm, bore OD 1.85 mm
 - Engagement ≥ 3.00 mm into mating receptacle; receptacle depth ≥ 2.5 mm (Craig, 2026-11-23 — plate is 1.0 mm, pin travels 3.0 mm, so 2.5 mm gives margin on both faces)
 - Positions per `cad/voxel_cell_phase0_20mm.scad` (r 7.45 at 73° / 155° / 328°)
-- Combined shear ~5 028 N simulated on the earlier 2-pin build (126× the 40 N target)
+- Combined shear ~5 028 N simulated on the earlier 2-pin build (126× the 40 N target); not a 3-pin measurement
 
 ### Seating spring
 
@@ -127,6 +127,8 @@ Rev 2026-11-23b retired the cams: Phase 0 release is now the Option A sliding-pi
 - Chamfer 1.00 mm
 - Side ridges 1.00 high × 1.00 wide
 - Insertion force 5 N
+
+**Capture vs soft-dock pass bar (clarifying note, numbers unchanged).** The Capture bullets above (lateral ±2.00 mm, angular ±6–7°) are the face-feature / design-target window (chamfer and ridges). The locked soft-dock success test is ≥ 90 % capture at ≤ 2.5 mm lateral, ±7° angular, insertion ≤ 5 N. The Capture figures are a tighter design target than that pass bar. They are not a second pass bar, and they do not retune the locked test.
 
 **Insertion-force definition.** Insertion force is the peak force measured during mating: the maximum of a force-displacement trace over the stroke. It is not the arithmetic sum of every pin's rated spring force. This matches standard connector measurement practice. The locked 5 N bar is unchanged. The definition alone does not guarantee ≤ 5 N with the four proposed power pins (~2.35 N at mid stroke for a comparable Mill-Max 0914, plus the 5.00 N seating springs and any data-pogo force, which is TBD): peak force still includes the compressed pogo springs. Whether the article meets the bar is **UNVERIFIED**. Before insertion (peak ≤ 5 N with ten contacts) or retention (≥ 1.8 N against the catalog ~2.35 N push-apart / lower-force route) may be marked verified, run a bench mating-force measurement per [`BENCH_TARGET_SPEC.md`](BENCH_TARGET_SPEC.md) §3, or produce an FEA / mating-force model. Catalog sums are not a substitute. No new force number is invented here.
 
@@ -191,7 +193,7 @@ These seven locked success-test IDs are the LOCKS "Phase 0 test 1–7" set. They
 1. **Snap** — 34.6 N axial at 0.5 mm gap on mild steel; off-axis and 60 °C still holds.
 2. **Soft-dock** — ≥ 90 % capture at ≤ 2.5 mm lateral, ±7° angular; insertion ≤ 5 N.
 3. **Hard-lock** — ≥ 95 % with all three pins seated.
-4. **Shear** — ≥ 40 N through pins without plate yield. Simulated 5 028 N.
+4. **Shear** — ≥ 40 N through pins without plate yield. Simulated 5 028 N on the earlier 2-pin build, not a 3-pin measurement.
 5. **Release** — magnet-pull retention ≥ 1.8 N via Option A sliding pin.
 6. **Thermal** — 1.25 A through the contact bus ≥ 10 min. Log plate temp. 41 °C skin cap.
 7. **Cycles** — 2 000 dock / undock on pins + sliding pin + contacts.
