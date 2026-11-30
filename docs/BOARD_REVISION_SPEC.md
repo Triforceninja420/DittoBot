@@ -41,11 +41,11 @@ There is **no GPIO 5 pad** on the standard XIAO RP2040. The exposed GPIOs are **
 
 The same wiki table has a Plus column: **D19 = GPIO5** is listed as "Plus-only expansion GPIO". The standard board does not have D19. The Plus is the locked platform (§1.2, §4).
 
-Wiki I2C naming vs the RP2040: the wiki labels D4/D5 "SDA0 / SCL0" and "I2C0". The RP2040 function-select table assigns **I2C1 SDA / I2C1 SCL** to GPIO 6 / 7 (see §2.2). That is a documentation name clash, not a second pin map. The hardware mux is I2C1. Flagged, not guessed.
+Wiki I2C naming vs. the RP2040: the wiki labels D4/D5 "SDA0 / SCL0" and "I2C0". The RP2040 function-select table assigns **I2C1 SDA / I2C1 SCL** to GPIO 6 / 7 (see §2.2). That is a documentation name clash, not a second pin map. The hardware mux is I2C1. Flagged, not guessed.
 
 **Raspberry Pi Pico**, official [Pico Datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (curl 200, 2026-11-28; Release 22, build date 19/11/2026) and official [Pico Rev3 pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) (curl 200). Mechanical specification: a **51 × 21 mm**, 1 mm thick, 40-pin DIP-style PCB exposing **26** multi-function 3.3 V GPIO. §2.1 lists the GPIOs used for internal board functions as **GPIO 29** (ADC3, VSYS/3), **GPIO 25** (user LED), **GPIO 24** (VBUS sense), and **GPIO 23** (SMPS power-save). The remaining user GPIOs on the 40-pin edge are therefore **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official pinout diagram labels **GP5 on physical pin 7** (left edge, USB at the top; pin 1 = GP0, pin 6 = GP4, pin 7 = GP5, pin 9 = GP6, pin 10 = GP7).
 
-**Raspberry Pi Pico W**, official [Pico W Datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (curl 200; Release 8, build date 19/11/2026) and official [Pico W pinout](https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf) (curl 200). Mechanical specification: **51 mm × 21 mm × 1 mm**. §2.1 internal functions: **GPIO 29** (wireless SPI CLK / ADC3 VSYS/3), **GPIO 25** (wireless SPI CS), **GPIO 24** (wireless SPI data/IRQ), **GPIO 23** (wireless power-on). User GPIOs on the 40-pin edge are again **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official Pico W pinout diagram also labels **GP5 on physical pin 7**.
+**Raspberry Pi Pico W**, official [Pico W Datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (curl 200; Release 8, build date 19/11/2026) and official [Pico W pinout](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (curl 200). Mechanical specification: **51 mm × 21 mm × 1 mm**. §2.1 internal functions: **GPIO 29** (wireless SPI CLK / ADC3 VSYS/3), **GPIO 25** (wireless SPI CS), **GPIO 24** (wireless SPI data/IRQ), **GPIO 23** (wireless power-on). User GPIOs on the 40-pin edge are again **GPIO 0–22 and 26–28**, which **includes GPIO 5**. The official Pico W pinout diagram also labels **GP5 on physical pin 7**.
 
 RP2040 I/O on all of these boards is **3.3 V**. The 12 V / 1.25 A face bus must not be wired to a GPIO (firmware Rev C comment; [`PHASE0.md`](PHASE0.md)).
 
@@ -69,9 +69,7 @@ Sources: [Getting Started with Seeed Studio XIAO RP2040 Series](https://wiki.see
 | BAT_EN on GPIO 24 | **Yes** | Wiki pin map: "BAT_EN Battery Enable — GPIO24". Product page: "GPIO24 (BAT_EN) is used to enable the battery sensing circuit" |
 | GPIO 29 battery-voltage ADC | **Yes** | Product page: "GPIO29 (A3) reads the battery voltage through the ADC". Wiki: an analog switch controlled by GPIO24/BAT_EN connects the battery measurement signal or another analog input to **A3 (GPIO29)**; "When the A3 pin is used as an ADC input to measure the battery voltage, it cannot be used as a general-purpose I/O pin at the same time." Wiki also: the ADC reading is half the battery voltage (on-board divider) |
 | 2 MB flash, 264 KB SRAM, dual M0+ at up to 133 MHz | **Yes** | Wiki and product page |
-| MCU / I/O 3.3 V | **Yes**, for I/O | Wiki: "Working voltage of MCU is 3.3V. Voltage input connected to general I/O pins may cause chip damage if it's higher than 3.3V." The board is **not** 3.3 V-only on its power inputs: Type-C is 5 V (wiki and product). See BAT-voltage conflict below |
-| Arduino / PlatformIO / MicroPython / CircuitPython | **Yes** | Wiki and product also list TinyGo, Rust, Zephyr |
-| Official operating temperature **−20 to 70 °C** | **Yes**, product page | Seeed store page, 2026-11-28. The wiki specification table lists **−40 °C to 85 °C**; that figure is **noted and is not the official rating**. |
+| Official operating temperature **−20 to 70 °C** | **Yes** | product page | Seeed store page, 2026-11-28. The wiki specification table lists **−40 °C to 85 °C**; that figure is **noted and is not the official rating**. |
 | 5 V pad | **USB 5 V power in/out (VBUS)** | Official wiki [Pin Map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map): the **5V** pad is **VBUS**, described as **"USB 5 V power input/output"** (same wording on the standard XIAO and Plus columns). Earlier "PMIC / charger INPUT" language for this pad is **superseded (2026-11-28)**. Backfeed to/from USB is possible (see §6). |
 | Li-ion cell (BAT+ / BAT−) **3.7–4.2 V** | **Yes**, wiki | Wiki: "Input Voltage (BAT): 3.7V ~ 4.2 V". **5 V must not be applied to the cell.** Product page "Input Voltage (BAT): 5V" is not treated as a cell voltage, and is not used as a confirmed charger-input rating for the 5 V pad. |
 | Price | **Both listed** | Seeed store, 2026-11-28: USD **$4.90** (China / Germany warehouse), USD **$5.99** (United States warehouse). Visible price USD $4.90. SKU 100059977 |
@@ -169,94 +167,6 @@ No new limits are invented here. Open items stay open.
 | Polyfuse vs pin rating | **DECIDED:** polyfuse matched to **2 A** (was 3.0 A). Equals the 0914 catalog **2 A continuous** rating (pin 3 A peak). Hold vs trip current is undefined (no PN); a part marked 2 A may trip well above 2 A if 2 A is a hold rating. Locked 1.25 A unchanged. Margin: 1.25 A continuous < 1.5 A eFuse < 2 A polyfuse ≤ 2 A pin | DISCREPANCIES §5; BOM / Mill-Max citations |
 | Sense divider | **TBD.** `DITTOBOT_PWR_SENSE_DIV_RATIO` is required at build; the repo specifies no ratio or parts. Must keep a 12 V bus below the 3.3 V ADC full scale | firmware Rev C block |
 | Load switch | **TBD.** `PWR_OUT_EN` is written to an assumed load switch; no PN in the repo | firmware; PHASE1 "parts still to be chosen" |
-| Pulse bank | **36–48 V**, **never on any face contact**. Coil pulse is from the local bank, not the face bus. Bank recharge ≤ 0.25 A, counted inside 1.25 A | PHASE1 §4.2; LOCKS drive discipline; POWER_ARCHITECTURE; firmware hard rule |
-| Logic | MCU I/O is 3.3 V only. Do not put coil or 12 V bus voltage on the MCU VCC or a GPIO. The Plus **5 V** pad is **USB 5 V power in/out (VBUS)** ([pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map)); the cell is 3.7–4.2 V. Do not apply 5 V to the cell. | BOM, PHASE0, firmware, §1.3 / §6 |
-| Per-module 12 V / cell path | **PROPOSED**, §6. Buck, ideal-diode, and isolation PNs TBD | this file |
+| Pulse bank | **36–48 V**, **never on any face contact**. Coil pulse is from the local bank, not the face bus. Bank recharge ≤ 0.25 A, counted inside 1.25 A. | firmware; PHASE0 |
 
----
-
-## 4. Ordering — chosen board and superseded candidates
-
-Prices are quoted **only as shown on the page** on **2026-11-28** (America/Los_Angeles). Currency is the page's currency. A 403 is treated as bot-blocking, not as a dead link. Official Raspberry Pi product pages are listed for reference with that 403; working reseller pages (curl 200) carry the prices.
-
-| Candidate | Role | Official / product URL (curl) | Price as shown | Footprint / GPIO 5 |
-| :---- | :---- | :---- | :---- | :---- |
-| Seeed Studio XIAO RP2040 | Previous platform (superseded 2026-11-28); kept as the contrast to the Plus | [Seeed store](https://www.seeedstudio.com/XIAO-RP2040-v1-0-p-5026.html) (200); [wiki pin map](https://wiki.seeedstudio.com/XIAO-RP2040/) (200) | USD **$3.90** (China / Germany warehouse), USD **$4.99** (United States warehouse). Visible price on the page: USD $3.90. Repo BOM approximates $5–7 | 21 × 17.8 mm. GPIO 5 **not** pinned out |
-| Seeed Studio XIAO RP2040 Plus | **LOCKED** platform (2026-11-28, Decided by Craig Ralls) | [Seeed store](https://www.seeedstudio.com/Seeed-Studio-XIAO-RP2040-Plus-p-6932.html) (200); same wiki pin map, Plus column (200) | USD **$4.90** (China / Germany warehouse), USD **$5.99** (United States warehouse). Visible price on the page: USD $4.90. SKU 100059977 | 21 × 17.8 mm. GPIO 5 on **D19** (wiki) |
-| Raspberry Pi Pico | **Superseded** (not chosen) | [Pico datasheet](https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf) (200); [Pico Rev3 pinout](https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf) (200); [Adafruit 4864](https://www.adafruit.com/product/4864) (200); [SparkFun](https://www.sparkfun.com/raspberry-pi-pico.html) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico](https://www.raspberrypi.com/products/raspberry-pi-pico/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$4.00**. SparkFun: USD **$4.60** | 51 × 21 mm. GPIO 5 on **physical pin 7** |
-| Raspberry Pi Pico W | **Superseded** (not chosen; wireless; GPIO 23–25 and 29 are on-board / radio) | [Pico W datasheet](https://datasheets.raspberrypi.com/picow/pico-w-datasheet.pdf) (200); [Pico W pinout](https://datasheets.raspberrypi.com/picow/PicoW-A4-Pinout.pdf) (200); [Adafruit 5526](https://www.adafruit.com/product/5526) (200). Official product page [raspberrypi.com/products/raspberry-pi-pico-w](https://www.raspberrypi.com/products/raspberry-pi-pico-w/) returned **403** (bot-blocked, not treated as dead) | Adafruit: USD **$6.00**. That Adafruit page listed **OutOfStock** on the check date | 51 × 21 mm. GPIO 5 on **physical pin 7** |
-| Custom RP2040 carrier | **Superseded** (not chosen) | No SKU. RP2040 mux: [RP2040 datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf) §2.19.2 (200) | TBD | Designer-defined. Must pin out GPIO 5 if six data lines are kept, plus a free I2C pair from §2.3 |
-
-### 4.1 Decision checklist (Craig)
-
-Decided 2026-11-28 (Decided by Craig Ralls), recorded here:
-
-1. **Keep six data pogos.** Option B (five lines) was not chosen.
-2. **Board:** Seeed Studio **XIAO RP2040 Plus**. GPIO 5 is on D19.
-3. Pico / Pico W / custom carrier are superseded. The 51 mm Pico outline was already a poor in-cell fit.
-4. **I2C pair on the Plus:** GPIO **20 (SDA) / 21 (SCL)**, I2C0, D14/D13, now used in firmware as `Wire1`. TMP117 / INA219 stay optional and default off.
-5. **Power path:** Plus onboard PMIC (Li-ion, BAT+/BAT−, BAT_EN = GPIO 24). 12 V must still not land on a GPIO. Pulse bank 36–48 V still never on a face contact. Interaction of an onboard cell with the 12 V bus and T11 19/21% SoC hysteresis is **open** (see §5).
-6. Requote Plus cost on the order date. Pages as of 2026-11-28: USD $4.90 (CN/DE warehouse), USD $5.99 (US warehouse), not a single "$5" figure.
-7. Still open: sense **divider ratio TBD**, **load switch TBD**, polyfuse **PN and hold/trip curve TBD**. The 1.5 A eFuse stays the fast primary; the polyfuse is **2 A** (was 3.0 A; DISCREPANCIES §4–§5).
-
-Firmware follow-up for I2C (20/21 via `Wire1`) and GPIO 29 (battery ADC only) is done. D19 is the documented pad for GPIO 5 / contact index 3; `PIN_CONTACT` was already `{2..7}`. Fuse-status is **Plus D20 / GPIO 13** under the Rev C flag (input-only; not in the flag-off image path except as dead-stripped source). BAT_EN is a define only.
-
----
-
-## 5. Ambiguities, conflicts, and items left open
-
-**Verified contradictions and caveats (do not silently pick a side):**
-
-- **Working temperature — official ruling (2026-11-28, Craig):** **−20 to 70 °C** (product page). The wiki table **−40 °C to 85 °C** is noted and is not the official rating.
-- **5 V pad (2026-11-28):** official description is **USB 5 V power in/out (VBUS)** per the [Seeed pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map). Earlier "PMIC / charger INPUT" language for this pad is **superseded (2026-11-28)**. The Li-ion cell on **BAT+ / BAT−** is **3.7–4.2 V** per the wiki. **5 V must not be applied to the cell.**
-- **Price.** List both figures from the Seeed store on 2026-11-28: USD **$4.90** (CN/DE warehouse) and USD **$5.99** (US warehouse). Not a single "$5" price.
-- **"3.3 V only".** True for MCU I/O (wiki). Not true of board power inputs (Type-C / PMIC input 5 V; cell 3.7–4.2 V).
-- **"Each module can carry its own cell" (swarm bonus).** This is a design implication of the Plus PMIC and BAT pads, **not** a claim found on the Seeed wiki or product page. A **PROPOSED** per-module path, the T11 SoC decision, the superseded 5 V "charger input" language, and the Type-C + cell caution are in §6.
-- Seeed labels D13/D14 "I2C1" and D4/D5 "I2C0"; the RP2040 F3 mux is **I2C0 on 20/21** and **I2C1 on 6/7**. Name clash only.
-- GPIO 5 on the Plus is on **extra pad D19**, not the common 14-pin header. A carrier that only uses the 14 common pins would still miss GPIO 5.
-- **GPIO 29** is the Plus battery ADC only (firmware `PIN_BAT_SENSE`). Wiki: cannot be used as GPIO at the same time as battery measurement.
-- Fuse-status is assigned to **Plus D20 / GPIO 13** (`PIN_FUSE_STATUS`), verified on the official Plus schematic (see §3.1). Input-only under the Rev C flag; no on-board pull; polarity and the external status circuit are TBD; not used in the power-out policy.
-- No mechanical stack-up exists for USB-C / header / keep-out of a 21 × 17.8 mm Plus inside the 25 mm cell, or behind a 20 mm face.
-- Polyfuse **hold vs trip** is undefined (no PN). A "2 A" part may trip well above 2 A. Divider ratio and load switch remain TBD.
-- Official raspberrypi.com product pages 403'd from this environment; those boards are superseded anyway.
-- This file does not contact vendors, place an order, or change firmware, locks, or CAD.
-
----
-
-## 6. Proposed per-module power path (12 V bus and the Plus cell)
-
-Status: **PROPOSED** (2026-11-28). No part numbers are selected. This does not change locked Phase 0 numbers, the 12 V / 1.25 A bus cap, the 1.5 A eFuse, or the 2 A polyfuse rating. A pointer lives in [`POWER_ARCHITECTURE.md`](dittobot/POWER_ARCHITECTURE.md); addendum v3 has a dated revision note only.
-
-### Path
-
-1. The **12 V face bus** (power-in pair) enters the module.
-2. A **local buck, 12 V → 5 V** (PN TBD) was previously written as feeding the Plus **5 V / VBUS** pad as a charger input. That "charger input" treatment is **superseded (2026-11-28)**. The pad is officially **USB 5 V power in/out (VBUS)** ([pin map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map)). The buck-to-5 V-pad approach is **unverified and at risk** because driving VBUS can backfeed USB (and USB can backfeed the pad). Isolation (PN TBD) is not designed here. This step is not a selected, verified charge path.
-3. The Plus onboard charger charges that module's **single-cell Li-ion** on **BAT+ / BAT−**. The cell is **3.7–4.2 V** (wiki). **5 V must not be applied to the cell.**
-4. The cell, through the Plus 3.3 V rail, runs **only that module's own logic**. It does **not** feed the 12 V bus. There is **no boost from the cell to the bus**, unless Craig decides otherwise.
-5. **Backfeed prevention** (PNs TBD): an ideal-diode / reverse-current-blocking load switch on **PWR_OUT** and on the **bus input**, so a module cannot back-drive the bus or the next module. Addendum v3 already specifies a series Schottky (Vf ≤ 0.4 V); this proposal uses an ideal diode / reverse-current-blocking switch in that role. The v3 Schottky wording is not silently treated as a lock and is not deleted.
-6. **Solar OR-ing, per v3 §5** (reference): optional 10 × 10 mm cell on the non-dock face, boost to the 12 V bus, OR-ed with wired input via ideal diodes; wired wins when present. That solar boost is a **different source** from the module Li-ion. The Li-ion still must not boost to the bus.
-
-### 19/21% SoC hysteresis
-
-Rev C / T11 and the firmware stub turn power-out **off at ≤ 19% SoC** and **on at ≥ 21%**. Those numbers are unchanged.
-
-**Decision (recommended by assistant, per Craig's request to decide (t280u); Craig may override):** T11 SoC follows the **module's own Li-ion cell**, to be measured via the GPIO 29 battery ADC (`PIN_BAT_SENSE`) once a mapping exists. One-line rationale: SoC is only defined for a battery; the 12 V bus has no state of charge, and the cutoff protects the module's cell from being drained to serve downstream.
-
-A cell-voltage→SoC mapping is **TBD** (voltage-based estimate, curve not defined). Firmware still uses the SoC stub (`S<n>` / build flag) and does not invent a curve or read GPIO 29 for the gate.
-
-### Verified Plus power-path facts, and flags
-
-Quoted only from the Seeed wiki or product page (curl 200, 2026-11-28), or from the official pin map on the wiki:
-
-- Wiki, "According to the schematic": the Plus uses **SGM40567-4.2XG/TR** as a constant-current / constant-voltage charger for a single-cell Li-ion; **Charge_LED** blinks for charge status.
-- The battery-voltage measurement path uses **TPS22916CNYFPR** as a load switch, enabled by **BAT_EN (GPIO 24)**; **SGM4875XXDM6G/TR** is an analog switch, also controlled by GPIO 24, that selects the battery measurement signal or another analog input onto **A3 (GPIO 29)**.
-- Wiki: **BAT-to-3V3 backflow protection**. Product page: **3V3/BAT backflow protection**.
-- Pin map: the **5V** pad is **VBUS**, described as **"USB 5 V power input/output"** in both the standard XIAO and the Plus columns ([Pin Map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map)). Earlier "charger input" language for this pad is **superseded (2026-11-28)**.
-
-**Flags (not verified, or at risk):**
-
-- The proposed 12 V → 5 V buck into the 5 V pad is **unverified and at risk**. The pad is USB 5 V power in/out (VBUS), so a buck on that pad may backfeed Type-C, and USB may backfeed the pad. Isolation (PN TBD) is not designed. This is not a verified charge path.
-- All buck, ideal-diode, load-switch, and isolation PNs remain **TBD**. No PN is invented.
-- Cell-voltage→SoC mapping for T11 is TBD, as in the SoC subsection above.
-
-**Caution — Type-C and a cell (unconfirmed for the Plus).** On the official wiki ([Getting Started with Seeed Studio XIAO RP2040 Series](https://wiki.seeedstudio.com/XIAO-RP2040/), caution immediately above [Pin Map](https://wiki.seeedstudio.com/XIAO-RP2040/#pin-map)), Seeed writes: "XIAO RP2040 currently only supports battery power supply and cannot connect to Type-C while a battery is connected, as it may pose a safety risk." That warning names the standard XIAO RP2040 and sits next to the VIN-PIN / 5V-PIN DC-DC note. **It is unconfirmed for the Plus.** Until it is verified for the Plus, **do not hot-plug USB-C with a cell attached**.
+[CONTINUED IN NEXT PART]
