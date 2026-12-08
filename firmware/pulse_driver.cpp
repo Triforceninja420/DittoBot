@@ -28,7 +28,8 @@
 // Updated 2026-11-29: safety-hardening stubs per docs/dittobot/specs/safety-hardening.md:
 //   FORCE_LIMIT_N compile-time cap, dual-channel interrupt stub, heartbeat
 //   watchdog, session timeout, rate limiter, ERR_KILLSWITCH, PIN_KILL_SWITCH
-//   (GPIO 12, active-low). Firmware-enforced layers; no new hardware required
+//   (kill-switch status sense; moved GPIO 12 -> Plus D21 / GPIO 14 on 2026-12-08,
+//   sense polarity = rail present HIGH). Firmware-enforced layers; no new hardware required
 //   except the physical kill-switch net (board spec §7).
 // ====================================================================
 
@@ -42,16 +43,36 @@ const uint8_t PIN_EPM_IN1 = 0; // GPIO 0 -> H-Bridge IN1
 const uint8_t PIN_EPM_IN2 = 1; // GPIO 1 -> H-Bridge IN2
 
 // ------------------------------------------------------------------
-// Physical kill switch (GPIO 12). Active-low: closed to GND = killed.
-// Hardware net KILL_SWITCH (board spec §7) cuts the 36-48 V pulse-bank
-// feed upstream; this pin is the firmware's watch on it. Free legal pad
-// (I2C0 SDA candidate — if a second I2C bus is ever needed, this pin is
-// gone; decided acceptable 2026-11-29).
-// FLAG 2026-12-08 (CI repair, NOT changed): in the arduino-pico seeed_xiao_rp2040_plus
-// variant, GPIO 12 is PIN_NEOPIXEL (on-board WS2812 data) and is not on any D-pad,
-// and board spec 7.2 puts the kill switch outside GPIO 0-29. Owner decision needed.
+// Kill-switch STATUS SENSE - Plus D21 / GPIO 14. INPUT_PULLDOWN.
+// Optional sense line only. The kill switch itself is the hardware net in
+// board spec section 7: a normally-closed (NC), break-to-open switch in series
+// on the 36-48 V pulse-bank feed to DRV8871 VM. It sits outside GPIO 0-29 and
+// cuts the coil supply with no firmware involved (safety-hardening spec section 6:
+// no firmware may read its state to re-enable anything).
+//
+// Sense circuit (ASSUMED, no PN in repo): a 3.3 V-limited tap off the SWITCHED
+// side of the NC switch, through a divider or opto, into D21. Polarity follows
+// the NC switch:
+//   NC closed (normal, switched side live) -> sense HIGH
+//   NC open   (tripped, switched side dead) -> sense LOW
+// INPUT_PULLDOWN: a broken or unplugged sense wire floats LOW = tripped (fail-safe).
+// Firmware reaction only: pulse_bank_off() (both H-bridge inputs LOW) and set
+// ERR_KILLSWITCH. This pin never clears ERR_KILLSWITCH and never turns anything
+// back on. The flag is sticky; only an explicit operator 'r' clears it.
+//
+// Pin choice 2026-12-08 (replaces the FLAG 2026-12-08 on GPIO 12):
+//   GPIO 12 is PIN_NEOPIXEL, the on-board WS2812B data line (GPIO 11 =
+//   NEOPIXEL_POWER / RGB_EN), and is on no pad.
+//   D21 / GPIO 14 is a Plus back-side edge pad: arduino-pico 6.4.0
+//   variants/seeed_xiao_rp2040_plus/pins_arduino.h "D21 = (14u) // GPIO14";
+//   Seeed wiki pin map, Plus column "D21 GPIO - GPIO14 Plus-only expansion GPIO";
+//   official Plus schematic (XIAO_RP2040-Plus_SCH.pdf, sheet 04 XIAO Header)
+//   U4 XIAO-Add-On-Plus pin 17 = GPIO14/D21.
+//   No on-board use (RGB 12/11, user LED 25, BAT_EN 24, USB, QSPI flash are
+//   elsewhere). Not used by pulse_driver.cpp. No docs/ reservation (the homeless
+//   presence-sense pin and the 6/7 face-I2C question name no GPIO).
 // ------------------------------------------------------------------
-const uint8_t PIN_KILL_SWITCH = 12;
+const uint8_t PIN_KILL_SWITCH = 14;
 
 // ------------------------------------------------------------------
 // Thermal governor - NTC on A0, beta 3950, 10k pull-up to 3.3 V
@@ -182,14 +203,21 @@ bool thermal_latched = false; // latched hot until cooldown clears
 // Heartbeat / session tracking
 // ------------------------------------------------------------------
 uint32_t last_heartbeat_ms = 0;
-uint8_t heartbeat_misses = 0;
+uint16_t heartbeat_misses = 0; // 16-bit: saturates below, never wraps
 uint32_t last_activity_ms = 0;
 
 // ------------------------------------------------------------------
 // Rate limiter: no cycle faster than MIN_CYCLE_INTERVAL_MS
 // ------------------------------------------------------------------
+// Pulses inside one pulse_epm_train() are one cycle for the limiter: the train
+// checks the 200 ms limit once, before its first pulse, and sets in_pulse_train
+// so the later pulses of that train are not refused. Separate commands still
+// keep the 200 ms minimum spacing.
+bool in_pulse_train = false;
+
 bool rate_limit_ok() {
     static uint32_t last_cycle_ms = 0;
+    if (in_pulse_train) return true;
     if (millis() - last_cycle_ms < MIN_CYCLE_INTERVAL_MS) return false;
     last_cycle_ms = millis();
     return true;
@@ -527,7 +555,9 @@ void rev_c_power_print_status() {
 }
 #endif // DITTOBOT_REV_C_POWER
 
-// GPIO 12 (PIN_KILL_SWITCH) must not collide with any assigned pin.
+// Plus D21 / GPIO 14 (PIN_KILL_SWITCH status sense) must not collide with any
+// assigned pin or with an on-board Plus function: 11 = RGB_EN (NEOPIXEL_POWER),
+// 12 = NEOPIXEL (WS2812B data), 25 = user LED (PIN_LED).
 static_assert(PIN_KILL_SWITCH != PIN_EPM_IN1 && PIN_KILL_SWITCH != PIN_EPM_IN2 &&
               PIN_KILL_SWITCH != PIN_NTC && PIN_KILL_SWITCH != PIN_I2C_SDA &&
               PIN_KILL_SWITCH != PIN_I2C_SCL && PIN_KILL_SWITCH != PIN_BAT_EN &&
@@ -535,6 +565,8 @@ static_assert(PIN_KILL_SWITCH != PIN_EPM_IN1 && PIN_KILL_SWITCH != PIN_EPM_IN2 &
               PIN_KILL_SWITCH != 2 && PIN_KILL_SWITCH != 3 && PIN_KILL_SWITCH != 4 &&
               PIN_KILL_SWITCH != 5 && PIN_KILL_SWITCH != 6 && PIN_KILL_SWITCH != 7,
               "PIN_KILL_SWITCH collides with an assigned pin");
+static_assert(PIN_KILL_SWITCH != 11 && PIN_KILL_SWITCH != 12 && PIN_KILL_SWITCH != 25,
+              "PIN_KILL_SWITCH collides with an on-board Plus LED pin");
 #ifdef DITTOBOT_REV_C_POWER
 static_assert(PIN_KILL_SWITCH != PIN_PWR_IN_SENSE && PIN_KILL_SWITCH != PIN_PWR_OUT_EN &&
               PIN_KILL_SWITCH != PIN_FUSE_STATUS,
@@ -587,11 +619,15 @@ void pulse_epm_latch(bool engage) {
 // Pulse train - N pulses with inter-pulse gap. Used for stubborn release.
 // ------------------------------------------------------------------
 void pulse_epm_train(bool engage, uint8_t count) {
+    if (count == 0) return;
+    if (!rate_limit_ok()) return; // one rate-limit decision for the whole train
+    in_pulse_train = true;
     for (uint8_t i = 0; i < count; i++) {
         pulse_epm_latch(engage);
         if (i + 1 < count) delay(PULSE_GAP_MS);
         if (!thermal_ok()) break; // abort train if governor trips
     }
+    in_pulse_train = false;
 }
 
 // ------------------------------------------------------------------
@@ -651,7 +687,7 @@ void handle_serial() {
         case 'f': Serial.print("Errors: 0x"); Serial.println(error_flags, HEX); break;
         case 'r': error_flags = 0; face_state = FACE_IDLE; Serial.println("Reset"); break;
         case 'b': last_heartbeat_ms = millis(); heartbeat_misses = 0; Serial.println("Heartbeat"); break;
-        case 'k': Serial.print("Kill switch: "); Serial.println(digitalRead(PIN_KILL_SWITCH) == LOW ? "TRIPPED" : "open"); break;
+        case 'k': Serial.print("Kill switch: "); Serial.println(digitalRead(PIN_KILL_SWITCH) == LOW ? "TRIPPED" : "normal (rail present)"); break;
         case 'H': Serial.print("Heartbeat misses: "); Serial.println(heartbeat_misses); break;
         case 'F': Serial.print("Force limit: "); Serial.print(FORCE_LIMIT_N, 1); Serial.println(" N (cap, unmeasured)"); break;
         case 'd': Serial.print("Dual channel: "); Serial.println(dual_channel_ok() ? "ok" : "FAIL"); break;
@@ -677,7 +713,7 @@ void setup() {
     pinMode(PIN_EPM_IN1, OUTPUT);
     pinMode(PIN_EPM_IN2, OUTPUT);
     for (uint8_t i = 0; i < 6; i++) pinMode(PIN_CONTACT[i], INPUT_PULLUP);
-    pinMode(PIN_KILL_SWITCH, INPUT_PULLUP); // active-low, external pull-up via switch-to-GND
+    pinMode(PIN_KILL_SWITCH, INPUT_PULLDOWN); // sense HIGH = switched rail present; LOW = tripped / wire broken
 #ifdef DITTOBOT_REV_C_POWER
     rev_c_power_init();
 #endif
@@ -698,7 +734,9 @@ void setup() {
 }
 
 void loop() {
-    // Kill switch first: active-low, closed to GND = killed. Sticky until operator reset.
+    // Kill-switch status sense first: LOW = switched rail dead (NC switch open) or
+    // sense wire broken. Outputs off + sticky ERR_KILLSWITCH. The sense returning
+    // HIGH never clears the flag and never re-enables anything; only 'r' clears it.
     if (digitalRead(PIN_KILL_SWITCH) == LOW) {
         pulse_bank_off();
         error_flags |= ERR_KILLSWITCH;
@@ -706,8 +744,9 @@ void loop() {
         return; // hold safe; hardware net is the authority
     }
 
-    handle_serial();
+    // Activity = any received byte, checked BEFORE handle_serial() consumes it.
     if (Serial.available()) last_activity_ms = millis();
+    handle_serial();
 
     face_update();
 #ifdef DITTOBOT_REV_C_POWER
@@ -716,7 +755,7 @@ void loop() {
 
     // Heartbeat watchdog: leader must beat every HEARTBEAT_INTERVAL_MS
     if (millis() - last_heartbeat_ms > HEARTBEAT_INTERVAL_MS) {
-        heartbeat_misses++;
+        if (heartbeat_misses < 0xFFFF) heartbeat_misses++; // saturate, no wrap
         last_heartbeat_ms = millis();
         if (heartbeat_misses >= HEARTBEAT_MISSES_COMPACT) {
             error_flags |= ERR_WATCHDOG;
